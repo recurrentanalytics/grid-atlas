@@ -1,0 +1,218 @@
+id: reading-an-operator-report
+n: 12
+title: Reading a grid operator's report
+subtitle: Two documents shape the future grid. One asks whether there will be enough power; the other asks whether the wires can carry it.
+
+intro: |
+  Transmission operators and regulators publish two kinds of forward-looking report. An **adequacy assessment** asks whether there will be enough generation, storage, demand response and imports to meet demand in every hour. A **grid development plan** asks which lines must be built so that power can get from where it is produced to where it is used.
+
+  Both are built from pieces this atlas has covered: weather-driven wind and solar, firm plants and storage, markets, and power flows with N-1 security. This chapter shows how the pieces are assembled, and what to look for when you read the result.
+
+  The explorer has three views. **Many years** runs a small probabilistic [[adequacy|adequacy]] assessment over many simulated years. **One year** opens a single simulated year to see where the shortfalls happen. **Grid plan** walks through the German [[nep|grid development plan]], step by step. The adequacy model is a teaching model with assumed parameters [@assume]; its method follows the European assessment [@eraa2024].
+
+why: |
+  **Why does it matter?** Headlines quote single numbers: "22.4 GW of new controllable capacity needed" [@bnetza-vsm2025], or "4,800 km of new lines" [@bnetza-nep2024]. Each comes out of a long chain of assumptions. Knowing the chain tells you what a number is conditional on, and which assumption would move it. As a climate-risk modeller, you will also notice what these reports leave out on purpose: they assess normal weather variability and random outages, not hazards.
+
+modelSummary: |
+  Adequacy studies and PyPSA-Eur answer different questions. ERAA simulates the dispatch of a given system over many climate years and random outages and counts the hours that go short [@eraa2024]. PyPSA-Eur optimises investment and dispatch with perfect foresight over one weather year by default, without forced outages [@pypsaeur-config]. Grid development plans combine a market model with power-flow and N-1 calculations, the two halves that chapters 9 and 8 described [@enwg-12].
+
+sections:
+  - id: two-questions
+    title: Two questions, two reports
+    lede: Enough power, and enough wires to move it. Different reports answer each.
+    scenario: { label: A system that just meets the example standard, preset: mc }
+    layers:
+      simple: |
+        An adequacy report asks a simple question: in every hour of the coming years, can demand be met? It counts the hours when it cannot. A grid development plan asks a different one: can the power that is produced reach the people who use it, without overloading any line?
+
+        The first is about quantities in a whole country, or a whole continent. The second is about places and routes. A country can have enough power plants and still need new lines, because the wind blows in the north and the factories are in the south.
+
+        The explorer opens on the first question. Each bar on the left counts simulated years by how many hours went short.
+      engineer: |
+        In Europe, ENTSO-E publishes the European Resource Adequacy Assessment ([[eraa|ERAA]]) for the whole interconnected system, and ACER reviews it [@eraa2024]. National regulators and operators add their own studies; in Germany, the Bundesnetzagentur reports on security of supply [@bnetza-vsm2025].
+
+        For the grid, the German TSOs draft the grid development plan and the Bundesnetzagentur confirms it [@enwg-12]. ENTSO-E's Europe-wide counterpart is the [[tyndp|TYNDP]].
+      model: |
+        In modelling terms, an adequacy study is a dispatch model run many times with a fixed fleet; a grid plan is a dispatch model followed by a network model. Neither, in its basic form, optimises investment the way PyPSA-Eur does [@pypsaeur-config].
+
+  - id: lole-eens
+    title: LOLE and EENS
+    lede: Two numbers summarise thousands of simulated hours.
+    scenario: { label: The default system, preset: lole }
+    layers:
+      simple: |
+        Adequacy reports use two measures. [[lole|LOLE]], the loss of load expectation, is the expected number of hours per year in which some demand cannot be met. [[eens|EENS]], the expected energy not served, is how much energy goes unsupplied on average.
+
+        "Expected" means averaged over many simulated years. Most of those years have no shortfall at all; a few have many hours. LOLE is the mean, so a LOLE of 3 hours does not mean 3 hours every year [@derived].
+
+        In the default case of the explorer, half the simulated years have no shortfall, and the mean is about 2.5 hours [@assume].
+      engineer: |
+        ERAA defines EENS as the average energy not served over all Monte Carlo years, and LOLE as the average number of hours with loss of load [@eraa2024]. It also reports percentiles, such as the P95 year, which shows how bad a bad year is [@eraa2024].
+
+        LOLE counts hours, whatever the depth of the shortfall; EENS weighs depth. Two systems with the same LOLE can have very different EENS [@derived].
+
+        Loss of load in such a study is a market outcome: demand exceeds all available supply after imports and flexibility. In reality operators would first use reserves and emergency measures, and a shortfall would be met by controlled load shedding rather than a blackout.
+      model: |
+        In the explorer's default case, LOLE is 2.5 h/yr, EENS about 18 GWh/yr, and the P95 year has 17 hours short [@assume]. The left chart is the distribution behind those three numbers.
+
+  - id: monte-carlo
+    title: Many years, not one
+    lede: Shortfalls come from rare combinations, so the study must sample many of them.
+    scenario: { label: Heating demand twice as sensitive to cold, preset: heat }
+    layers:
+      simple: |
+        A shortfall needs bad luck on several counts at once: a cold week that raises demand, little wind, little sun, and some power plants broken down. One year of weather rarely contains the worst combination, so adequacy studies simulate many [[climate-year|climate years]], each combined with many random draws of plant outages [@eraa2024].
+
+        This is a [[monte-carlo|Monte Carlo simulation]]. The explorer uses 30 synthetic climate years with 4 outage draws each, 120 simulated years in all [@assume].
+
+        This scenario doubles how strongly demand rises when it gets cold, as more heating becomes electric. The right chart shows that most of the extra shortfall falls in a few cold, calm climate years.
+      engineer: |
+        Weather enters twice and in correlated ways: temperature drives demand, wind and irradiance drive supply. A cold anticyclone over Europe brings low temperatures and little wind at the same time. The explorer builds this correlation in with an assumed link between cold days and calm days [@assume].
+
+        Plant outages are drawn independently for each unit with a forced outage rate, and planned maintenance is moved to summer [@assume]. ERAA uses unit-level outage rates from the TSOs' data [@eraa2024].
+      model: |
+        With heating sensitivity at 2.4 GW per kelvin instead of 1.2, the explorer's LOLE rises from 2.5 to more than 100 h/yr [@assume]. The model's demand response to temperature is a crude linear rule; the point is how fast adequacy degrades once cold spells drive demand. PyPSA-Eur's heat demand comes from degree days and heat pump COPs, as chapter 10 described [@pypsaeur-cop].
+
+  - id: firm-capacity
+    title: How much firm capacity
+    lede: The headline number of an adequacy report is a capacity gap.
+    scenario: { label: 10 GW less firm capacity, preset: short }
+    layers:
+      simple: |
+        Move the firm capacity slider to the left. With 10 GW fewer firm plants, the expected hours short rise more than tenfold [@assume]. Adequacy is very non-linear: the last few gigawatts matter most, because they are needed only in rare hours.
+
+        This is why the Bundesnetzagentur's 2025 monitoring report states its result as a capacity: security of supply is assured to 2035 if up to 22.4 GW of additional controllable capacity is built, or up to 35.5 GW if the energy transition is delayed [@bnetza-vsm2025].
+      engineer: |
+        Capacity that runs only in rare hours earns little in the energy market. Its revenue depends on scarcity prices in exactly those hours (chapter 9). Many countries therefore pay for availability through a [[capacity-mechanism|capacity mechanism]], and the Bundesnetzagentur recommended one in its 2025 report [@bnetza-vsm2025].
+
+        To size such a mechanism, a country sets a [[reliability-standard|reliability standard]] as a LOLE target. It is derived from the value of lost load and the cost of new entry under an ACER methodology. Belgium and Poland use 3 hours per year, Luxembourg 2.77 and Sweden 0.99 [@acer-rs-landscape].
+      model: |
+        The explorer's readout compares LOLE with 3 h/yr as an example standard, following Belgium and Poland [@acer-rs-landscape]. In the toy model, the step from 72 to 80 GW firm takes LOLE from 2.5 to 0.15 h/yr [@assume].
+
+  - id: neighbours
+    title: Neighbours help, until they cannot
+    lede: Imports are part of adequacy, but neighbours share the same weather.
+    scenario: { label: No imports, preset: imports }
+    layers:
+      simple: |
+        Germany is part of a meshed European grid. In a tight hour, power flows in from neighbours that have some to spare. Without imports, the explorer's LOLE rises about fivefold [@assume].
+
+        But cold, calm weather often covers much of Europe at once. When it does, the neighbours are short too. The model assumes imports shrink when the whole region is calm [@assume].
+      engineer: |
+        This is why ERAA models all of Europe together, with the transfer capacities between bidding zones, rather than country by country [@eraa2024]. A national study that assumes generous imports in every hour overstates adequacy; one that assumes none understates it.
+
+        When reading a national report, find the import assumption first. It is often the single largest lever.
+      model: |
+        In PyPSA-Eur, imports are not an assumption but a result: the network covers Europe, and the optimiser dispatches all countries together in each snapshot [@pypsaeur-config].
+
+  - id: one-year
+    title: Inside a bad year
+    lede: The worst simulated year shows when and why supply runs short.
+    scenario: { label: The worst climate year, preset: worst }
+    layers:
+      simple: |
+        The top chart shows two weeks around the worst hour of the worst climate year. Demand is the white line; below it, wind and solar, firm plants, imports and batteries stack up to meet it. Red is what cannot be met.
+
+        The shortfall comes in the evening peaks of a cold, calm spell. The sun has set, the wind is weak and the batteries are empty after earlier evenings.
+      engineer: |
+        The bottom chart is a duration curve of residual demand: demand minus wind and solar, with all hours sorted from highest to lowest. The dashed lines show what firm plants cover on average, and what imports and demand response add at most. Hours above the top line can only be covered by batteries, and only while they have energy left [@derived]. Below zero, wind and solar exceed demand: those hours charge storage or are curtailed.
+
+        The highest few hundred hours set the firm capacity a system needs; the long tail of low and negative residual demand sets the need for storage and curtailment (chapter 10).
+      model: |
+        A capacity-expansion model such as PyPSA-Eur sees exactly these peaks in its weather year and builds enough capacity to cover them, at a price. By default PyPSA-Eur uses the weather year 2013 [@pypsaeur-config]. One year is a single draw from the distribution that adequacy studies sample, so a system optimised for it may fall short in a worse year [@derived].
+
+  - id: flexibility
+    title: Batteries and demand response
+    lede: Short peaks can be covered by storage instead of plants.
+    scenario: { label: Double the battery power, preset: battery }
+    layers:
+      simple: |
+        Many shortfalls last only a few evening hours. A battery charged during the day can fill them. Doubling battery power in the explorer cuts the expected hours short by most of the gap [@assume].
+
+        Move the battery slider to zero and the opposite happens: the same firm fleet falls short far more often.
+      engineer: |
+        Storage counts for adequacy only as long as it has energy left. A battery with 3 hours of storage helps against an evening peak, but not against a week-long [[dunkelflaute|dark doldrums]] [@derived]. Adequacy studies therefore credit storage and demand response with a derated contribution, not their full power.
+
+        Demand response works the same way: large consumers reduce load for some hours when prices or signals tell them to.
+      model: |
+        The explorer's battery has a 92 % charging efficiency and charges from any surplus [@assume]. In PyPSA-Eur, storage dispatch is optimised with perfect foresight over the whole year, which is the best case for storage [@pypsaeur-config].
+
+  - id: scenario-framework
+    title: The scenario framework
+    lede: A grid plan starts with futures, not with lines.
+    scenario: { label: Step 1 of the grid plan, preset: scenario }
+    layers:
+      simple: |
+        The German grid development plan starts with a [[scenario-framework|scenario framework]]. The four transmission operators describe several possible futures: how much wind, solar, demand, heat pumps, electrolysers and power plants there will be, and where.
+
+        The Bundesnetzagentur consults the public on the draft and then approves it [@enwg-12]. Every later step is conditional on these scenarios.
+      engineer: |
+        The law requires a new scenario framework every two years, with at least three scenarios that span the likely range of developments [@enwg-12]. The current plans look at a medium-term target year and the year of climate neutrality, which is why the plan's title names two years, such as 2037 and 2045 [@bnetza-nep2024].
+
+        When reading a plan, start with the scenario tables. A future with much offshore wind in the north and new industrial demand in the south will need north-south capacity, whatever the grid model says in detail.
+      model: |
+        The scenario framework plays the role of a PyPSA-Eur config file: capacities, demands and technologies are inputs, set before anything is solved [@pypsaeur-config].
+
+  - id: market-to-grid
+    title: From market to grid
+    lede: A market model sets the hourly injections; a grid model checks whether the lines can carry them.
+    scenario: { label: Step 2 of the grid plan, preset: market }
+    layers:
+      simple: |
+        For each scenario, a European market model decides which plants run in every hour of a weather year, and how much power is traded between countries. That gives, for every hour, where power enters and leaves the German grid.
+
+        A grid model then runs those hourly injections through the planned network and checks every line, also with any one element out of service: the N-1 rule of chapter 8.
+      engineer: |
+        The two models are run in sequence: the market model has bidding zones and no internal lines, the grid model has lines but takes the dispatch as given. Lines that are overloaded in many hours show where the grid is too weak.
+
+        Read the overload statistics as counts of hours and severity. A line overloaded in a few hours may be handled by redispatch (chapter 8); one overloaded for thousands of hours needs a measure.
+      model: |
+        This split mirrors the market chapter and the power-flow chapter: a copper-plate market inside each zone, then a power flow. PyPSA-Eur solves both at once, because its linear power-flow constraints sit inside the optimisation [@pypsa-optvars].
+
+  - id: measures
+    title: Measures, NOVA and IDs
+    lede: Every bottleneck gets a measure, and every measure gets an ID.
+    scenario: { label: Step 4 of the grid plan, preset: measures }
+    layers:
+      simple: |
+        For each bottleneck, the operators propose a measure, following the [[nova|NOVA principle]]: optimise the grid first, for example with weather-dependent line ratings; then reinforce existing lines; and build new routes only as a last resort [@bnetza-nep-nova].
+
+        The plan separates the [[start-grid|start grid]], which is already decided or under construction, from the additional grid it proposes. Only the additional grid is up for decision [@nep2025-draft].
+      engineer: |
+        Projects and their measures carry IDs. A point measure in the 2025 draft reads 50HzT-P215 M748_a: the operator, the project number and the measure number [@nep2025-draft]. HVDC projects carry DC numbers, such as DC32 or DC35 [@bnetza-nep2024].
+
+        For each measure in the additional grid, the plan lists the scenarios in which it is needed [@nep2025-draft]. A measure needed in every scenario is robust; one needed in only one scenario depends on that future.
+      model: |
+        In PyPSA-Eur, grid expansion is a decision variable rather than a list of measures: line capacities can be made extendable and the optimiser chooses how much to add [@pypsaeur-config]. Mapping a model's expansion back to named measures is a separate, manual step.
+
+  - id: confirmation
+    title: Confirmation and law
+    lede: The regulator checks every measure; Parliament makes the need binding.
+    scenario: { label: Step 5 of the grid plan, preset: confirm }
+    layers:
+      simple: |
+        The Bundesnetzagentur consults the operators' drafts and confirms the measures it finds necessary. It can and does reject some. Its confirmation, not the draft, is the document to quote [@enwg-12].
+
+        The plan confirmed on 1 March 2024 contains 123 new measures, about 4,800 km of new routes and about 2,500 km of reinforced existing routes [@bnetza-nep2024].
+      engineer: |
+        That plan includes five new HVDC links of 2 GW each, among them DC32 from Schleswig-Holstein to Mecklenburg-Western Pomerania and DC35 from Lower Saxony to Hesse, and 35 further offshore grid connections by 2045 [@bnetza-nep2024].
+
+        Confirmed measures enter the [[bbplg-term|federal requirements plan]] act, which fixes their energy-economic need in law [@enwg-12]. Approval procedures then no longer argue whether a line is needed, only where and how it runs. The act can also set priority for underground cable, as for SuedLink [@bbplg].
+      model: |
+        From 2026 on, the regulator confirms a plan by 30 June of each even year [@enwg-12]. Model studies of the future German grid usually start from the latest confirmed plan as their reference network.
+
+  - id: plan-to-steel
+    title: From plan to steel
+    lede: A confirmed line still needs approval, routing and years of construction.
+    scenario: { label: Step 7 of the grid plan, preset: build }
+    layers:
+      simple: |
+        After the law, every project goes through planning approval: first a corridor, then an exact route, with environmental assessment and public participation. Then construction starts.
+
+        SuedLink was fully approved in October 2025, with operation planned for the end of 2028 [@suedlink].
+      engineer: |
+        Compare a plan's commissioning dates with the operators' progress reports. When a line is late, the bottleneck it was meant to remove stays, and the cost of redispatch stays with it (chapter 8).
+
+        For a model, the question is always which grid year to assume: today's grid, the start grid, or the full confirmed plan. The choice moves congestion and nodal prices more than most other inputs.
+      model: |
+        PyPSA-Eur can add planned transmission projects from the TYNDP and the NEP to its base network, filtered by status: under construction, in permitting or confirmed [@pypsaeur-config]. Check which projects your run includes before you compare its results with an operator's report.

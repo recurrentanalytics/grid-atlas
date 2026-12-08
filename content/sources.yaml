@@ -29,7 +29,7 @@
   url: https://github.com/PyPSA/pypsa-eur/blob/master/config/config.default.yaml
   accessed: 2026-12-08
   status: checked
-  supports: "Default voltages 220, 300, 330, 380, 400, 500 and 750 kV; standard line types (380 kV: Al/St 240/40 4-bundle); s_max_pu = 0.7 to approximate N-1 security; hourly snapshots of 2013 by default; connection lengths 1.25 times the straight-line distance.; solving.options.transmission_losses set to mode secants by default, so line losses are approximated in the optimisation; renewable: onshore turbine Vestas_V112_3MW, offshore NREL reference turbines of 5.5 MW (AC, DC) and 5 MW (floating), smoothing off, offshore correction_factor 0.8855, capacity_per_sqkm 3 (onwind), 2 (offshore), 5.1 (solar), CORINE inclusion codes with a 1000 m buffer around built-up classes, Natura 2000 exclusion, clip_p_max_pu 0.01, solar slope 35 and azimuth 180 with dc_ac_ratio 1.25; conventional unit_commitment false; 34 default countries (AL, AT, BA, BE, BG, CH, CZ, DE, DK, EE, ES, FI, FR, GB, GR, HR, HU, IE, IT, LT, LU, LV, ME, MK, NL, NO, PL, PT, RO, RS, SE, SI, SK, XK); sector option transmission_efficiency: electricity distribution grid efficiency_static 0.97, DC efficiency_static 0.98 and efficiency_per_1000km 0.977; costs.emission_prices disabled with a CO2 price of 0 by default; electricity.max_hours battery 6 and H2 168, battery and H2 stores extendable; electricity.transmission_limit vopt (line volume optimised without limit); sector: bev_charge_rate 0.011 MW, bev_energy 0.05 MWh, bev_charge_efficiency 0.9, bev_dsm true with bev_dsm_availability 0.5, bev_dsm_restriction_value 0.8 at hour 7, v2g true, land_transport_electric_share 0.2 (2030) to 1 (2050), time_dep_hp_cop true, heat_pump_sink_T_individual_heating 55; co2_budget relative to 1990 with upper values 0.72 (2020), 0.45 (2030), 0.1 (2040), 0.05 (2045)"
+  supports: "Default voltages 220, 300, 330, 380, 400, 500 and 750 kV; standard line types (380 kV: Al/St 240/40 4-bundle); s_max_pu = 0.7 to approximate N-1 security; hourly snapshots of 2013 by default; connection lengths 1.25 times the straight-line distance.; solving.options.transmission_losses set to mode secants by default, so line losses are approximated in the optimisation; renewable: onshore turbine Vestas_V112_3MW, offshore NREL reference turbines of 5.5 MW (AC, DC) and 5 MW (floating), smoothing off, offshore correction_factor 0.8855, capacity_per_sqkm 3 (onwind), 2 (offshore), 5.1 (solar), CORINE inclusion codes with a 1000 m buffer around built-up classes, Natura 2000 exclusion, clip_p_max_pu 0.01, solar slope 35 and azimuth 180 with dc_ac_ratio 1.25; conventional unit_commitment false; 34 default countries (AL, AT, BA, BE, BG, CH, CZ, DE, DK, EE, ES, FI, FR, GB, GR, HR, HU, IE, IT, LT, LU, LV, ME, MK, NL, NO, PL, PT, RO, RS, SE, SI, SK, XK); sector option transmission_efficiency: electricity distribution grid efficiency_static 0.97, DC efficiency_static 0.98 and efficiency_per_1000km 0.977; costs.emission_prices disabled with a CO2 price of 0 by default; electricity.max_hours battery 6 and H2 168, battery and H2 stores extendable; electricity.transmission_limit vopt (line volume optimised without limit); sector: bev_charge_rate 0.011 MW, bev_energy 0.05 MWh, bev_charge_efficiency 0.9, bev_dsm true with bev_dsm_availability 0.5, bev_dsm_restriction_value 0.8 at hour 7, v2g true, land_transport_electric_share 0.2 (2030) to 1 (2050), time_dep_hp_cop true, heat_pump_sink_T_individual_heating 55; co2_budget relative to 1990 with upper values 0.72 (2020), 0.45 (2030), 0.1 (2040), 0.05 (2045); solving.options.load_shedding disabled by default (default_cost 100000); transmission_projects includes TYNDP 2020, NEP and manual projects with status under_construction, in_permitting or confirmed."
 
 - id: xiong2024osm
   type: dataset
@@ -1058,3 +1058,63 @@
   accessed: 2026-12-08
   status: checked
   supports: "Multi-output links in the sector-coupled model, e.g. gas boilers with bus2 set to the co2 atmosphere bus."
+
+- id: bnetza-nep2024
+  type: web
+  authors: Bundesnetzagentur
+  year: 2024
+  title: "Bundesnetzagentur bestätigt Netzentwicklungsplan Strom (press release, 1 March 2024)"
+  publisher: Bundesnetzagentur, Bonn
+  url: https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/DE/2024/20240301_NEP.html
+  status: excerpt
+  supports: "NEP 2023-2037/2045 confirmed on 1 March 2024: 123 new measures, about 4,800 km of new routes and about 2,500 km of reinforcement of existing routes; five new HVDC links of 2 GW each, among them DC32 (Schleswig-Holstein to Mecklenburg-Western Pomerania) and DC35 (Lower Saxony to Hesse); 35 further offshore grid connection systems by 2045. Seen in search excerpts; the Bundesnetzagentur site was not reachable from the build environment."
+
+- id: nep2025-draft
+  type: report
+  authors: 50Hertz, Amprion, TenneT, TransnetBW
+  year: 2025
+  title: "Netzentwicklungsplan Strom 2037/2045 (2025), first draft: Punktmaßnahmen and chapter 8 (Startnetz)"
+  publisher: netzentwicklungsplan.de
+  url: https://www.netzentwicklungsplan.de/sites/default/files/2025-12/NEP_Punktmassnahmen_2037_2045_V2025_1E_2.pdf
+  status: excerpt
+  supports: "Project fact sheets split into start grid (Startnetz) and additional grid (Zubaunetz); measures identified by project and measure numbers such as 50HzT-P215 M748_a; for additional-grid measures, the scenarios in which each is needed are listed. Seen in search excerpts, not opened."
+
+- id: enwg-12
+  type: law
+  authors: Bundestag
+  year: 2005
+  title: "Energiewirtschaftsgesetz (EnWG), §§ 12a to 12c: Szenariorahmen, Netzentwicklungsplan, Bestätigung"
+  publisher: Bundesgesetzblatt
+  url: https://www.gesetze-im-internet.de/enwg_2005/__12a.html
+  status: to-check
+  supports: "The TSOs jointly draft a scenario framework with several scenarios every two years, consulted and approved by the Bundesnetzagentur (§ 12a); they draft the grid development plan from it (§ 12b); the Bundesnetzagentur consults and confirms it, from 2026 by 30 June of each even year (§ 12c); a confirmed plan is the basis of the federal requirements plan."
+
+- id: bnetza-vsm2025
+  type: web
+  authors: Bundesnetzagentur
+  year: 2025
+  title: "Bericht zum Monitoring der Versorgungssicherheit mit Strom (press release, 3 September 2025)"
+  publisher: Bundesnetzagentur, Bonn
+  url: https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/DE/2025/20250903_Versorgungsmonitoring.html
+  status: excerpt
+  supports: "Security of supply in Germany assured up to 2035 if up to 22.4 GW of additional controllable capacity is built in the target scenario, or up to 35.5 GW in a scenario with a delayed energy transition; recommends a capacity mechanism. Seen in search excerpts."
+
+- id: eraa2024
+  type: report
+  authors: ENTSO-E
+  year: 2024
+  title: "European Resource Adequacy Assessment 2024, with ACER Decision 07/2025 and its annexes (methodology, definitions)"
+  publisher: ENTSO-E, Brussels; ACER, Ljubljana
+  url: https://www.entsoe.eu/eraa/2024/
+  status: excerpt
+  supports: "ERAA is a probabilistic Monte Carlo assessment over combinations of climate years and random forced outages for target years 2026, 2028, 2030 and 2035; EENS is the expected energy not served, the mean over Monte Carlo years; LOLE is the mean number of hours with loss of load; results are also given as P50 and P95 values. ACER reviews ERAA and approves or amends it. Seen in search excerpts of the ENTSO-E pages and the ACER decision annexes."
+
+- id: acer-rs-landscape
+  type: report
+  authors: ACER
+  year: 2024
+  title: "Adequacy metrics implementation landscape 2024 (VOLL, CONE and reliability standards)"
+  publisher: ACER, Ljubljana
+  url: https://www.acer.europa.eu/sites/default/files/events/documents/2024-05/Adequacy_metrics_implementation_landscape_2024.pdf
+  status: excerpt
+  supports: "Member states set a reliability standard as a LOLE in hours per year, derived from VOLL and CONE under ACER Decision 23/2020; examples: Belgium 3 h (since September 2022), Poland 3 h, Luxembourg 2.77 h, Sweden 0.99 h. Seen in search excerpts."

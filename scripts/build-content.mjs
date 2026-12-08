@@ -44,12 +44,13 @@ const SECTION_CHAPTERS = {
   ch07: ['roles', 'unbundling', 'germany', 'dso', 'balance', 'money', 'regulator', 'europe', 'before'],
   ch08: ['ladder', 'ace', 'noafrr', 'market', 'n1', 'trip', 'redispatch', 'calm', 'restart'],
   ch10: ['today', 'newloads', 'cold', 'smart', 'summer', 'battery', 'dunkel', 'flex', 'corridor', 'suedlink'],
+  ch12: ['mc', 'lole', 'heat', 'short', 'imports', 'worst', 'battery', 'scenario', 'market', 'measures', 'confirm', 'build'],
   ch11: ['overview', 'bus', 'generators', 'weather', 'loads', 'line', 'link', 'stores', 'prices', 'scarcity', 'mu', 'co2'],
   ch09: ['merit', 'windy', 'gasprice', 'co2', 'spring', 'nosupport', 'scarcity', 'storm', 'cap', 'nodal'],
   ch04: ['wind', 'betz', 'windlow', 'summer', 'winter', 'chain-thermal', 'chain-hydro', 'chain-wind', 'chain-pv'],
 };
 const sectionSrc = Object.fromEntries(Object.keys(SECTION_CHAPTERS).map((k) => [k, load(`${k}/chapter.yaml`)]));
-const quizzes = { ch01: load('ch01/quiz.yaml'), ch02: load('ch02/quiz.yaml'), ch03: load('ch03/quiz.yaml'), ch04: load('ch04/quiz.yaml'), ch05: load('ch05/quiz.yaml'), ch06: load('ch06/quiz.yaml'), ch07: load('ch07/quiz.yaml'), ch08: load('ch08/quiz.yaml'), ch09: load('ch09/quiz.yaml'), ch10: load('ch10/quiz.yaml'), ch11: load('ch11/quiz.yaml') };
+const quizzes = { ch01: load('ch01/quiz.yaml'), ch02: load('ch02/quiz.yaml'), ch03: load('ch03/quiz.yaml'), ch04: load('ch04/quiz.yaml'), ch05: load('ch05/quiz.yaml'), ch06: load('ch06/quiz.yaml'), ch07: load('ch07/quiz.yaml'), ch08: load('ch08/quiz.yaml'), ch09: load('ch09/quiz.yaml'), ch10: load('ch10/quiz.yaml'), ch11: load('ch11/quiz.yaml'), ch12: load('ch12/quiz.yaml') };
 
 const PSEUDO = { derived: 'calc', assume: 'assumption' };
 const srcIndex = new Map();

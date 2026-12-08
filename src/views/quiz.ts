@@ -3,10 +3,12 @@ import { store } from '../ui/store';
 import { content } from '../content';
 
 
-export function renderQuiz(host: HTMLElement, chapter: 'ch01' | 'ch02' | 'ch03' | 'ch04' | 'ch05' | 'ch06' | 'ch07' | 'ch08' | 'ch09' | 'ch10' | 'ch11' = 'ch01') {
+export function renderQuiz(host: HTMLElement, chapter: 'ch01' | 'ch02' | 'ch03' | 'ch04' | 'ch05' | 'ch06' | 'ch07' | 'ch08' | 'ch09' | 'ch10' | 'ch11' | 'ch12' = 'ch01') {
   const items = content.quizzes[chapter];
   const KEY = `grid-atlas.quiz.${chapter}`;
-  const back = chapter === 'ch01' ? '#/ch/1' : '#/ch/3';
+  const back = `#/ch/${+chapter.slice(2)}`;
+  // Show options in a fixed, question-specific order so the right answer is not always in the same place; data-j keeps the original index.
+  const order = (i: number, n: number) => { const idx = Array.from({ length: n }, (_, k) => k); let h = (i + 1) * 2654435761 + chapter.charCodeAt(3) * 40503; for (let k = n - 1; k > 0; k--) { h = (Math.imul(h ^ (h >>> 13), 1597334677) + 12345) >>> 0; const r = h % (k + 1); [idx[k], idx[r]] = [idx[r], idx[k]]; } return idx; };
   const saved: Record<number, number> = JSON.parse(store.get(KEY) || '{}');
   host.innerHTML = `<div class="quiz">
     <div class="quiz-head">
@@ -19,7 +21,7 @@ export function renderQuiz(host: HTMLElement, chapter: 'ch01' | 'ch02' | 'ch03' 
         <div class="q-n">${i + 1}</div>
         <div class="q-main">
           <div class="q-text">${q.q}</div>
-          <div class="q-options">${q.options.map((o, j) => `<button class="q-opt" data-j="${j}">${o}</button>`).join('')}</div>
+          <div class="q-options">${order(i, q.options.length).map((j) => `<button class="q-opt" data-j="${j}">${q.options[j]}</button>`).join('')}</div>
           <div class="q-explain prose" hidden>${q.explain}</div>
         </div>
       </div>`).join('')}

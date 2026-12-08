@@ -1,0 +1,89 @@
+- q: An adequacy report gives a LOLE of three hours per year. What does that mean?
+  options:
+    - Demand is cut for three hours every year.
+    - Averaged over many simulated years, some demand goes unmet in three hours per year; most years have none.
+    - The grid can lose three lines per year without problems.
+    - Prices exceed the price cap for three hours per year.
+  answer: 1
+  explain: |
+    LOLE is a mean over Monte Carlo years [@eraa2024]. Most simulated years have no shortfall; a few have many hours.
+
+- q: Why do adequacy studies simulate many climate years with random plant outages?
+  options:
+    - To reduce solver time.
+    - Because shortfalls come from rare combinations of cold, calm weather and outages that a single year rarely contains.
+    - Because the law requires exactly one weather year per scenario.
+    - To calculate network losses.
+  answer: 1
+  explain: |
+    ERAA combines climate years with random outage draws in a Monte Carlo simulation [@eraa2024].
+
+- q: Two systems have the same LOLE. What can still differ?
+  options:
+    - Nothing; LOLE fully describes adequacy.
+    - The EENS, because LOLE counts hours regardless of how deep the shortfall is.
+    - The number of climate years.
+    - The reliability standard of the country.
+  answer: 1
+  explain: |
+    EENS weighs the depth of each shortfall; LOLE does not [@eraa2024].
+
+- q: How did the Bundesnetzagentur's latest report on security of supply express its main result?
+  options:
+    - As a single LOLE value.
+    - As the additional controllable capacity needed to keep supply secure, depending on the scenario.
+    - As a list of new transmission lines.
+    - As a forecast of electricity prices.
+  answer: 1
+  explain: |
+    It named up to 22.4 GW in the target scenario and up to 35.5 GW with a delayed energy transition [@bnetza-vsm2025].
+
+- q: In a national adequacy study, which assumption is often the largest single lever?
+  options:
+    - The colour scheme of the charts.
+    - How much neighbouring countries can export in tight hours.
+    - The number of TSOs.
+    - The line types in the distribution grid.
+  answer: 1
+  explain: |
+    Neighbours often share the same cold, calm weather, so ERAA models Europe as one system [@eraa2024].
+
+- q: What does the scenario framework of the German grid development plan fix?
+  options:
+    - The exact routes of new lines.
+    - The future generation, demand and storage assumptions on which the whole plan is built.
+    - The network charges for households.
+    - The commissioning dates of offshore wind farms.
+  answer: 1
+  explain: |
+    The TSOs draft it and the Bundesnetzagentur approves it after consultation [@enwg-12].
+
+- q: What does the NOVA principle require?
+  options:
+    - New lines before reinforcement.
+    - Grid optimisation before reinforcement before new construction.
+    - Underground cables for all new lines.
+    - Nodal pricing in Germany.
+  answer: 1
+  explain: |
+    Netzoptimierung vor Verstärkung vor Ausbau: new routes come last [@bnetza-nep-nova].
+
+- q: A grid plan lists a measure as needed in only one of its scenarios. How should you read it?
+  options:
+    - As certain to be built.
+    - As depending on that particular future; measures needed in every scenario are the robust ones.
+    - As part of the start grid.
+    - As already confirmed by law.
+  answer: 1
+  explain: |
+    The plan lists, for each additional-grid measure, the scenarios in which it is needed [@nep2025-draft].
+
+- q: What changes for a project once it is in the federal requirements plan act?
+  options:
+    - It is already built.
+    - Its energy-economic need is fixed by law; approval procedures decide the route and design.
+    - It no longer needs environmental assessment.
+    - It becomes part of the TYNDP.
+  answer: 1
+  explain: |
+    The confirmed plan is the basis of the federal requirements plan [@enwg-12].

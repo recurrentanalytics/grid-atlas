@@ -874,3 +874,87 @@
   de: Annuität
   short: The constant yearly payment that repays an investment with interest over its lifetime; PyPSA's capital_cost is an annuity plus fixed O&M.
   see: [snapshot-weighting]
+
+- id: adequacy
+  en: Resource adequacy
+  de: Angemessenheit der Ressourcen, Versorgungssicherheit
+  short: Whether there is enough generation, storage, demand response and import capacity to meet demand in every hour, including cold, calm hours with plant outages.
+  see: [lole, eens, firm-capacity]
+
+- id: lole
+  en: Loss of load expectation (LOLE)
+  de: Lastunterdeckungserwartung (LOLE)
+  short: The expected number of hours per year in which demand cannot be fully met, averaged over many simulated years.
+  see: [eens, reliability-standard, adequacy]
+
+- id: eens
+  en: Expected energy not served (EENS)
+  de: Erwartete nicht gedeckte Energie (EENS)
+  short: The expected amount of demand per year that cannot be supplied, averaged over many simulated years, in MWh or GWh.
+  see: [lole, adequacy]
+
+- id: reliability-standard
+  en: Reliability standard
+  de: Zuverlässigkeitsstandard
+  short: A national target for adequacy, expressed as a LOLE in hours per year and derived from the value of lost load and the cost of new capacity.
+  see: [lole, capacity-mechanism]
+
+- id: climate-year
+  en: Climate year
+  de: Klimajahr, Wetterjahr
+  short: One historical or synthetic year of weather, used to derive hourly demand, wind, solar and hydro inputs for a simulation.
+  see: [monte-carlo, snapshot]
+
+- id: monte-carlo
+  en: Monte Carlo simulation
+  de: Monte-Carlo-Simulation
+  short: Repeating a simulation over many random draws, here combinations of climate years and plant outages, and reporting the distribution of results.
+  see: [climate-year, lole]
+
+- id: capacity-mechanism
+  en: Capacity mechanism
+  de: Kapazitätsmechanismus
+  short: A payment for being available, rather than for energy produced, meant to keep or build enough firm capacity for rare scarcity hours.
+  see: [reliability-standard, firm-capacity]
+
+- id: eraa
+  en: European Resource Adequacy Assessment (ERAA)
+  de: Europäische Abschätzung der Angemessenheit der Ressourcen (ERAA)
+  short: ENTSO-E's yearly probabilistic adequacy study for the whole interconnected European system, reviewed by ACER.
+  see: [adequacy, entso-e, acer]
+
+- id: nep
+  en: Grid development plan
+  de: Netzentwicklungsplan (NEP) Strom
+  short: The joint plan of the German TSOs for the transmission grid needed in future scenarios, confirmed by the Bundesnetzagentur.
+  see: [scenario-framework, nova, bbplg-term]
+
+- id: scenario-framework
+  en: Scenario framework
+  de: Szenariorahmen
+  short: The set of future scenarios for generation, demand and storage on which a grid development plan is based, approved by the regulator after consultation.
+  see: [nep]
+
+- id: nova
+  en: NOVA principle
+  de: NOVA-Prinzip (Netzoptimierung vor Verstärkung vor Ausbau)
+  short: The order in which grid measures are considered; optimise operation first, then reinforce existing lines, and build new routes last.
+  see: [nep, dynamic-line-rating, htls]
+
+- id: start-grid
+  en: Start grid
+  de: Startnetz
+  short: The grid assumed as given in a grid development plan; today's grid plus projects already decided or under construction.
+  see: [nep]
+
+- id: bbplg-term
+  en: Federal requirements plan
+  de: Bundesbedarfsplan (BBPlG)
+  short: The act listing transmission projects whose energy-economic need is fixed by law, based on the confirmed grid development plan.
+  see: [nep]
+
+- id: tyndp
+  en: Ten-Year Network Development Plan (TYNDP)
+  de: Zehnjahresnetzentwicklungsplan (TYNDP)
+  short: ENTSO-E's Europe-wide plan of transmission projects, mainly cross-border, published every two years.
+  see: [nep, entso-e]
