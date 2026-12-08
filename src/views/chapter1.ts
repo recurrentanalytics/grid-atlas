@@ -1,4 +1,5 @@
 // Chapter 1 "Follow a kilowatt-hour": three tabs (Journey, Transformer, Check) sharing one stage + side panel.
+import { store } from '../ui/store';
 // Routes: #/ch/1, #/ch/1/stop/<id>, #/ch/1/transformer[/<part>], #/ch/1/check
 import { content, LEVELS, OWNERS, MODEL_STATE, type Layer, type Stop } from '../content';
 import { createCrossSection, type CrossSection } from './crossSection';
@@ -9,10 +10,10 @@ const MODELVIEW_KEY = 'grid-atlas.modelview';
 const LAYER_LABEL: Record<Layer, string> = { simple: 'Simple', engineer: 'Engineer', model: 'Model' };
 
 export function getLayer(): Layer {
-  const l = localStorage.getItem(LAYER_KEY);
+  const l = store.get(LAYER_KEY);
   return l === 'engineer' || l === 'model' ? l : 'simple';
 }
-function setLayer(l: Layer) { localStorage.setItem(LAYER_KEY, l); }
+function setLayer(l: Layer) { store.set(LAYER_KEY, l); }
 
 type Tab = 'journey' | 'transformer' | 'check';
 
@@ -60,9 +61,9 @@ export function renderChapter1(root: HTMLElement, parts: string[]) {
       <div class="xs-host"></div>`;
     xs = createCrossSection(stage.querySelector('.xs-host') as HTMLElement, (id) => { location.hash = `#/ch/1/stop/${id}`; });
     const mv = stage.querySelector('#modelview') as HTMLInputElement;
-    mv.checked = localStorage.getItem(MODELVIEW_KEY) === '1';
+    mv.checked = store.get(MODELVIEW_KEY) === '1';
     xs.setModelView(mv.checked);
-    mv.addEventListener('change', () => { localStorage.setItem(MODELVIEW_KEY, mv.checked ? '1' : '0'); xs!.setModelView(mv.checked); });
+    mv.addEventListener('change', () => { store.set(MODELVIEW_KEY, mv.checked ? '1' : '0'); xs!.setModelView(mv.checked); });
     (stage.querySelector('#zout') as HTMLButtonElement).addEventListener('click', () => xs!.zoom(-1));
     (stage.querySelector('#zin') as HTMLButtonElement).addEventListener('click', () => xs!.zoom(1));
     (stage.querySelector('#tour') as HTMLButtonElement).addEventListener('click', () => { location.hash = `#/ch/1/stop/${stops[stops.length - 1].id}`; });

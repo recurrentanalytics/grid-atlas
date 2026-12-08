@@ -1,11 +1,12 @@
 // Chapter 1 check: prediction questions with explanations. Answers are kept in localStorage.
+import { store } from '../ui/store';
 import { content } from '../content';
 
 const KEY = 'grid-atlas.quiz.ch01';
 
 export function renderQuiz(host: HTMLElement) {
   const items = content.quiz;
-  const saved: Record<number, number> = JSON.parse(localStorage.getItem(KEY) || '{}');
+  const saved: Record<number, number> = JSON.parse(store.get(KEY) || '{}');
   host.innerHTML = `<div class="quiz">
     <div class="quiz-head">
       <h2>Check your understanding</h2>
@@ -45,12 +46,12 @@ export function renderQuiz(host: HTMLElement) {
   host.querySelectorAll<HTMLButtonElement>('.q-opt').forEach((b) => b.addEventListener('click', () => {
     const i = +(b.closest('.q-card') as HTMLElement).dataset.i!;
     saved[i] = +b.dataset.j!;
-    localStorage.setItem(KEY, JSON.stringify(saved));
+    store.set(KEY, JSON.stringify(saved));
     paint();
   }));
   (host.querySelector('#reset-quiz') as HTMLButtonElement).addEventListener('click', () => {
     for (const k of Object.keys(saved)) delete saved[+k];
-    localStorage.removeItem(KEY);
+    store.remove(KEY);
     paint();
   });
   paint();
