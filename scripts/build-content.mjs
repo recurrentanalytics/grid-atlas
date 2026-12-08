@@ -44,11 +44,12 @@ const SECTION_CHAPTERS = {
   ch07: ['roles', 'unbundling', 'germany', 'dso', 'balance', 'money', 'regulator', 'europe', 'before'],
   ch08: ['ladder', 'ace', 'noafrr', 'market', 'n1', 'trip', 'redispatch', 'calm', 'restart'],
   ch10: ['today', 'newloads', 'cold', 'smart', 'summer', 'battery', 'dunkel', 'flex', 'corridor', 'suedlink'],
+  ch11: ['overview', 'bus', 'generators', 'weather', 'loads', 'line', 'link', 'stores', 'prices', 'scarcity', 'mu', 'co2'],
   ch09: ['merit', 'windy', 'gasprice', 'co2', 'spring', 'nosupport', 'scarcity', 'storm', 'cap', 'nodal'],
   ch04: ['wind', 'betz', 'windlow', 'summer', 'winter', 'chain-thermal', 'chain-hydro', 'chain-wind', 'chain-pv'],
 };
 const sectionSrc = Object.fromEntries(Object.keys(SECTION_CHAPTERS).map((k) => [k, load(`${k}/chapter.yaml`)]));
-const quizzes = { ch01: load('ch01/quiz.yaml'), ch02: load('ch02/quiz.yaml'), ch03: load('ch03/quiz.yaml'), ch04: load('ch04/quiz.yaml'), ch05: load('ch05/quiz.yaml'), ch06: load('ch06/quiz.yaml'), ch07: load('ch07/quiz.yaml'), ch08: load('ch08/quiz.yaml'), ch09: load('ch09/quiz.yaml'), ch10: load('ch10/quiz.yaml') };
+const quizzes = { ch01: load('ch01/quiz.yaml'), ch02: load('ch02/quiz.yaml'), ch03: load('ch03/quiz.yaml'), ch04: load('ch04/quiz.yaml'), ch05: load('ch05/quiz.yaml'), ch06: load('ch06/quiz.yaml'), ch07: load('ch07/quiz.yaml'), ch08: load('ch08/quiz.yaml'), ch09: load('ch09/quiz.yaml'), ch10: load('ch10/quiz.yaml'), ch11: load('ch11/quiz.yaml') };
 
 const PSEUDO = { derived: 'calc', assume: 'assumption' };
 const srcIndex = new Map();
@@ -96,7 +97,7 @@ const ALLOW = [
   /\b(380|220|110|20)\s?kV\b/g, /\b230\/400\s?V\b/g, /\b(230|400)\sV\b/g,
   // the nominal frequency, introduced with its source in chapters 1 and 3
   /\b50\s?Hz\b/g,
-  /\b3D\b/g, /\bPyPSA-Eur\b/g, /\bV112\b/g, /\bQ\d\b/g, /\b(BB|T)[12]\b/g, /\bSF6\b/g, /\b[Bb]usbar [12]\b/g, /\bCO2\b/g, /\bAl\/St \d+\/\d+\b/g, /\b\d+-bundle\b/g, /#\d+/g,
+  /\b[A-Z]{2}\d \d+\b/g, /\b3D\b/g, /\bPyPSA-Eur\b/g, /\bV112\b/g, /\bQ\d\b/g, /\b(BB|T)[12]\b/g, /\bSF6\b/g, /\b[Bb]usbar [12]\b/g, /\bCO2\b/g, /\bAl\/St \d+\/\d+\b/g, /\b\d+-bundle\b/g, /#\d+/g,
 ];
 const UNIT_IN_MATH = /\d[\d.,]*\s*(\\[,;:! ]\s*|~)*\\(text|mathrm)\{[^}]*\}/g;
 

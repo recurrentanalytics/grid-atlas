@@ -447,7 +447,7 @@
   url: https://github.com/PyPSA/pypsa-eur/blob/master/scripts/add_electricity.py
   accessed: 2026-12-08
   status: checked
-  supports: "Existing conventional plants from powerplantmatching; efficiencies from the database or estimated by technology and commissioning year; marginal cost = VOM + fuel cost / efficiency; renewable generators with p_max_pu from atlite profiles averaged over each region weighted by available capacity, p_nom_max = capacity density times available area; costs from the technology-data project.; capital costs annualised from investment, lifetime and discount rate"
+  supports: "Existing conventional plants from powerplantmatching; efficiencies from the database or estimated by technology and commissioning year; marginal cost = VOM + fuel cost / efficiency; attach_stores adds per location a bus named after the carrier (battery, H2), a cyclic extendable Store and two Links (battery charger and discharger; H2 Electrolysis and Fuel Cell); renewable generators with p_max_pu from atlite profiles averaged over each region weighted by available capacity, p_nom_max = capacity density times available area; costs from the technology-data project.; capital costs annualised from investment, lifetime and discount rate"
 
 - id: burton2011
   type: book
@@ -989,3 +989,72 @@
   url: https://www.bundesnetzagentur.de/DE/Vportal/Energie/SteuerbareVBE/start.html
   status: excerpt
   supports: "Since 1 January 2024, new heat pumps, private wallboxes and storage with a grid connection above 4.2 kW are controllable consumption devices; the distribution system operator may temporarily dim them when the local grid is at risk, with a guaranteed minimum of 4.2 kW per device, in return for reduced grid fees. Confirmed from search excerpts of the Bundesnetzagentur pages and a dena factsheet."
+
+- id: pypsa-attrs
+  type: code
+  authors: Contributors to PyPSA
+  year: 2026
+  title: "PyPSA 1.4.0: component attribute definitions (pypsa/data/component_attrs)"
+  publisher: GitHub, PyPSA/PyPSA; Python Package Index
+  edition: "1.4.0"
+  url: https://pypi.org/project/pypsa/1.4.0/
+  accessed: 2026-12-08
+  status: checked
+  supports: "Names, types, units, defaults, descriptions and input/output status of every attribute of buses, carriers, generators, loads, lines, links, stores and global constraints, read from the installed package; e.g. buses marginal_price is the shadow price from the energy balance constraint, lines mu_upper the shadow price of the upper limit."
+
+- id: pypsaeur-cluster-names
+  type: code
+  authors: Contributors to PyPSA-Eur
+  year: 2026
+  title: "PyPSA-Eur cluster_network.py and build_electricity_demand_base.py"
+  publisher: GitHub, PyPSA/pypsa-eur
+  edition: v2026.11.1 (commit b9f1ef4)
+  url: https://github.com/PyPSA/pypsa-eur/blob/master/scripts/cluster_network.py
+  accessed: 2026-12-08
+  status: checked
+  supports: "Clustered buses are named by country, sub-network and cluster number with a space (for example DE0 0); electricity demand is distributed to regions by a weighted key of NUTS3 GDP and population."
+
+- id: de6
+  type: code
+  authors: Anatomy of a Grid
+  year: 2026
+  title: "A six-region example network in PyPSA-Eur's structure (scripts/network/build_net.py and export_net.py)"
+  publisher: GitHub, recurrentanalytics/grid-atlas
+  url: https://github.com/recurrentanalytics/grid-atlas/tree/main/scripts/network
+  accessed: 2026-12-08
+  status: checked
+  supports: "Built and solved with PyPSA 1.4.0 and HiGHS: 6 AC buses and 12 storage buses, 10 AC lines (Al/St 240/40 4-bundle 380 kV, s_max_pu 0.7, length factor 1.25), 2 DC links of 2000 MW, 32 generators, 12 extendable stores with 24 links, a CO2 cap of 145 Mt/a; 168 hourly snapshots of an assumed winter week weighted 52.14. Results: objective 20.2 bn EUR/a; CO2 shadow price -59.7 EUR/t; mean nodal price 68 EUR/MWh in DE0 0 and 116 in DE0 4; prices differ between buses in 97 of 168 snapshots; snapshot 30 prices 1.9 north and 101.7 south with lines 1 and 3 at their limit and mu_upper -5205.5; snapshot 90 price 1321 at every bus with all built OCGT running; OCGT built 29.6 GW; no stores built; DC 0 at full power in 151 hours."
+
+- id: highs
+  type: paper
+  authors: Huangfu, Q.; Hall, J. A. J.
+  year: 2018
+  title: "Parallelizing the dual revised simplex method"
+  publisher: Mathematical Programming Computation 10, 119-142
+  doi: 10.1007/s12532-017-0130-5
+  url: https://doi.org/10.1007/s12532-017-0130-5
+  status: to-check
+  supports: "The HiGHS linear programming solver, used here through linopy to solve the example network."
+
+- id: de-outline
+  type: data
+  authors: isellsoap (after DIVA-GIS)
+  year: 2018
+  title: "deutschlandGeoJSON: outline of Germany (1_deutschland/4_niedrig.geo.json)"
+  publisher: GitHub, isellsoap/deutschlandGeoJSON, public domain
+  url: https://github.com/isellsoap/deutschlandGeoJSON
+  accessed: 2026-12-08
+  status: checked
+  supports: "Simplified outline of Germany used as the background of the network map; released into the public domain."
+
+- id: pypsaeur-sector
+  type: code
+  authors: Contributors to PyPSA-Eur
+  year: 2026
+  title: "PyPSA-Eur prepare_sector_network.py"
+  publisher: GitHub, PyPSA/pypsa-eur
+  edition: v2026.11.1 (commit b9f1ef4)
+  url: https://github.com/PyPSA/pypsa-eur/blob/master/scripts/prepare_sector_network.py
+  accessed: 2026-12-08
+  status: checked
+  supports: "Multi-output links in the sector-coupled model, e.g. gas boilers with bus2 set to the co2 atmosphere bus."

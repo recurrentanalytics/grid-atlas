@@ -1,0 +1,79 @@
+- q: Where do you find the hourly dispatch of every generator in a solved PyPSA network?
+  options:
+    - n.generators.p_nom
+    - n.generators_t.p
+    - n.buses_t.marginal_price
+    - n.loads_t.p_set
+  answer: 1
+  explain: |
+    Hourly values live in the tables with _t in their name; p is the dispatch decided by the optimiser [@pypsa-attrs].
+
+- q: A PyPSA-Eur bus is called DE0 3. What is it?
+  options:
+    - The third substation in Germany.
+    - A cluster of substations in a German region, merged into one point.
+    - A 380 kV busbar in a specific substation.
+    - A storage unit.
+  answer: 1
+  explain: |
+    After clustering, each bus stands for a region, named by country, sub-network and cluster number [@pypsaeur-cluster-names].
+
+- q: Which column carries the weather into the electricity model?
+  options:
+    - generators.marginal_cost
+    - generators_t.p_max_pu
+    - lines.s_max_pu
+    - buses.x
+  answer: 1
+  explain: |
+    p_max_pu limits each wind and solar generator's output per unit of capacity in each snapshot.
+
+- q: Why must you use snapshot weightings when summing energy from a model run at reduced time resolution?
+  options:
+    - Because PyPSA stores energy in GWh.
+    - Because each snapshot stands for several hours, so unweighted sums undercount the year.
+    - Because weights convert MW to MVA.
+    - Because the weights are the prices.
+  answer: 1
+  explain: |
+    The snapshot weighting is the number of hours each snapshot represents.
+
+- q: What distinguishes a link from a line in PyPSA?
+  options:
+    - Links are always longer.
+    - A link's flow is chosen by the optimiser within its limits; a line's flow follows from impedances.
+    - Links carry only hydrogen.
+    - Lines have no capacity limit.
+  answer: 1
+  explain: |
+    Links model HVDC and converters such as chargers and electrolysers [@pypsaeur-addelec].
+
+- q: Prices at two buses differ in some hour. What does that tell you?
+  options:
+    - The solver failed.
+    - At least one line between them is at its limit in that hour.
+    - One bus has no generators.
+    - The snapshot weighting is wrong.
+  answer: 1
+  explain: |
+    Without binding line limits, one marginal unit serves every bus and all nodal prices are equal.
+
+- q: The example's tightest hour has a price far above any marginal cost. Why?
+  options:
+    - Because of a data error.
+    - Because the price includes the capital cost of the gas turbines whose capacity binds in that hour.
+    - Because of the price cap.
+    - Because of network losses.
+  answer: 1
+  explain: |
+    Marginal cost, carbon cost and the turbine annuity divided by the weighting add up to the price [@de6].
+
+- q: How do you turn PyPSA's mu_upper of a full line into €/MWh?
+  options:
+    - Multiply it by the line length.
+    - Change its sign and divide by the snapshot weighting.
+    - Divide it by the line's reactance.
+    - It is already in €/MWh.
+  answer: 1
+  explain: |
+    Unlike marginal_price, mu_upper is not divided by the weighting and is reported with a negative sign [@pypsa-duals] [@de6].

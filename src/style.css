@@ -655,3 +655,50 @@ svg.xs { display: block; flex: none; user-select: none; }
 .tx-one .fs-chart { min-height: 0; }
 .tx-hl { font-size: 11px; text-anchor: end; paint-order: stroke; stroke: #111821; stroke-width: 3px; }
 @media (max-width: 900px) { .tx-one.ox-main { grid-template-rows: 340px; } }
+
+/* chapter 11: reading a network */
+.nx .ox-main.split { grid-template-columns: minmax(0, 1fr) 380px; }
+.nx-de { fill: #141c27; stroke: #34445a; stroke-width: 1.2; }
+.nx-line { cursor: pointer; }
+.nx-line line { stroke-linecap: round; }
+.nx-line.sel line:first-child, .nx-line.sel path:first-child { filter: drop-shadow(0 0 4px #fff); }
+.nx-lid { fill: #7d8ca0; font-size: 10px; font-weight: 700; pointer-events: none; }
+.nx-dcl { fill: #8cc4ff; font-size: 11px; paint-order: stroke; stroke: #111821; stroke-width: 3px; pointer-events: none; }
+.nx-bus { cursor: pointer; }
+.nx-bus circle { stroke: #0b0f14; stroke-width: 2; }
+.nx-bus.sel circle { stroke: #fff; stroke-width: 3; }
+.nx-bname { fill: var(--text); font-size: 12px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #111821; stroke-width: 4px; pointer-events: none; }
+.nx-bprice { fill: #c4d0de; font-size: 11px; text-anchor: middle; paint-order: stroke; stroke: #111821; stroke-width: 4px; pointer-events: none; }
+.nx-side code, .nx-doc code, .nx-big th, .nx-attr code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; }
+.nx-rowt td { padding: 3px 6px; }
+.nx-rowt .nx-exp td { color: #8d9bad; font-size: 0.76rem; border-bottom: 1px solid var(--line); padding-top: 0; }
+.nx-rowt tr:not(.nx-exp) td { border-bottom: 0; }
+.nx-u { color: var(--muted); font-size: 0.75rem; }
+.nx-time { min-width: 320px; }
+.nx-tables { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 8px; min-height: 0; }
+.nx-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.nx-tabs button { background: #151e2a; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; cursor: pointer; }
+.nx-tabs button.active { background: #22303f; color: var(--text); border-color: var(--accent); }
+.nx-doc { background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 0.88rem; color: #c4d0de; }
+.nx-doc p { margin: 4px 0 0; line-height: 1.45; }
+.nx-attr { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.nx-attr code { color: var(--accent); font-size: 0.95rem; }
+.nx-unit { color: var(--text); font-size: 0.8rem; }
+.nx-status { color: var(--muted); font-size: 0.75rem; }
+.nx-pdesc { color: #8d9bad; font-size: 0.82rem; }
+.nx-scroll { overflow: auto; min-height: 0; border: 1px solid var(--line); border-radius: 8px; }
+.nx-big { font-size: 0.78rem; }
+.nx-big th { position: sticky; top: 0; background: #151e2a; cursor: pointer; white-space: nowrap; }
+.nx-big th:hover { color: var(--text); }
+.nx-big td { white-space: nowrap; }
+.nx-big .on { background: rgba(240, 201, 74, 0.12); color: var(--text); }
+.nx-series.ox-main.charts { grid-template-rows: minmax(0, 3fr) auto; }
+.nx-select { display: flex; gap: 8px; align-items: center; color: #c4d0de; min-width: 0; max-width: 100%; }
+.nx-select select { max-width: 100%; min-width: 0; background: #151e2a; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font: inherit; font-size: 0.85rem; }
+@media (max-width: 900px) {
+  .nx .ox-main.split { grid-template-columns: minmax(0, 1fr); }
+  .nx .ox-net { height: 440px; }
+  .nx-scroll { max-height: 420px; }
+  .nx-time { min-width: 0; width: 100%; }
+  .nx-series.ox-main.charts { grid-template-rows: 300px auto; }
+}

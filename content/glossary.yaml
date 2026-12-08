@@ -844,3 +844,33 @@
   de: Langzeitspeicher
   short: Storage that can bridge days or weeks, for example hydrogen in salt caverns, at the price of low round-trip efficiency.
   see: [storage-duration, dunkelflaute]
+
+- id: snapshot
+  en: Snapshot
+  de: Zeitschritt
+  short: One time step of a PyPSA model, usually an hour; every time series has one row per snapshot.
+  see: [snapshot-weighting]
+
+- id: snapshot-weighting
+  en: Snapshot weighting
+  de: Zeitschrittgewichtung
+  short: How many hours each snapshot stands for; it scales costs and energy so that a shortened year still adds up to a year.
+  see: [snapshot]
+
+- id: component-table
+  en: Component table
+  de: Komponententabelle
+  short: A PyPSA table with one row per element of one kind, such as n.lines; its time series live in a matching table such as n.lines_t.
+  see: [bus, link-component]
+
+- id: link-component
+  en: Link (PyPSA)
+  de: Link (PyPSA)
+  short: "A PyPSA branch whose flow is set by the optimiser rather than by physics: HVDC links, but also chargers, electrolysers and other converters."
+  see: [hvdc, component-table]
+
+- id: annuity
+  en: Annuity
+  de: Annuität
+  short: The constant yearly payment that repays an investment with interest over its lifetime; PyPSA's capital_cost is an annuity plus fixed O&M.
+  see: [snapshot-weighting]

@@ -1,0 +1,196 @@
+id: reading-pypsa-eur
+n: 11
+title: Reading a PyPSA-Eur network
+subtitle: A solved network is a set of tables. This chapter reads them one by one, in grid terms.
+
+intro: |
+  Every chapter so far ended with a model layer: how PyPSA-Eur represents the thing just explained. This chapter turns it around. It opens a solved network and reads it table by table, column by column, and asks what each number means for the grid.
+
+  The network in the explorer is small but real. It has six regions of Germany, one winter week, and the same structure, names and column conventions as a PyPSA-Eur network. It was built and solved with PyPSA, and every number in the explorer is the solver's output [@de6] [@pypsa-attrs]. The map uses a public-domain outline of Germany [@de-outline].
+
+  The explorer has three views. **Map** shows buses, lines and HVDC links for any snapshot; click one to read its row. **Tables** lists every [[component-table|component table]]; click a column header for its meaning. **Time series** plots the hourly tables, from weather to prices.
+
+why: |
+  **Why does it matter?** When you used PyPSA in your typhoon model, you read results such as dispatch, prices and line loadings. Each of those numbers has a physical or economic meaning that the earlier chapters explained. Knowing which column is an input, which is a decision and which is a shadow price is the difference between reading a model and quoting it.
+
+modelSummary: |
+  The whole chapter is the model layer. Its example follows PyPSA-Eur's conventions: bus names [@pypsaeur-cluster-names], line types and the 0.7 line limit [@pypsaeur-config], stores with charger and discharger links [@pypsaeur-addelec], and marginal costs from technology-data [@techdata2025]. It differs in size and in what it leaves out, as each section notes.
+
+sections:
+  - id: tables
+    title: A network is a set of tables
+    lede: One table per kind of component, one row per element, one more table per time series.
+    scenario: { label: The network on a windy morning, preset: overview }
+    layers:
+      simple: |
+        A PyPSA network is stored as tables. `n.buses` lists the connection points, `n.lines` the AC lines, `n.generators` the power plants, and so on. Each row is one element; each column is one property.
+
+        Properties that change every hour, such as wind availability, demand, dispatch or prices, live in a second set of tables with `_t` in the name: `n.generators_t.p` has one row per hour and one column per generator.
+
+        On the map, the circles are the buses of the example, coloured by price; the lines are coloured by how full they are. The side panel lists the tables and their sizes.
+      engineer: |
+        Columns come in three kinds, and PyPSA labels each attribute as one of them [@pypsa-attrs]. **Inputs** are what the modeller sets: capacities, costs, impedances. **Decision variables** are what the optimiser chooses: dispatch `p`, flows `p0`, and for extendable components the optimal capacity, such as `p_nom_opt`. **Duals** are by-products of the optimisation: prices such as `marginal_price` and `mu_upper`.
+
+        The example has 18 buses, 10 lines, 26 links, 32 generators and 12 stores [@de6].
+      model: |
+        A full PyPSA-Eur network has the same tables with many more rows: hundreds of buses across Europe, thousands of generators and a whole year of snapshots [@pypsaeur-config]. It also uses `n.storage_units` for pumped hydro and reservoirs, which the example leaves out.
+
+  - id: buses
+    title: Buses are regions
+    lede: After clustering, one bus stands for a whole region of substations.
+    scenario: { label: A southern bus, preset: bus }
+    layers:
+      simple: |
+        In chapter 5 a bus was a busbar in a substation. In a clustered model, a [[bus|bus]] stands for every substation in a region, merged into one point. All the region's plants and all its demand attach to it.
+
+        Click the bus in the south-west. The side panel shows its row, its price at this hour and the generators attached to it.
+      engineer: |
+        PyPSA-Eur names clustered buses by country, sub-network and cluster number, so the first German bus of the first synchronous sub-network is `DE0 0` [@pypsaeur-cluster-names]. Storage gets its own bus at the same location, such as `DE0 0 battery`, with the carrier of the stored energy [@pypsaeur-addelec].
+
+        The `x` and `y` columns are longitude and latitude. They are for maps only: the power flow uses reactances, not distances.
+      model: |
+        Everything inside a bus is a copper plate. Lines within a cluster vanish, so congestion inside a region cannot appear (chapter 7). For a hazard study this is the key question to ask of any result: which assets disappeared inside a bus [@pypsaeur-cluster].
+
+  - id: generators
+    title: Generators and their costs
+    lede: The generator table is a merit order waiting to be sorted.
+    scenario: { label: The generator table, preset: generators }
+    layers:
+      simple: |
+        Each row of `n.generators` is one technology at one bus: `DE0 2 lignite`, `DE0 4 solar`. The column `p_nom` is its capacity, `marginal_cost` the cost of one more MWh, `efficiency` how much fuel it needs.
+
+        Sort the table by `marginal_cost` in your head and you have the merit order of chapter 9 for each bus.
+      engineer: |
+        Marginal cost here is VOM plus fuel over efficiency, as in PyPSA-Eur, without a carbon price [@pypsaeur-addelec]. With technology-data's 2025 values the combined-cycle plants cost about 81 €/MWh and the gas turbines about 112 €/MWh [@techdata2025] [@de6]. The carbon price enters separately, through the CO₂ cap of the last section.
+
+        Gas turbines are extendable: `p_nom_extendable` is true and `capital_cost` is the [[annuity|annuity]] of their investment plus fixed costs, per MW and year. The optimiser built about 30 GW of them [@de6].
+      model: |
+        In PyPSA-Eur, existing plants come from a power plant database and are aggregated per bus and carrier; new capacity is extendable at technology-data costs [@pypsaeur-addelec].
+
+  - id: weather
+    title: The weather is a column
+    lede: Wind and solar availability enter as p_max_pu, one value per hour.
+    scenario: { label: Availability profiles, preset: weather }
+    layers:
+      simple: |
+        A wind farm cannot produce more than the wind allows. PyPSA writes this as `p_max_pu`: the maximum output in each hour as a share of capacity. It is the only place where the weather enters the electricity model.
+
+        The chart shows the availability of wind and solar at a northern and a southern bus through the winter week, with three still days in the middle.
+      engineer: |
+        In PyPSA-Eur these profiles come from atlite, which converts reanalysis weather into capacity factors for each region (chapter 4) [@pypsaeur-addelec]. In the example they are assumed shapes [@de6].
+
+        The optimiser may use less than `p_max_pu`. Output below availability is curtailment, and it appears nowhere as a column: you compute it as availability times capacity minus `p`.
+      model: |
+        For a climate-risk model, `p_max_pu` is also the natural entry point for a changed climate: different weather years, or profiles from a climate model, change this column and nothing else [@assume].
+
+  - id: loads
+    title: Loads and snapshots
+    lede: Demand is a time series per bus; each snapshot stands for many hours.
+    scenario: { label: Demand, preset: loads }
+    layers:
+      simple: |
+        `n.loads` attaches demand to buses. Its hourly values are in `n.loads_t.p_set`, in MW. The chart shows the six regional demands through the week.
+
+        Each row of a time-series table is a [[snapshot|snapshot]]. The example has one week of hourly snapshots.
+      engineer: |
+        A model rarely runs every hour of a year at full resolution. The [[snapshot-weighting|snapshot weighting]] says how many hours each snapshot represents. The example weights its week of 168 hours so that it adds up to a year: each snapshot counts about 52 times [@de6]. That way annual capital costs and hourly running costs are on the same scale.
+
+        Getting this wrong is a classic mistake: summing a time series without its weights gives energy for the modelled snapshots, not for the year.
+      model: |
+        PyPSA-Eur distributes national demand to its buses with a key of GDP and population per small region [@pypsaeur-cluster-names]. Studies often run it at reduced time resolution, with the weights adjusted to match.
+
+  - id: lines
+    title: Lines are impedances with a limit
+    lede: Type, length and circuits give the reactance; the rating gives the limit.
+    scenario: { label: A full line, preset: line }
+    layers:
+      simple: |
+        Each row of `n.lines` is a corridor of AC circuits between two buses. Its `type` names the conductor, `length` the distance, `num_parallel` the number of circuits. From these PyPSA computes the reactance `x`, which decides how the flow divides between parallel paths (chapter 2), and the rating `s_nom` (chapter 6).
+
+        Click the red line from the north-east towards the centre. On this windy morning it carries exactly its limit.
+      engineer: |
+        The example uses the standard 380 kV type with four-conductor bundles, as PyPSA-Eur does, and lengths of 1.25 times the straight distance [@pypsaeur-config] [@de6]. Only 70 % of `s_nom` may be used, through `s_max_pu`, as a stand-in for N-1 security (chapter 8) [@pypsaeur-config].
+
+        The flow `p0` is positive from `bus0` to `bus1`. A full line has a non-zero `mu_upper`, its shadow price; the next sections read it.
+      model: |
+        In PyPSA-Eur the line table comes from OpenStreetMap and is then clustered, so one line can stand for several real corridors (chapter 7) [@xiong2024osm] [@pypsaeur-cluster]. For a hazard study, mapping damaged real lines to clustered lines is often the hardest step [@assume].
+
+  - id: links
+    title: Links are controllable branches
+    lede: HVDC, chargers and electrolysers are all links.
+    scenario: { label: An HVDC link, preset: link }
+    layers:
+      simple: |
+        A [[link-component|link]] moves power from `bus0` to `bus1` by as much as the optimiser decides, within its capacity. Unlike an AC line, no physics divides the flow. That is exactly how an HVDC link behaves (chapter 10).
+
+        The example has two HVDC links like SuedLink's two cables, from the north-west to the south. Click one: on this windy morning it runs at full power.
+      engineer: |
+        `p_min_pu` of -1 lets a link run in both directions. `efficiency` below 1 turns it into a converter: the same link type, with a battery or hydrogen bus at one end, is a battery charger or an electrolyser [@pypsaeur-addelec]. In the example the two DC links run at full power from north to south in most hours of the week [@de6].
+
+        Most of the 26 links in the example are storage converters, two per store [@de6].
+      model: |
+        In sector-coupled PyPSA-Eur, links also have `bus2`, `bus3` and more outputs with their own efficiencies: a gas boiler, for example, takes gas, delivers heat and sends its CO₂ to a bus called co2 atmosphere [@pypsaeur-sector].
+
+  - id: stores
+    title: Stores, and why none were built
+    lede: An optimiser builds storage only if it pays within the snapshots it sees.
+    scenario: { label: The store table, preset: stores }
+    layers:
+      simple: |
+        Each region got a battery and a hydrogen store that the optimiser was allowed to build: `e_nom_extendable` is true. The column `e_nom_opt` shows how much it chose. In this run: nothing.
+
+        That is not a bug. In a winter week with three still days, a battery cannot fill up cheaply and the gas turbines are cheaper than enough hydrogen storage. The answer depends on what the model is shown.
+      engineer: |
+        The energy capacity of a store and the power of its charger and discharger links are separate decisions, so the optimiser can build a long store with a small converter [@pypsaeur-addelec]. `e_cyclic` forces each store to end the week as full as it started.
+
+        With a whole year, or with a summer week, the same model would build batteries for the daily solar cycle (chapter 10) [@assume].
+      model: |
+        This is why PyPSA-Eur studies run full years, often several weather years, before concluding how much storage a system needs [@assume].
+
+  - id: prices
+    title: Reading the prices
+    lede: marginal_price is the dual of each bus balance.
+    scenario: { label: Nodal prices over the week, preset: prices }
+    layers:
+      simple: |
+        `n.buses_t.marginal_price` is the price at each bus and hour (chapter 9). In the chart, the northern buses are cheap on windy days and the southern ones expensive; in still hours all six move together.
+
+        On average over the week, the north-west pays about 68 €/MWh and the south-west about 116 €/MWh [@de6]. The difference is the value of the missing transmission capacity.
+      engineer: |
+        PyPSA divides the dual of each energy balance by the snapshot weighting, so the stored price is in €/MWh [@pypsa-duals]. Prices differ between buses in 97 of the 168 hours [@de6]. In each of those hours at least one line limit binds.
+
+        On the windy morning of the map, the north clears at about 2 €/MWh, the wind farms' cost, and the south at about 102 €/MWh, the combined-cycle plants' cost plus their carbon cost [@de6].
+      model: |
+        These are the prices of a perfect market with perfect foresight and a nodal grid. They are not forecasts of exchange prices, but they say where energy is scarce and which constraints bind.
+
+  - id: scarcity
+    title: The hour that pays the gas turbines
+    lede: In the tightest hour, the price includes the turbines' capital cost.
+    scenario: { label: The tightest hour, preset: scarcity }
+    layers:
+      simple: |
+        Move to the evening of the fourth day. Every built gas turbine runs, and the price at all six buses jumps to about 1,321 €/MWh [@de6]. Nothing is broken: this is the hour in which the turbines earn back their investment.
+
+        A cost-minimising model builds just enough peaking capacity that the extra cost of one more MW equals what it saves. In the binding hour, that cost shows up in the price.
+      engineer: |
+        The number can be checked by hand. The gas turbine's marginal cost is about 112 €/MWh, its carbon cost at the shadow price of the cap about 29 €/MWh, and its annuity of about 61,500 €/MW divided by the weighting of about 52 adds about 1,180 €/MWh [@de6] [@derived]. Together that is the price.
+
+        This is the scarcity price of chapter 9, in a model: the price that pays for capacity that runs only a few hours.
+      model: |
+        With a full year, the capital cost is spread over all the hours in which the turbines' capacity binds, so single prices are lower but there are more high-priced hours. Peaks in a reduced-resolution model should be read with that in mind [@assume].
+
+  - id: duals
+    title: Line duals and the carbon price
+    lede: mu_upper prices a full line; the global constraint's mu prices carbon.
+    scenario: { label: Line shadow prices, preset: mu }
+    layers:
+      simple: |
+        Two more shadow prices are worth reading. Each full line has a `mu_upper`: how much one more MW of capacity would save in that hour. And the CO₂ cap in `n.global_constraints` has a `mu`: how much a slightly looser cap would save per tonne, which is the carbon price the cap implies.
+
+        In the example the cap implies a carbon price of about 60 €/t [@de6].
+      engineer: |
+        PyPSA reports `mu_upper` with a negative sign and does not divide it by the snapshot weighting [@pypsa-duals] [@de6]. On the windy morning the full lines show -5205.5; divided by the weighting that is about 100 €/MWh, exactly the price difference between the cheap north and the expensive south [@de6] [@derived].
+
+        The CO₂ cap's `mu` is reported as about -60 €/t; its magnitude is the carbon price [@de6].
+      model: |
+        Summing a line's `mu_upper` over the year gives the value of one more MW of that line, which a model compares with the line's cost when transmission is extendable. For a hazard study, the same number says which lines are most valuable to keep in service [@assume].
