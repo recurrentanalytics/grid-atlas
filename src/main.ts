@@ -26,7 +26,7 @@ function route() {
   const reading = isCh && (n === 0 || parts[2] === 'read');
   // a chapter's reading text is its own view; the explorer, journey and check tabs share another
   const key = reading ? `read${n}` : isCh ? `ch${n}` : parts[0] || 'home';
-  const nav = isCh ? `ch${n}` : key === 'case' ? 'cases' : ['glossary', 'sources', 'about', 'story', 'cases'].includes(key) ? key : 'home';
+  const nav = isCh ? `ch${n}` : key === 'case' ? 'cases' : ['glossary', 'sources', 'about', 'story', 'cases', 'map'].includes(key) ? key : 'home';
   document.querySelectorAll<HTMLAnchorElement>('#mainnav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === nav));
 
   const sub = reading ? parts.slice(n === 0 ? 2 : 3) : isCh ? parts.slice(2) : key === 'case' ? parts.slice(2) : parts.slice(1);
@@ -42,6 +42,11 @@ function route() {
   else if (key === 'story') handle = renderReading(view, 'story', sub);
   else if (key === 'case') handle = renderReading(view, `case-${parts[1]}`, sub);
   else if (key === 'cases') renderCases(view);
+  else if (key === 'map') {
+    let inner: ViewHandle | null = null, gone = false;
+    import('./views/gridMap').then((m) => { if (!gone) inner = m.renderGridMap(view, sub); });
+    handle = { update: (p: string[]) => inner?.update?.(p), destroy: () => { gone = true; inner?.destroy?.(); } };
+  }
   else if (n === 1) handle = renderChapter1(view, sub);
   else if (isCh && STAGES[ck]) handle = renderSectionChapter(view, sub, { key: ck as SectionChapterConfig['key'], stageLabel: STAGES[ck].label, createStage: lazyStage(STAGES[ck].load) });
   else if (key === 'glossary') handle = renderGlossary(view, parts[1]);

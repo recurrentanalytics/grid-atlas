@@ -29,7 +29,7 @@
   url: https://github.com/PyPSA/pypsa-eur/blob/master/config/config.default.yaml
   accessed: 2026-12-08
   status: checked
-  supports: "Default voltages 220, 300, 330, 380, 400, 500 and 750 kV; standard line types (380 kV: Al/St 240/40 4-bundle); s_max_pu = 0.7 to approximate N-1 security; hourly snapshots of 2013 by default; connection lengths 1.25 times the straight-line distance.; solving.options.transmission_losses set to mode secants by default, so line losses are approximated in the optimisation; renewable: onshore turbine Vestas_V112_3MW, offshore NREL reference turbines of 5.5 MW (AC, DC) and 5 MW (floating), smoothing off, offshore correction_factor 0.8855, capacity_per_sqkm 3 (onwind), 2 (offshore), 5.1 (solar), CORINE inclusion codes with a 1000 m buffer around built-up classes, Natura 2000 exclusion, clip_p_max_pu 0.01, solar slope 35 and azimuth 180 with dc_ac_ratio 1.25; conventional unit_commitment false; 34 default countries (AL, AT, BA, BE, BG, CH, CZ, DE, DK, EE, ES, FI, FR, GB, GR, HR, HU, IE, IT, LT, LU, LV, ME, MK, NL, NO, PL, PT, RO, RS, SE, SI, SK, XK); sector option transmission_efficiency: electricity distribution grid efficiency_static 0.97, DC efficiency_static 0.98 and efficiency_per_1000km 0.977; costs.emission_prices disabled with a CO2 price of 0 by default; electricity.max_hours battery 6 and H2 168, battery and H2 stores extendable; electricity.transmission_limit vopt (line volume optimised without limit); sector: bev_charge_rate 0.011 MW, bev_energy 0.05 MWh, bev_charge_efficiency 0.9, bev_dsm true with bev_dsm_availability 0.5, bev_dsm_restriction_value 0.8 at hour 7, v2g true, land_transport_electric_share 0.2 (2030) to 1 (2050), time_dep_hp_cop true, heat_pump_sink_T_individual_heating 55; co2_budget relative to 1990 with upper values 0.72 (2020), 0.45 (2030), 0.1 (2040), 0.05 (2045); solving.options.load_shedding disabled by default (default_cost 100000); transmission_projects includes TYNDP 2020, NEP and manual projects with status under_construction, in_permitting or confirmed."
+  supports: "Default voltages 220, 300, 330, 380, 400, 500 and 750 kV; standard line types (380 kV: Al/St 240/40 4-bundle); s_max_pu = 0.7 to approximate N-1 security; hourly snapshots of 2013 by default; connection lengths 1.25 times the straight-line distance.; solving.options.transmission_losses set to mode secants by default, so line losses are approximated in the optimisation; renewable: onshore turbine Vestas_V112_3MW, offshore NREL reference turbines of 5.5 MW (AC, DC) and 5 MW (floating), smoothing off, offshore correction_factor 0.8855, capacity_per_sqkm 3 (onwind), 2 (offshore), 5.1 (solar), CORINE inclusion codes with a 1000 m buffer around built-up classes, Natura 2000 exclusion, clip_p_max_pu 0.01, solar slope 35 and azimuth 180 with dc_ac_ratio 1.25; conventional unit_commitment false; 34 default countries (AL, AT, BA, BE, BG, CH, CZ, DE, DK, EE, ES, FI, FR, GB, GR, HR, HU, IE, IT, LT, LU, LV, ME, MK, NL, NO, PL, PT, RO, RS, SE, SI, SK, XK); sector option transmission_efficiency: electricity distribution grid efficiency_static 0.97, DC efficiency_static 0.98 and efficiency_per_1000km 0.977; costs.emission_prices disabled with a CO2 price of 0 by default; electricity.max_hours battery 6 and H2 168, battery and H2 stores extendable; electricity.transmission_limit vopt (line volume optimised without limit); sector: bev_charge_rate 0.011 MW, bev_energy 0.05 MWh, bev_charge_efficiency 0.9, bev_dsm true with bev_dsm_availability 0.5, bev_dsm_restriction_value 0.8 at hour 7, v2g true, land_transport_electric_share 0.2 (2030) to 1 (2050), time_dep_hp_cop true, heat_pump_sink_T_individual_heating 55; co2_budget relative to 1990 with upper values 0.72 (2020), 0.45 (2030), 0.1 (2040), 0.05 (2045); solving.options.load_shedding disabled by default (default_cost 100000); transmission_projects includes TYNDP 2020, NEP and manual projects with status under_construction, in_permitting or confirmed.; clustering.cluster_network.n_clusters 50 by default."
 
 - id: xiong2024osm
   type: dataset
@@ -365,7 +365,7 @@
   url: https://github.com/PyPSA/PyPSA/blob/master/pypsa/data/standard_types/line_types.csv
   accessed: 2026-12-08
   status: checked
-  supports: "Type Al/St 240/40 4-bundle 380.0: resistance 0.03 ohm/km, reactance 0.246 ohm/km, thermal current limit i_nom 2.58 kA, taken from Oeding and Oswald."
+  supports: "Type Al/St 240/40 4-bundle 380.0: resistance 0.03 ohm/km, reactance 0.246 ohm/km, thermal current limit i_nom 2.58 kA, taken from Oeding and Oswald.; i_nom of Al/St 240/40 2-bundle 220.0: 1.29 kA; 3-bundle 300.0: 1.935 kA; Al/St 560/50 4-bundle 750.0: 4.16 kA."
 
 - id: pypsa-optvars
   type: code
@@ -679,6 +679,43 @@
   accessed: 2026-12-08
   status: checked
   supports: "Clusters are distributed to countries and sub-networks (groupby country and sub_network), so buses are never merged across countries or separate AC networks; national demand time series from ENTSO-E combined with OPSD and NESO data to fill gaps."
+
+- id: gridkit-pypsaeur
+  type: dataset
+  authors: The PyPSA-Eur Authors (extraction with GridKit)
+  year: 2022
+  title: "Unofficial ENTSO-E dataset processed by GridKit (data/entsoegridkit: buses, lines, links)"
+  publisher: GitHub, PyPSA/pypsa-eur, folder data/entsoegridkit; source map www.entsoe.eu/data/map
+  edition: map extract of March 2022 (pypsa-eur commit b9f1ef4)
+  url: https://github.com/PyPSA/pypsa-eur/tree/master/data/entsoegridkit
+  accessed: 2026-12-08
+  licence: CC-BY-4.0
+  status: checked
+  supports: "Extract of the ENTSO-E interactive map from March 2022, processed by GridKit into connected buses, lines and links; not approved by ENTSO-E; coordinates favour topological clarity over geographic accuracy; voltage ranges reported by their lower bound; per line: voltage, number of circuits, length, underground flag, under construction flag. All lengths, counts and the map itself in the Map view are computed from these files."
+
+- id: pypsaeur-nep
+  type: dataset
+  authors: The PyPSA-Eur Authors, after Bundesnetzagentur
+  year: 2024
+  title: "data/transmission_projects/nep: new_lines.csv and new_links.csv"
+  publisher: GitHub, PyPSA/pypsa-eur; source Bundesnetzagentur, Bestätigung NEP 2037/2045 (2023)
+  edition: pypsa-eur commit b9f1ef4
+  url: https://github.com/PyPSA/pypsa-eur/tree/master/data/transmission_projects/nep
+  accessed: 2026-12-08
+  status: checked
+  supports: "Transmission projects from the German network development plan as PyPSA-Eur includes them: project id, end points, AC or DC, planned year and status, used in the Map view."
+
+- id: naturalearth
+  type: dataset
+  authors: Natural Earth; packaged by M. Bostock as world-atlas 2
+  year: 2018
+  title: "Natural Earth 1:50m Admin 0 countries (world-atlas countries-50m.json)"
+  publisher: naturalearthdata.com; npm package world-atlas
+  url: https://www.naturalearthdata.com/
+  accessed: 2026-12-08
+  licence: public domain
+  status: checked
+  supports: "Coastlines and land outlines of the base map in the Map view."
 
 - id: smard-controlareas
   type: web

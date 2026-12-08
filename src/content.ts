@@ -117,6 +117,7 @@ export function describeLocation(where: string): { label: string; href: string }
   if (q) return { label: `Ch. ${+q[1]}, check question ${+q[2] + 1}`, href: `#/ch/${+q[1]}/check` };
   const intro = where.match(/^ch(0[2-9]|1\d)\./);
   if (intro) return { label: `Ch. ${+intro[1]}, introduction`, href: `#/ch/${+intro[1]}` };
+  if (where.startsWith('read/map')) return { label: 'Map: the grid on a map', href: '#/map' };
   const rd = where.match(/^read\/(ch(\d\d)|story|case-[\w-]+)(?:#([\w-]+))?/);
   if (rd) {
     const r = content.reads[rd[1]];
