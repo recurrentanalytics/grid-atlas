@@ -79,7 +79,7 @@ export function cosZenith(lat: number, day: number, h: number) {
 }
 
 /** Haurwitz clear-sky global horizontal irradiance, W/m2. */
-export function clearSkyGHI(cz: number) { return cz > 0 ? 1098 * cz * Math.exp(-0.057 / cz) : 0; }
+export function clearSkyGHI(cz: number) { return cz > 0 ? 1098 * cz * Math.exp(-0.059 / cz) : 0; }
 
 /** PV output per kW of panels (kW/kWp) at solar time h, clear sky scaled by the clear-sky index kc. */
 export function pvOutput(sp: SolarParams, h: number, kc = sp.kc) {

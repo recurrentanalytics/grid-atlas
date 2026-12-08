@@ -252,7 +252,7 @@ export function createCrossSection(host: HTMLElement, onSelect: (id: string) => 
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.setAttribute('class', 'xs');
-  svg.setAttribute('role', 'img');
+  svg.setAttribute('role', 'group');
   svg.setAttribute('aria-label', 'Cross-section of the electricity grid from power station to kettle');
   scroller.appendChild(svg);
 

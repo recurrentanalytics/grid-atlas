@@ -124,7 +124,7 @@ sections:
   - id: solar
     title: "Solar: light in, direct current out"
     lede: A solar cell makes direct current from light, and its output follows the sun's height and the clouds.
-    scenario: { label: A clear midsummer day, preset: summer }
+    scenario: { label: A midsummer day, cloudy and clear, preset: summer }
     layers:
       simple: |
         A solar cell is a thin slice of silicon in which light frees electrons and makes them flow: it produces direct current, with no moving parts. Its output is roughly proportional to the light falling on it, so it follows the sun. It rises after dawn, peaks at noon and falls to zero at dusk.
@@ -137,11 +137,11 @@ sections:
 
         $$\cos\theta_z = \sin\phi \sin\delta + \cos\phi \cos\delta \cos\omega$$
 
-        The explorer estimates clear-sky irradiance on a horizontal surface with the Haurwitz model [@haurwitz1945]
+        The explorer estimates clear-sky irradiance on a horizontal surface with the Haurwitz model, in the form evaluated by Sandia [@haurwitz1945] [@reno2012]
 
-        $$G = 1098\, \cos\theta_z\, e^{-0.057/\cos\theta_z}\ \text{W/m}^2$$
+        $$G = 1098\, \cos\theta_z\, e^{-0.059/\cos\theta_z}\ \text{W/m}^2$$
 
-        It then scales the result by a clear-sky index of 0.65 for average cloudiness and a performance ratio of 0.85 for losses [@assume]. That gives about 960 kWh per kWp per year at 51° N [@derived]. Panels tilted towards the equator collect more, especially in winter, because the light hits them more squarely.
+        It then scales the result by a clear-sky index of 0.65 for average cloudiness and a performance ratio of 0.85 for losses [@assume]. That gives about 950 kWh per kWp per year at 51° N [@derived]. Panels tilted towards the equator collect more, especially in winter, because the light hits them more squarely.
       model: |
         PyPSA-Eur computes solar profiles with atlite from satellite irradiance data, for panels tilted at 35° and facing south [@pypsaeur-config]. The panel model is the crystalline silicon model of Huld and colleagues, which includes the drop in efficiency at high cell temperature [@atlite-csi]. The configuration assumes 1.25 kW of panels per kW of inverter [@pypsaeur-config], so on sunny days output is clipped at the inverter's limit.
 

@@ -33,7 +33,7 @@ export function createSubstationExplorer(host: HTMLElement): Stage {
         <div class="fs-readouts" id="sx-readouts"></div>
       </div>
       <div class="sx-main">
-        <div class="sx-diagram"><svg viewBox="0 8 960 540" id="sx-svg" role="img" aria-label="Single-line diagram of a 380/110 kV substation"></svg></div>
+        <div class="sx-diagram"><svg viewBox="0 8 960 540" id="sx-svg" role="group" aria-label="Single-line diagram of a 380/110 kV substation"></svg></div>
         <div class="sx-side">
           <div class="sx-task" id="sx-task"></div>
           <div class="sx-log" id="sx-log"></div>

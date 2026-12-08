@@ -27,7 +27,7 @@ export function renderHome(root: HTMLElement) {
     return { c, x: xOf(t) + (k % 3) * 26 - 26 * Math.min(1, k), y: yOf(s) + Math.floor(k / 3) * 26, box: [x0, y0, x1 - x0, y1 - y0] };
   });
 
-  const chart = `<svg viewBox="0 0 ${W} ${H}" class="scales" role="img" aria-label="Chapters placed on a space scale and a time scale">
+  const chart = `<svg viewBox="0 0 ${W} ${H}" class="scales" role="group" aria-label="Chapters placed on a space scale and a time scale">
     ${TIME.map((t, i) => `<rect x="${L + i * cw}" y="${T}" width="${cw}" height="${H - T - B}" class="col ${i % 2 ? 'alt' : ''}"/>
       <text x="${xOf(i)}" y="${H - B + 22}" class="axis">${t}</text><text x="${xOf(i)}" y="${H - B + 38}" class="axis-note">${TIME_NOTE[i]}</text>`).join('')}
     ${SPACE.map((s, i) => `<line x1="${L}" x2="${W - R}" y1="${yOf(i)}" y2="${yOf(i)}" class="row"/><text x="${L - 10}" y="${yOf(i) + 4}" class="axis" text-anchor="end">${s}</text>`).join('')}

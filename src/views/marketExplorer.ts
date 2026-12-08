@@ -66,7 +66,7 @@ export function createMarketExplorer(host: HTMLElement): Stage {
     const main = $('#mx-main'), ctl = $('#mx-controls'), note = $('#mx-note');
     if (st.mode === 'merit') {
       main.className = 'ox-main split';
-      main.innerHTML = `<div class="fs-chart" id="mx-c1"><svg></svg></div><div class="lx-part" id="mx-side"></div>`;
+      main.innerHTML = `<div class="fs-chart" id="mx-c1"><svg></svg></div><div class="lx-part" id="mx-side" tabindex="0" role="region" aria-label="Market details"></div>`;
       ctl.innerHTML = slider('d', 'Demand', 30, 90, 1) + slider('w', 'Wind', 0, 1, 0.05) + slider('s', 'Solar', 0, 0.8, 0.05) + slider('g', 'Gas price', 10, 150, 1) + slider('co2', 'CO₂ price', 0, 200, 5) + `<div class="fs-toggles">${supportToggle}</div>`;
       bind('d', (v) => (st.demand = v)); bind('w', (v) => (st.avail.wind = v)); bind('s', (v) => (st.avail.solar = v));
       bind('g', (v) => (st.prices.gas = v)); bind('co2', (v) => (st.prices.co2 = v));
@@ -81,7 +81,7 @@ export function createMarketExplorer(host: HTMLElement): Stage {
       note.textContent = 'Each hour is cleared on its own against the same fleet as in the merit-order view. Load, solar and wind profiles are assumed. Real day-ahead auctions clear all hours, and since recently quarter-hours, in one run with bids that can link hours together.';
     } else {
       main.className = 'ox-main split';
-      main.innerHTML = `<div class="mx-nodes"><div class="fs-chart" id="mx-cN"><svg></svg></div><div class="mx-link" id="mx-link"></div><div class="fs-chart" id="mx-cS"><svg></svg></div></div><div class="lx-part" id="mx-side"></div>`;
+      main.innerHTML = `<div class="mx-nodes"><div class="fs-chart" id="mx-cN"><svg></svg></div><div class="mx-link" id="mx-link"></div><div class="fs-chart" id="mx-cS"><svg></svg></div></div><div class="lx-part" id="mx-side" tabindex="0" role="region" aria-label="Market details"></div>`;
       ctl.innerHTML = slider('lim', 'Line limit north to south', 0, 30, 0.5) + slider('w', 'Wind', 0, 1, 0.05) + slider('ls', 'Load in the south', 25, 60, 1);
       bind('lim', (v) => (st.nodal.limit = v)); bind('w', (v) => (st.avail.wind = v)); bind('ls', (v) => (st.nodal.loadS = v));
       note.textContent = 'Two nodes and one line, with the same fleet split between them by assumed shares: most wind and lignite in the north, most solar, coal and gas in the south. Each node then clears its own merit order given what the line can carry.';

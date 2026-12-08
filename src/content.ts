@@ -78,8 +78,8 @@ export const MODEL_STATE = {
 
 export const STATUS_INFO: Record<Source['status'], { label: string; text: string }> = {
   checked: { label: 'Checked', text: 'The cited statement was confirmed against the source text itself.' },
-  excerpt: { label: 'Excerpt', text: 'Confirmed against a quoted excerpt of the source, not yet against the full document.' },
-  'to-check': { label: 'To check', text: 'A standard reference cited from knowledge; page and wording still to be verified.' },
+  excerpt: { label: 'Excerpt', text: 'Confirmed against excerpts of the source, or against code or documents that quote it, not yet against the full original.' },
+  'to-check': { label: 'To check', text: 'Mostly textbooks and standards cited from knowledge; page and wording still to be checked in a library copy.' },
 };
 
 export const glossaryById = new Map(content.glossary.map((t) => [t.id, t]));

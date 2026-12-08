@@ -7,6 +7,24 @@ import { renderQuiz } from './quiz';
 
 /** The interactive part of a chapter: it must accept the scenario presets named in the chapter's sections. */
 export interface Stage { applyPreset(name: string, play?: boolean): void; destroy(): void }
+/** Wrap a stage whose code is loaded on demand: presets chosen while it loads are applied once it is ready. */
+export function lazyStage(load: () => Promise<(host: HTMLElement) => Stage>): (host: HTMLElement) => Stage {
+  return (host) => {
+    let real: Stage | null = null, pending: [string, boolean | undefined] | null = null, dead = false;
+    host.innerHTML = '<p class="stage-loading">Loading the explorer…</p>';
+    load().then((create) => {
+      if (dead) return;
+      host.innerHTML = '';
+      real = create(host);
+      if (pending) real.applyPreset(pending[0], pending[1]);
+    }).catch(() => { host.innerHTML = '<p class="stage-loading">The explorer could not be loaded. Check the connection and reload the page.</p>'; });
+    return {
+      applyPreset(name, play) { if (real) real.applyPreset(name, play); else pending = [name, play]; },
+      destroy() { dead = true; real?.destroy(); },
+    };
+  };
+}
+
 export interface SectionChapterConfig { key: 'ch02' | 'ch03' | 'ch04' | 'ch05' | 'ch06' | 'ch07' | 'ch08' | 'ch09' | 'ch10' | 'ch11' | 'ch12' | 'ch13'; stageLabel: string; createStage: (host: HTMLElement) => Stage }
 
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
