@@ -1,0 +1,59 @@
+- q: Why must a disconnector never be opened while it carries load current?
+  options:
+    - It would trip the bus coupler.
+    - It has no means to extinguish the arc that forms between its contacts.
+    - It would change the frequency of the grid.
+    - It is too slow to open in time.
+  answer: 1
+  explain: |
+    Disconnectors provide a visible isolating gap but cannot quench an arc; only a circuit breaker can interrupt load and fault currents [@oeding2016].
+
+- q: You need to take a transformer out for maintenance. Which order is right?
+  options:
+    - Close the earthing switch, open the disconnectors, open the breakers.
+    - Open the disconnectors, open the breakers, close the earthing switch.
+    - Open the breakers, open the disconnectors, close the earthing switch.
+    - Open the breakers and close the earthing switch; the disconnectors can stay closed.
+  answer: 2
+  explain: |
+    Breakers interrupt the current, disconnectors then create the visible gap without current, and only an isolated part may be earthed [@en50110].
+
+- q: How can a line be moved from busbar 1 to busbar 2 without interruption?
+  options:
+    - Open its breaker, change the disconnectors, close the breaker again.
+    - With the bus coupler closed, close the busbar 2 disconnector first, then open the busbar 1 disconnector.
+    - Open the busbar 1 disconnector first, then close the busbar 2 disconnector.
+    - It cannot be done without an interruption.
+  answer: 1
+  explain: |
+    With the coupler closed both busbars are at the same voltage, so the disconnectors only make and break a parallel path, not a current [@oeding2016].
+
+- q: Lightning strikes a 380 kV line and causes a flashover. What usually happens?
+  options:
+    - The whole substation shuts down until a crew inspects the line.
+    - Protection opens the line's breakers at both ends, and automatic reclosing usually restores the line after a short dead time.
+    - Nothing; lines are designed to carry lightning currents.
+    - The transformers trip to protect themselves.
+  answer: 1
+  explain: |
+    Distance protection clears the fault selectively, and since most overhead line faults are transient, reclosing usually succeeds [@glover2017].
+
+- q: In a default PyPSA-Eur run, where is the 380/110 kV transformer of a substation?
+  options:
+    - It is a Transformer component with its real rating.
+    - It is a Transformer with 2,000 MVA and a reactance of 0.1 per unit.
+    - It is removed, and everything is mapped onto a single 380 kV layer.
+    - It is modelled as a Link with an efficiency.
+  answer: 2
+  explain: |
+    With `to_380` enabled by default, all lines are converted to 380 kV equivalents and transformers are removed [@pypsaeur-simplify]. The default reactance and rating apply only when transformers are kept [@pypsaeur-config].
+
+- q: What does one line in a single-line diagram stand for?
+  options:
+    - One conductor
+    - A three-phase connection with all its conductors
+    - The neutral conductor
+    - A control cable
+  answer: 1
+  explain: |
+    Because the three phases are switched together, single-line diagrams draw one line per three-phase connection [@glover2017].

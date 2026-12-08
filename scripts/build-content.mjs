@@ -39,10 +39,11 @@ const transformer = load('ch01/transformer.yaml');
 const SECTION_CHAPTERS = {
   ch02: ['resistive', 'inductive', 'capacitive', 'motor', 'three', 'unbalanced'],
   ch03: ['base', 'nocontrol', 'restore', 'lowinertia'],
+  ch05: ['free', 'maintenance', 'transfer', 'fault', 'nointerlock'],
   ch04: ['wind', 'betz', 'windlow', 'summer', 'winter', 'chain-thermal', 'chain-hydro', 'chain-wind', 'chain-pv'],
 };
 const sectionSrc = Object.fromEntries(Object.keys(SECTION_CHAPTERS).map((k) => [k, load(`${k}/chapter.yaml`)]));
-const quizzes = { ch01: load('ch01/quiz.yaml'), ch02: load('ch02/quiz.yaml'), ch03: load('ch03/quiz.yaml'), ch04: load('ch04/quiz.yaml') };
+const quizzes = { ch01: load('ch01/quiz.yaml'), ch02: load('ch02/quiz.yaml'), ch03: load('ch03/quiz.yaml'), ch04: load('ch04/quiz.yaml'), ch05: load('ch05/quiz.yaml') };
 
 const PSEUDO = { derived: 'calc', assume: 'assumption' };
 const srcIndex = new Map();
@@ -83,13 +84,14 @@ for (const f of ['index.html', 'README.md']) {
 // ---------------------------------------------------------------- rule 2: numbers need sources
 // Tokens that contain digits but are names, not quantities.
 const ALLOW = [
+  /\b380\/110\s?kV\b/g,
   /\bL[123]\b/g, /\bN-1\b/g, /\b(IEC|EN|ISO|DIN|VDE)(\s+(VDE|EN|IEC|AR-N))*[\s-]+[\d][\d.\-:/ ]*\d?/g,
   /\b50Hertz\b/g, /\bv\d+(\.\d+)+\b/g, /\b[Cc]hapter \d+\b/g, /\b[Ss]top \d+\b/g, /§\s?\d+[a-z]?/g,
   // names of the standard voltage levels, used as labels once the level has been introduced with a source
   /\b(380|220|110|20)\s?kV\b/g, /\b230\/400\s?V\b/g, /\b(230|400)\sV\b/g,
   // the nominal frequency, introduced with its source in chapters 1 and 3
   /\b50\s?Hz\b/g,
-  /\b3D\b/g, /\bPyPSA-Eur\b/g, /\bV112\b/g, /\bAl\/St \d+\/\d+\b/g, /\b\d+-bundle\b/g, /#\d+/g,
+  /\b3D\b/g, /\bPyPSA-Eur\b/g, /\bV112\b/g, /\bQ\d\b/g, /\b(BB|T)[12]\b/g, /\bSF6\b/g, /\b[Bb]usbar [12]\b/g, /\bCO2\b/g, /\bAl\/St \d+\/\d+\b/g, /\b\d+-bundle\b/g, /#\d+/g,
 ];
 const UNIT_IN_MATH = /\d[\d.,]*\s*(\\[,;:! ]\s*|~)*\\(text|mathrm)\{[^}]*\}/g;
 

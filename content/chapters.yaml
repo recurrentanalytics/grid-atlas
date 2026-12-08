@@ -55,7 +55,7 @@
   id: transformers-substations
   title: "Anatomy II: transformers and substations"
   question: What happens inside an Umspannwerk?
-  status: planned
+  status: built
   space: [1, 2]
   time: [0, 1]
   objectives:

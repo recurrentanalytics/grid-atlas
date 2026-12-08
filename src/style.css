@@ -432,3 +432,46 @@ svg.xs { display: block; flex: none; user-select: none; }
   .ge-main.charts2 { grid-template-rows: 250px 190px; }
   .ge-controls { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------------------------------------------------------------- chapter 5: substation explorer */
+.sx { display: flex; flex-direction: column; height: 100%; min-height: 0; min-width: 0; padding: 10px 14px 8px; gap: 8px; }
+.sx > * { min-width: 0; }
+.sx-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 10px; }
+.sx-diagram { background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 4px; }
+.sx-diagram svg { width: 100%; height: 100%; max-height: 100%; }
+.sx-lbl { fill: #9aa8b9; font-size: 15px; }
+.sx-sub { fill: #7d8ca0; font-size: 13px; }
+.sx-bay { fill: #dbe4ee; font-size: 17px; font-weight: 600; }
+.sx-swl { fill: #9aa8b9; font-size: 13px; font-weight: 600; pointer-events: none; }
+.sx-sw { cursor: pointer; outline: none; }
+.sx-sw:hover rect:first-child, .sx-sw:focus-visible rect:first-child { fill: rgba(245, 177, 49, 0.12); }
+.sx-sw:focus-visible rect:first-child { stroke: var(--accent); stroke-width: 1.5; }
+.sx-flash { animation: sxflash 0.25s ease-in-out 6; }
+@keyframes sxflash { 50% { filter: drop-shadow(0 0 8px #ff3b3b) brightness(2); } }
+.sx-side { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.sx-task, .sx-log { background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 0.84rem; color: #c4d0de; }
+.sx-log { flex: 1; overflow-y: auto; min-height: 120px; }
+.sx-task h4, .sx-log h4 { margin: 0 0 6px; font-size: 0.85rem; color: var(--text); }
+.sx-task p { margin: 0 0 6px; }
+.sx-task ul { margin: 0; padding-left: 0; list-style: none; }
+.sx-task li { padding-left: 22px; position: relative; margin: 3px 0; color: #9aa8b9; }
+.sx-task li::before { content: ''; position: absolute; left: 2px; top: 3px; width: 11px; height: 11px; border: 1.5px solid #64748a; border-radius: 3px; }
+.sx-task li.done { color: #8fe0b6; }
+.sx-task li.done::before { background: #4cc38a; border-color: #4cc38a; }
+.sx-done { color: #8fe0b6; }
+.sx-lost { color: #ff9a8e; }
+.sx-log p { margin: 0 0 6px; padding-left: 8px; border-left: 3px solid #3a4758; line-height: 1.4; }
+.sx-log p.ok { border-color: #4cc38a; }
+.sx-log p.warn { border-color: #f5b131; }
+.sx-log p.bad { border-color: #ff6b4a; color: #ffc2b8; }
+.sx-controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 0.85rem; }
+.sx-legend { margin-left: auto; color: #9aa8b9; font-size: 0.8rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sx-legend i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-left: 8px; }
+@media (max-width: 980px) {
+  .sx { height: auto; }
+  .sx-main { grid-template-columns: minmax(0, 1fr); }
+  .sx-log { max-height: 220px; }
+  .sx-diagram { overflow-x: auto; justify-content: flex-start; }
+  .sx-diagram svg { min-width: 780px; height: auto; }
+  .sx-legend { margin-left: 0; }
+}

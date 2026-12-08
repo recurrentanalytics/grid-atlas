@@ -458,3 +458,71 @@
   de: Abregelung
   short: Reducing wind or solar output below what the weather would allow, because of grid limits or surplus.
   see: [variable-renewable]
+
+# ---------------------------------------------------------------- chapter 5
+
+- id: n-1
+  en: N-1 criterion
+  de: (n-1)-Kriterium
+  short: The rule that the grid must keep working, within its limits, after the loss of any single element such as a line or transformer.
+  see: [substation, protection]
+
+- id: bay
+  en: Bay
+  de: Schaltfeld, Feld
+  short: The set of switchgear that connects one line, transformer or coupler to the busbars of a substation.
+  see: [busbar, circuit-breaker, disconnector]
+
+- id: single-line-diagram
+  en: Single-line diagram
+  de: Einpoliges Schaltbild, Übersichtsschaltplan
+  short: A drawing of an electrical installation with one line per three-phase connection and a symbol per device.
+  see: [bay, busbar]
+
+- id: bus-coupler
+  en: Bus coupler
+  de: Kupplung, Sammelschienenkupplung
+  short: A bay with a breaker that connects the two busbars of a double-busbar substation.
+  see: [busbar, bay]
+
+- id: earthing-switch
+  en: Earthing switch
+  de: Erdungsschalter
+  short: A switch that connects an isolated part to earth so that it is safe to work on.
+  see: [disconnector]
+
+- id: interlocking
+  en: Interlocking
+  de: Verriegelung
+  short: Logic that blocks any switching command that would be unsafe given the state of the neighbouring switches.
+  see: [disconnector, circuit-breaker]
+
+- id: protection
+  en: Protection
+  de: Netzschutz, Schutztechnik
+  short: Relays and breakers that detect faults and disconnect exactly the faulty part, within fractions of a second.
+  see: [circuit-breaker, distance-protection, instrument-transformer]
+
+- id: distance-protection
+  en: Distance protection
+  de: Distanzschutz
+  short: Line protection that measures the impedance to the fault and trips fastest for faults close to it, in graded zones.
+  see: [protection]
+
+- id: instrument-transformer
+  en: Instrument transformer (CT, VT)
+  de: Messwandler (Stromwandler, Spannungswandler)
+  short: A transformer that produces a small, safe copy of a high current or voltage for meters and protection relays.
+  see: [protection, meter]
+
+- id: auto-reclosing
+  en: Automatic reclosing
+  de: Automatische Wiedereinschaltung (AWE)
+  short: Closing a line's breakers again automatically after a short dead time, because most overhead line faults are transient.
+  see: [protection, circuit-breaker]
+
+- id: gis
+  en: Gas-insulated switchgear (GIS)
+  de: Gasisolierte Schaltanlage (GIS)
+  short: Switchgear enclosed in earthed metal tubes filled with insulating gas, traditionally SF6; far more compact than air-insulated switchgear.
+  see: [substation, circuit-breaker]

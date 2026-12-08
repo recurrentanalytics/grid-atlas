@@ -1,0 +1,192 @@
+id: transformers-substations
+n: 5
+title: "Anatomy II: transformers and substations"
+subtitle: What happens inside an Umspannwerk, and how operators switch it without ever breaking a live circuit the wrong way
+
+intro: |
+  A [[substation]] (Umspannwerk) is a node of the grid where lines meet, voltages change and circuits can be switched on and off. In chapter 1 it was a stop on the journey. Here you take over its control room.
+
+  On the left is a **single-line diagram** of a typical transmission substation: two 380 kV lines, two transformers down to 110 kV, a double [[busbar]] and a bus coupler. Live parts are coloured, dead parts grey, earthed parts green. Click a breaker (square) or a disconnector (blade) to operate it. Try the two tasks at the top, and switch the interlocking off to see why it exists.
+
+  **The explorer is a teaching model.** It judges each operation by what lies on either side of the switch: a live line, a load, or earth. It does not compute currents, and its event messages describe the typical sequence, not timed relay operation.
+
+why: |
+  **Why so much switchgear?** A substation could in principle be a few transformers wired straight to the lines. But every piece of equipment must sometimes be taken out for maintenance or after a fault, and the rest must keep running meanwhile. Breakers, disconnectors and multiple busbars exist so that any single item can be cut out, made safe and worked on, while the power finds another way. Much of a substation's cost buys this flexibility.
+
+modelSummary: |
+  In PyPSA-Eur a substation is a single bus: nearby substations within 500 m are merged, and busbars, breakers and disconnectors do not exist [@pypsaeur-docs]. By default the model then maps all lines onto one 380 kV layer and removes the transformers altogether [@pypsaeur-simplify]. Switching, protection and maintenance are outside its scope; the security margin on line ratings stands in for them (chapter 1).
+
+sections:
+  - id: role
+    title: What a substation does
+    lede: Connect, transform, switch and protect, at one fenced site.
+    scenario: { label: Normal operation, preset: free }
+    layers:
+      simple: |
+        A substation has four jobs. It **connects** lines arriving from different directions, so that power can be routed through the grid. It **transforms** between voltage levels: in the explorer, from 380 kV down to 110 kV for the regional network. It **switches**, so that lines and transformers can be put in or out of service. And it **protects**: when something fails, it disconnects the faulty part in a fraction of a second and keeps the rest running.
+
+        The 380 kV lines on the left and right of the diagram both feed the substation, and the two transformers both supply the 110 kV network below. Because everything is doubled, any one of these can fail without the lights going out downstream. That is the [[n-1|N-1 principle]] at work (chapter 1).
+      engineer: |
+        Transmission substations are classified by their busbar arrangement, the number of feeder bays, and whether they are air-insulated (AIS) or gas-insulated (GIS) [@oeding2016]. A bay (Schaltfeld) is the set of equipment that connects one line, transformer or coupler to the busbars.
+
+        Ownership follows the voltage levels. Substations on the extra-high-voltage grid belong to the transmission system operators; where a transformer feeds a regional 110 kV network, the substation is a boundary between a transmission and a distribution operator. Chapter 7 covers who does what.
+      model: |
+        PyPSA-Eur builds its buses from substations in OpenStreetMap, merging those within 500 m of each other into one bus [@pypsaeur-docs]. A bus is a point where power balances; it has no internal structure.
+
+  - id: single-line
+    title: Reading a single-line diagram
+    lede: One line stands for three phases, and every symbol is a piece of equipment you could walk up to.
+    scenario: { label: Normal operation, preset: free }
+    layers:
+      simple: |
+        A three-phase installation has three conductors everywhere. Drawing all three would triple the clutter and add nothing, because the phases are switched together. A **single-line diagram** therefore draws one line for each three-phase connection.
+
+        Read the explorer from the top. The two thick horizontal lines are the busbars, BB1 and BB2. Each column below them is a bay. A line bay ends in an arrow towards the next substation. A transformer bay ends in two overlapping circles, the symbol for a transformer with two windings. The squares are circuit breakers, the hinged blades are disconnectors, and the small blades towards the ground symbol are earthing switches.
+      engineer: |
+        In German practice the devices of a bay are often labelled with short codes: Q0 for the circuit breaker, Q1 and Q2 for the busbar disconnectors, Q9 for the line or feeder disconnector and Q8 for the earthing switch. The letter Q is the class for switching devices in the IEC 81346 reference designation system [@iec81346].
+
+        Real diagrams also show current and voltage transformers for measurement and protection, surge arresters at the line entries, and auxiliary supplies. The explorer marks the instrument transformers of the line bays only.
+      model: |
+        A PyPSA network is itself a single-line diagram of a very coarse kind: buses joined by lines, transformers and links, each standing for a balanced three-phase circuit [@brown2018pypsa]. What it leaves out is the inside of each bus.
+
+  - id: busbar
+    title: Busbars and the double busbar
+    lede: Two parallel busbars let any bay be moved from one to the other without interruption.
+    scenario: { label: "Task: move a line to the other busbar", preset: transfer }
+    layers:
+      simple: |
+        A [[busbar]] is the substation's common connection: a set of thick conductors, one per phase, to which all bays connect. With a single busbar, any work on the busbar itself shuts down the whole substation.
+
+        With two busbars, each bay can connect to either through its own pair of disconnectors. The bus coupler joins the two busbars through a breaker. The operator can then split the substation into two halves, for example to limit fault currents, or move bays from one busbar to the other while everything stays in service.
+
+        Try the task: move Line North from busbar 1 to busbar 2 without ever interrupting it. The trick is to close the new disconnector first, while the bus coupler holds both busbars at the same voltage, and only then open the old one.
+      engineer: |
+        Closing Q2 while Q1 is still closed puts the two busbar disconnectors of the bay in parallel with the bus coupler. Because the coupler is closed, the voltage across Q2 before it closes is practically zero, so it makes no current. Opening Q1 afterwards only commutes the current to the parallel path [@oeding2016]. This is why the interlocking checks the coupler's position before allowing a busbar change on load.
+
+        Other layouts trade cost against flexibility: the single busbar with sectionaliser, the ring bus, and the breaker-and-a-half scheme common in North America, where each bay has two breakers shared with its neighbours [@glover2017].
+      model: |
+        A double busbar can be operated as one node or as two. The choice changes how power flows split, and operators use busbar splitting deliberately to manage flows and fault levels. PyPSA-Eur cannot represent this: each substation is one bus [@pypsaeur-docs].
+
+  - id: breaker
+    title: The circuit breaker
+    lede: The only switch built to interrupt full load and fault currents, within a few cycles.
+    scenario: { label: Lightning on a line, preset: fault }
+    layers:
+      simple: |
+        Opening a circuit that carries a large current is violent. As the contacts separate, the current keeps flowing through an arc of ionised gas, hot enough to melt metal. A [[circuit-breaker|circuit breaker]] is designed to survive this and to put the arc out.
+
+        Alternating current helps. The current passes through zero twice in every cycle, 100 times per second at 50 Hz [@derived]. At a zero crossing the arc briefly loses its energy, and the breaker blows it out with a jet of insulating gas, so it cannot restart. In the explorer, press the lightning button and watch the breakers of Line South open.
+      engineer: |
+        High-voltage breakers today mostly use SF6 gas or vacuum to quench the arc [@oeding2016]. Their key ratings are the rated voltage, the rated normal current and the rated short-circuit breaking current. Standard values for the breaking current include 40, 50 and 63 kA [@iec62271-100].
+
+        Breakers at transmission level interrupt within a few cycles; together with the protection relays, a fault is typically cleared in less than a tenth of a second [@kundur1994]. That speed matters for stability: the longer a fault persists, the further generators accelerate away from synchronism (chapter 3).
+      model: |
+        No PyPSA-Eur component represents a breaker. When the model needs to reflect an outage, the corresponding line or transformer is removed, or its capacity is reduced, before the optimisation runs.
+
+  - id: disconnector
+    title: Disconnectors and earthing switches
+    lede: A visible gap that makes equipment safe to touch, but it must never break a current.
+    scenario: { label: "Task: release a transformer for maintenance", preset: maintenance }
+    layers:
+      simple: |
+        A breaker's contacts sit hidden inside a gas-filled chamber, so nobody can see that it is open. Before anyone works on a piece of equipment, it must be separated from everything live by a visible, reliable gap. That is the job of the [[disconnector]] (Trenner): a simple hinged or pivoting blade with no arc-quenching ability.
+
+        Then the equipment is connected to earth with an **earthing switch**, so that any voltage induced or accidentally applied runs straight to ground instead of through a person.
+
+        Try the maintenance task. The order matters: first the breakers on both sides, then the disconnectors, and only then the earthing switch. The 110 kV network must stay supplied throughout, through the other transformer.
+      engineer: |
+        German work-safety rules sum this up as the five safety rules: disconnect, secure against reconnection, verify absence of voltage, earth and short-circuit, cover or fence off adjacent live parts [@en50110].
+
+        Disconnectors may make or break only negligible currents, such as the charging current of a short dead busbar section, or currents that merely move to a parallel path [@oeding2016]. Opening one on load draws an arc between the blade and its contact that the device cannot extinguish. The arc then becomes a busbar fault, which busbar protection must clear.
+      model: |
+        Planned maintenance does reduce network capacity for weeks at a time, and operators schedule it into low-load seasons. PyPSA-Eur's default runs assume the full network is available in every hour [@pypsaeur-config].
+
+  - id: interlocking
+    title: Switching sequences and interlocking
+    lede: The control system refuses any operation that would make or break a current with the wrong device.
+    scenario: { label: Switch the interlocking off, preset: nointerlock }
+    layers:
+      simple: |
+        In a substation with dozens of switches, a single wrong operation can cause an explosion-like arc, a blackout of the substation or an injury. So the control system checks every command against the state of the neighbouring switches, and blocks it if it is unsafe. This is interlocking (Verriegelung).
+
+        With interlocking on, the explorer refuses wrong steps and tells you why. Switch it off and open a busbar disconnector of a transformer while its breaker is closed: an arc forms, busbar protection sees a fault and trips every breaker connected to that busbar. Watch whether the 110 kV network survives, and why.
+      engineer: |
+        Interlocking rules follow from what each device can do [@oeding2016]:
+
+        - a disconnector may operate only when its breaker is open, or when a parallel path through the bus coupler keeps the voltage across it near zero;
+        - an earthing switch may close only on a part isolated on all sides;
+        - a breaker may not close onto an earthed part.
+
+        Interlocking is implemented at bay level in the protection and control devices and across bays by the station control system. Remote switching from the control centre passes through the same checks.
+      model: |
+        Because the model has no switches, it also has no switching errors. Disturbances that start with a wrong operation, like several historic blackouts, are part of the hazard layer that this atlas leaves for later.
+
+  - id: protection
+    title: "Protection: seeing a fault and clearing it"
+    lede: Instrument transformers feed relays that decide, within milliseconds, which breakers must open.
+    scenario: { label: Lightning on a line, preset: fault }
+    layers:
+      simple: |
+        Protection is the substation's nervous system. Current and voltage transformers produce small, safe copies of the primary values. Relays watch these copies continuously. When they recognise a fault, a short circuit caused by lightning or a fallen tree, they order exactly the breakers around the fault to open, and no others. This is called selectivity.
+
+        Press the lightning button. Line South is cut off at both ends, the rest of the substation keeps running, and after a short pause the breakers close again. Most faults on overhead lines are transient: once the arc is out, the air insulates again, and the line can return to service [@glover2017].
+      engineer: |
+        Current transformers have rated secondary currents of 1 A or 5 A [@iec61869-2]. Voltage transformers typically deliver 100 V between phases on the secondary side [@iec61869-3].
+
+        Transmission lines are protected mainly by distance protection, which measures the impedance seen from the relay. A fault close to the relay shows a small impedance, a far one a large impedance. Zone 1 covers about 80 to 85 % of the line and trips without delay; zone 2 reaches beyond the far end and trips after a delay, as a backup [@glover2017]. Busbars and transformers have differential protection, which compares the currents entering and leaving the protected zone [@glover2017].
+
+        Automatic reclosing follows a dead time long enough for the arc path to deionise [@glover2017].
+      model: |
+        Protection and reclosing happen in milliseconds to seconds, while PyPSA-Eur steps through hours. The model's security margin on line ratings represents the result: the remaining network must carry the flows after a single outage (chapter 1) [@pypsaeur-config].
+
+  - id: transformer
+    title: The transformer in the substation
+    lede: Two windings, one iron core, very high efficiency, and a tap changer to hold the voltage.
+    scenario: { label: Normal operation, preset: free }
+    layers:
+      simple: |
+        You took a [[transformer]] apart in chapter 1. In the substation it has a precise role: it couples two networks of different voltage. Power flows through it in whichever direction the networks need. Today, more and more often, it flows upwards, when wind and solar farms in the 110 kV network produce more than the region uses.
+
+        The transformer's tap changer adjusts its ratio in small steps while it is loaded. This keeps the 110 kV voltage within its band when the load or the feed-in changes.
+      engineer: |
+        The transformer's series impedance, mostly leakage reactance, limits fault currents and causes a voltage drop under load. It is given as the short-circuit voltage in percent of rated voltage [@oeding2016]. Losses split into no-load losses in the core, present whenever the transformer is energised, and load losses in the windings, which grow with the square of the current. Large power transformers convert well over 99 % of the power passing through them [@oeding2016].
+
+        Grid coupling transformers are usually star-connected on both sides, with a delta-connected tertiary winding that stabilises the neutral point and carries third-harmonic currents [@oeding2016].
+      model: |
+        Where PyPSA-Eur keeps transformers, it gives each a reactance of 0.1 per unit and a rating of 2,000 MVA unless the data say otherwise [@pypsaeur-base; @pypsaeur-config]. By default, though, the network is mapped onto one 380 kV layer and the transformers are removed: their buses are merged into the 380 kV bus [@pypsaeur-simplify]. A transformer bottleneck therefore cannot appear in a default run.
+
+  - id: ais-gis
+    title: Open-air or gas-insulated
+    lede: Air needs distance; gas lets a substation fit into a building, at a climate cost.
+    scenario: { label: Normal operation, preset: free }
+    layers:
+      simple: |
+        Most substations you see from the road are air-insulated: the conductors are bare, and air insulates them, so they must be metres apart. That needs land, often the size of several football pitches at 380 kV, and it is exposed to weather and pollution.
+
+        Gas-insulated switchgear packs the same functions into earthed metal tubes filled with sulphur hexafluoride (SF6) under pressure. It needs a fraction of the space and fits into a building in a city centre. But SF6 is the most potent greenhouse gas known: over a century, one kilogram warms the climate as much as about 24,300 kg of CO2 [@eu-fgas2024].
+      engineer: |
+        The EU regulation on fluorinated gases of 2024 restricts the use of fluorinated gases in new switchgear step by step [@eu-fgas2024]. Restrictions start in 2026 and reach the highest voltage levels by 2032, with medium voltage first [@eu-fgas2024]. Alternatives include vacuum interrupters with clean-air insulation and gas mixtures with a much lower warming potential [@eu-fgas2024].
+
+        Leakage from switchgear is small per unit but adds up over a large installed base, which is why the regulation targets new equipment rather than existing installations.
+      model: |
+        The insulation technology of a substation does not change its electrical role, so it does not appear in PyPSA-Eur. It matters for cost assumptions of network expansion, which the technology-data project provides per km of line and per substation [@pypsaeur-addelec].
+
+  - id: model
+    title: A substation in PyPSA-Eur
+    lede: Everything in this chapter collapses into one point with no inside.
+    scenario: { label: Back to normal operation, preset: free }
+    layers:
+      simple: |
+        Picture the explorer's diagram shrunk to a dot. That dot is the PyPSA-Eur bus. It knows the lines that end there and the generators and loads attached to it. It does not know about busbars, couplers or breakers, and by default it does not know that the substation transforms voltage at all.
+
+        For planning questions, how much power can move between regions, this is a sensible simplification. For questions about a specific substation, such as its fault level, its maintenance or its switching, a different kind of model is needed.
+      engineer: |
+        Three simplifications stack up [@pypsaeur-docs; @pypsaeur-simplify]:
+
+        - substations within 500 m are merged into one bus [@pypsaeur-docs];
+        - by default, all voltage levels are mapped onto 380 kV and transformers are removed, with lines converted to equivalent 380 kV circuits of the same capacity;
+        - clustering then merges many buses into one per region.
+
+        Each step keeps the transmission capacity between regions roughly right and discards detail inside them.
+      model: |
+        The mapping to 380 kV is controlled by `clustering: simplify_network: to_380`, which is `true` by default [@pypsaeur-config]. It recomputes each line's number of parallel 380 kV circuits from its original rating, so that capacity is preserved [@pypsaeur-simplify]. Turning it off keeps the transformers, with the default reactance and rating described above.

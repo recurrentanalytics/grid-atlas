@@ -497,3 +497,72 @@
   status: excerpt
   supports: "Onshore wind generation 110.7 TWh in 2024 (2023 115.3 TWh); installed onshore capacity 63.2 GW at the end of 2024 (from the accompanying slides). Confirmed via search excerpts; the site was not reachable from the build environment."
 
+# ---------------------------------------------------------------- chapter 5
+
+- id: pypsaeur-simplify
+  type: code
+  authors: Contributors to PyPSA-Eur
+  year: 2026
+  title: "PyPSA-Eur simplify_network.py, simplify_network_to_380"
+  publisher: GitHub, PyPSA/pypsa-eur
+  edition: v2026.11.1 (commit b9f1ef4)
+  url: https://github.com/PyPSA/pypsa-eur/blob/master/scripts/simplify_network.py
+  accessed: 2026-12-08
+  status: checked
+  supports: "Fixes all lines to 380 kV with the 380 kV line type, recomputing num_parallel from s_nom so that capacity is preserved; removes all transformers and moves the components on their buses to the 380 kV bus. Enabled by clustering.simplify_network.to_380, true by default."
+
+- id: iec81346
+  type: standard
+  authors: IEC
+  year: 2019
+  title: "IEC 81346-2: Industrial systems, installations and equipment and industrial products. Structuring principles and reference designations. Part 2: Classification of objects and codes for classes"
+  publisher: International Electrotechnical Commission, Geneva
+  status: to-check
+  supports: "Class letter Q for objects that switch or vary a flow of energy (switching devices)."
+
+- id: iec62271-100
+  type: standard
+  authors: IEC
+  year: 2021
+  title: "IEC 62271-100: High-voltage switchgear and controlgear. Part 100: Alternating-current circuit-breakers"
+  publisher: International Electrotechnical Commission, Geneva
+  status: to-check
+  supports: "Rated short-circuit breaking currents chosen from the R10 series, including 40, 50 and 63 kA."
+
+- id: iec61869-2
+  type: standard
+  authors: IEC
+  year: 2012
+  title: "IEC 61869-2: Instrument transformers. Part 2: Additional requirements for current transformers"
+  publisher: International Electrotechnical Commission, Geneva
+  status: to-check
+  supports: "Standard rated secondary currents of 1 A and 5 A."
+
+- id: iec61869-3
+  type: standard
+  authors: IEC
+  year: 2011
+  title: "IEC 61869-3: Instrument transformers. Part 3: Additional requirements for inductive voltage transformers"
+  publisher: International Electrotechnical Commission, Geneva
+  status: to-check
+  supports: "Standard rated secondary voltage of 100 V (phase to phase) in European practice."
+
+- id: en50110
+  type: standard
+  authors: CENELEC
+  year: 2023
+  title: "EN 50110-1 (DIN VDE 0105-100): Operation of electrical installations. General requirements"
+  publisher: CENELEC, Brussels
+  status: to-check
+  supports: "The five safety rules before work on de-energised parts: disconnect; secure against reconnection; verify absence of operating voltage; earth and short-circuit; protect against adjacent live parts."
+
+- id: eu-fgas2024
+  type: law
+  authors: European Parliament and Council
+  year: 2024
+  title: "Regulation (EU) 2024/573 on fluorinated greenhouse gases"
+  publisher: Official Journal of the European Union
+  url: https://climate.ec.europa.eu/eu-action/fluorinated-greenhouse-gases/f-gas-legislation_en
+  status: excerpt
+  supports: "In force since 11 March 2024; Article 13 restricts the putting into operation of new electrical switchgear using fluorinated gases, starting in 2026 for medium voltage and reaching switchgear of 145 kV and above by 2032; global warming potential of SF6 24,300. Confirmed via search excerpts (European Commission, Finnish Environment Institute, a Polish regulator FAQ); EUR-Lex was not reachable from the build environment."
+
