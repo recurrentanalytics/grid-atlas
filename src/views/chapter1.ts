@@ -25,6 +25,7 @@ export function renderChapter1(root: HTMLElement, parts: string[]) {
     <div class="ch-head">
       <div class="ch-title"><span class="ch-num">Chapter 1</span><h1>${ch.title}</h1><p class="ch-sub">${ch.subtitle}</p></div>
       <div class="tabs" role="tablist">
+        <a role="tab" href="#/ch/1/read">Read</a>
         <a role="tab" data-tab="journey" href="#/ch/1">Journey</a>
         <a role="tab" data-tab="transformer" href="#/ch/1/transformer">Transformer</a>
         <a role="tab" data-tab="check" href="#/ch/1/check">Check</a>

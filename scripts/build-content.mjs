@@ -81,7 +81,7 @@ function scanDashes(dir, exts) {
     });
   }
 }
-scanDashes(path.join(ROOT, 'content'), ['.yaml']);
+scanDashes(path.join(ROOT, 'content'), ['.yaml', '.md']);
 scanDashes(path.join(ROOT, 'src'), ['.ts', '.css']);
 scanDashes(path.join(ROOT, 'public'), ['.js', '.webmanifest']);
 for (const f of ['index.html', 'README.md']) {
@@ -105,7 +105,7 @@ const UNIT_IN_MATH = /\d[\d.,]*\s*(\\[,;:! ]\s*|~)*\\(text|mathrm)\{[^}]*\}/g;
 
 function numberCheck(where, raw) {
   // a display equation belongs to the sentence that introduces it
-  let t = raw.replace(/\n\s*\n(\s*\$\$)/g, ' $1').replace(/```[\s\S]*?```/g, ' ').replace(/`[^`]*`/g, ' ');
+  let t = raw.replace(/^(\s*)\d+\.\s/gm, '$1- ').replace(/\n\s*\n(\s*\$\$)/g, ' $1').replace(/```[\s\S]*?```/g, ' ').replace(/`[^`]*`/g, ' ');
   // glossary links: keep the visible label only
   t = t.replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2').replace(/\[\[([^\]]+)\]\]/g, 'term');
   // markdown links: drop the target
@@ -125,13 +125,36 @@ function numberCheck(where, raw) {
 // ---------------------------------------------------------------- compile markdown
 const usedSources = new Set();
 const citedIn = new Map();
+// Sidenotes are written ^[text]; brackets inside (citations, glossary links) are matched by depth.
+function extractSidenotes(raw) {
+  const notes = [];
+  let out = '', i = 0;
+  while (i < raw.length) {
+    if (raw[i] === '^' && raw[i + 1] === '[') {
+      let d = 0, j = i + 1;
+      for (; j < raw.length; j++) { if (raw[j] === '[') d++; else if (raw[j] === ']' && --d === 0) break; }
+      notes.push(raw.slice(i + 2, j));
+      out += '@@SN@@';
+      i = j + 1;
+    } else out += raw[i++];
+  }
+  return { host: out, notes };
+}
+let sidenoteCounter = 0;
+
 function compile(where, raw, { inline = false, noCheck = false } = {}) {
   if (raw == null) return raw;
   raw = String(raw);
-  if (!noCheck) numberCheck(where, raw);
+  const { host, notes } = extractSidenotes(raw);
+  if (!noCheck) { numberCheck(where, host); notes.forEach((nt) => numberCheck(`${where} (sidenote)`, nt)); }
   const stash = [];
   const keep = (html) => `\u0000${stash.push(html) - 1}\u0000`;
-  let t = raw;
+  let t = host;
+  t = t.replace(/@@SN@@/g, () => {
+    const k = ++sidenoteCounter;
+    const body = compile(`${where} (sidenote)`, notes.shift(), { inline: true, noCheck: true });
+    return keep(`<span class="sn"><button class="sn-ref" type="button" aria-label="Note ${k}" aria-expanded="false">${k}</button><span class="sn-note" role="note"><span class="sn-k">${k}</span> ${body}</span></span>`);
+  });
   // code blocks first so their contents stay literal
   t = t.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) =>
     keep(`<pre class="code" data-lang="${lang}"><code>${code.replace(/&/g, '&amp;').replace(/</g, '&lt;').trimEnd()}</code></pre>`));
@@ -235,6 +258,86 @@ for (const [key, scenarios] of Object.entries(SECTION_CHAPTERS)) {
   };
 }
 
+// ---------------------------------------------------------------- reading texts (content/read/*.md)
+// Front matter (YAML between --- lines): title, subtitle, needs (list), further (list of { src, note }).
+// Blocks:  :::kind Title ... :::   with kind one of BOX below;  ::explore preset | caption   (an explorer figure).
+const BOX = { why: 'Why it is like this', steps: 'Step by step', confusion: 'A common confusion', connects: 'How it connects', engineer: "The engineer's view", model: 'In the model', history: 'A little history' };
+const slug = (h) => h.replace(/<[^>]+>/g, '').toLowerCase().replace(/&#?\w+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const outReads = {};
+const READ_DIR = C('read');
+for (const file of fs.existsSync(READ_DIR) ? fs.readdirSync(READ_DIR).filter((f) => f.endsWith('.md')).sort() : []) {
+  const key = file.replace(/\.md$/, '');
+  const where = `read/${key}`;
+  const rawAll = fs.readFileSync(path.join(READ_DIR, file), 'utf8');
+  const fm = rawAll.match(/^---\n([\s\S]*?)\n---\n/);
+  const front = fm ? yaml.load(fm[1]) : {};
+  const body = fm ? rawAll.slice(fm[0].length) : rawAll;
+  if (!front.title) err(where, 'missing title');
+  const presets = SECTION_CHAPTERS[key] || null;
+  const html = [];
+  const toc = [];
+  let words = 0;
+  let chunk = [];
+  let section = 'start';
+  const flush = () => {
+    if (!chunk.length) return;
+    const md = chunk.join('\n');
+    chunk = [];
+    if (!md.trim()) return;
+    html.push(compile(`${where}#${section}`, md));
+  };
+  const lines = body.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    words += line.split(/\s+/).filter(Boolean).length;
+    const h2 = line.match(/^## (.+)$/);
+    if (h2) {
+      flush();
+      const title = compile(`${where}.heading`, h2[1], { inline: true, noCheck: true });
+      const id = slug(title);
+      if (toc.some((t) => t.id === id)) err(where, `duplicate heading ${id}`);
+      toc.push({ id, title: title.replace(/<sup[\s\S]*?<\/sup>/g, '') });
+      section = id;
+      html.push(`<h2 id="r-${id}" tabindex="-1">${title}</h2>`);
+      continue;
+    }
+    const box = line.match(/^:::(\w+)\s*(.*)$/);
+    if (box) {
+      flush();
+      const kind = box[1];
+      if (!BOX[kind]) err(where, `unknown box kind ${kind}`);
+      const inner = [];
+      for (i++; i < lines.length && lines[i].trim() !== ':::'; i++) { inner.push(lines[i]); words += lines[i].split(/\s+/).filter(Boolean).length; }
+      if (i >= lines.length) err(where, `unclosed box ${kind}`);
+      const head = box[2] ? `<span class="rbox-kind">${BOX[kind]}</span><span class="rbox-title">${compile(`${where}#${section}`, box[2], { inline: true, noCheck: true })}</span>` : `<span class="rbox-kind">${BOX[kind]}</span>`;
+      html.push(`<aside class="rbox rbox-${kind}"><div class="rbox-h">${head}</div>${compile(`${where}#${section}`, inner.join('\n'))}</aside>`);
+      continue;
+    }
+    const ex = line.match(/^::explore\s+([\w-]+)\s*\|\s*(.+)$/);
+    if (ex) {
+      flush();
+      if (!presets) err(where, 'this chapter has no explorer presets');
+      else if (!presets.includes(ex[1])) err(where, `unknown explorer preset ${ex[1]}`);
+      html.push(`<figure class="rfig" data-preset="${ex[1]}"><div class="rfig-host"></div><figcaption><button class="btn rfig-open" type="button">Open the explorer here</button><span class="rfig-cap">${compile(`${where}#${section}`, ex[2], { inline: true })}</span></figcaption></figure>`);
+      continue;
+    }
+    chunk.push(line);
+  }
+  flush();
+  const further = (front.further || []).map((f, i) => {
+    if (!srcIndex.has(f.src)) err(where, `further: unknown source ${f.src}`);
+    usedSources.add(f.src);
+    if (!citedIn.has(f.src)) citedIn.set(f.src, new Set());
+    citedIn.get(f.src).add(`${where}#further`);
+    return { src: f.src, note: compile(`${where}.further[${i}]`, f.note || '', { inline: true }) };
+  });
+  outReads[key] = {
+    title: front.title, subtitle: front.subtitle || '',
+    needs: (front.needs || []).map((x, i) => compile(`${where}.needs[${i}]`, x, { inline: true })),
+    html: html.join('\n'), toc, minutes: Math.max(1, Math.round(words / 200)), further,
+  };
+}
+
 const outSources = sources.map((s, i) => ({ ...s, n: i + 1, used: usedSources.has(s.id), citedIn: [...(citedIn.get(s.id) || [])], supports: compile(`sources/${s.id}.supports`, s.supports, { inline: true, noCheck: true }) }));
 for (const s of sources) if (!usedSources.has(s.id) && !s.reading) warnings.push(`source ${s.id} is never cited (mark reading: true if it is further reading)`);
 const toCheck = sources.filter((s) => s.status === 'to-check').length;
@@ -246,10 +349,10 @@ if (errors.length) {
   console.error(`\n${errors.length} rule violation(s). Build stopped.`);
   process.exit(1);
 }
-console.log(`content ok: ${outCh01.stops.length} stops, ${outTransformer.parts.length} transformer parts, ${Object.values(outSections).map((c) => c.sections.length).join(' + ')} chapter sections, ${outGlossary.length} glossary terms, ${Object.values(outQuizzes).flat().length} quiz items, ${sources.length} sources (${toCheck} still to check against the original)`);
+console.log(`content ok: ${outCh01.stops.length} stops, ${outTransformer.parts.length} transformer parts, ${Object.values(outSections).map((c) => c.sections.length).join(' + ')} chapter sections, ${outGlossary.length} glossary terms, ${Object.values(outQuizzes).flat().length} quiz items, ${Object.keys(outReads).length} reading texts (${Object.values(outReads).reduce((a, r) => a + r.minutes, 0)} min), ${sources.length} sources (${toCheck} still to check against the original)`);
 
 if (!checkOnly) {
-  const out = { chapters: outChapters, ch01: outCh01, ...outSections, transformer: outTransformer, quizzes: outQuizzes, glossary: outGlossary, sources: outSources, meta: { built: new Date().toISOString().slice(0, 10), toCheck } };
+  const out = { chapters: outChapters, ch01: outCh01, ...outSections, transformer: outTransformer, quizzes: outQuizzes, reads: outReads, glossary: outGlossary, sources: outSources, meta: { built: new Date().toISOString().slice(0, 10), toCheck } };
   fs.mkdirSync(path.join(ROOT, 'src/generated'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'src/generated/content.json'), JSON.stringify(out));
 }

@@ -25,6 +25,12 @@ export interface Chapter {
   space: [number, number]; time: [number, number]; objectives: string[];
 }
 
+/** A long-form reading text (content/read/<key>.md). */
+export interface Reading {
+  title: string; subtitle: string; needs: string[]; html: string; minutes: number;
+  toc: { id: string; title: string }[]; further: { src: string; note: string }[];
+}
+
 export interface SectionChapter { n: number; title: string; subtitle: string; intro: string; why: string; modelSummary: string; sections: Section[] }
 
 interface Content {
@@ -44,6 +50,7 @@ interface Content {
   ch12: SectionChapter;
   ch13: SectionChapter;
   quizzes: Record<string, QuizItem[]>;
+  reads: Record<string, Reading>;
   glossary: Term[];
   sources: Source[];
   meta: { built: string; toCheck: number };
@@ -109,6 +116,14 @@ export function describeLocation(where: string): { label: string; href: string }
   if (q) return { label: `Ch. ${+q[1]}, check question ${+q[2] + 1}`, href: `#/ch/${+q[1]}/check` };
   const intro = where.match(/^ch(0[2-9]|1\d)\./);
   if (intro) return { label: `Ch. ${+intro[1]}, introduction`, href: `#/ch/${+intro[1]}` };
+  const rd = where.match(/^read\/(ch(\d\d)|story)(?:#([\w-]+))?/);
+  if (rd) {
+    const r = content.reads[rd[1]];
+    const sec = rd[3] && rd[3] !== 'start' && rd[3] !== 'further' ? r?.toc.find((t) => t.id === rd[3]) : null;
+    const base = rd[1] === 'story' ? '#/story' : `#/ch/${+rd[2]}/read`;
+    const name = rd[1] === 'story' ? 'The whole story' : `Ch. ${+rd[2]}, reading`;
+    return { label: `${name}${sec ? `: ${sec.title.replace(/<[^>]+>/g, '')}` : rd[3] === 'further' ? ': read further' : ''}`, href: sec ? `${base}/${sec.id}` : base };
+  }
   const g = where.match(/^glossary\/([\w-]+)/);
   if (g) return { label: `Glossary: ${glossaryById.get(g[1])?.en}`, href: `#/glossary/${g[1]}` };
   if (where.startsWith('ch01')) return { label: 'Ch. 1, introduction', href: '#/ch/1' };

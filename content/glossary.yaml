@@ -1000,3 +1000,45 @@
   de: Gleichzeitigkeitsfaktor
   short: The ratio of the peak of many customers together to the sum of their individual peaks; well below one for households, but close to one for heat pumps on a cold evening or cars all charging after work.
   see: [feeder, controllable-device]
+
+- id: si-prefix
+  en: SI prefix
+  de: SI-Vorsatz
+  short: "A factor of a thousand per step: kilo (k), mega (M), giga (G), tera (T); milli (m) and micro (µ) go the other way."
+  see: [energy, power]
+
+- id: sine-wave
+  en: Sine wave
+  de: Sinusschwingung
+  short: The smooth up-and-down curve that an alternating voltage or current follows, described by amplitude, frequency and phase.
+  see: [ac, frequency, phasor]
+
+- id: complex-number
+  en: Complex number
+  de: Komplexe Zahl
+  short: A number with a real and an imaginary part, best pictured as an arrow in a plane; used to describe alternating quantities with one number each.
+  see: [phasor, impedance]
+
+- id: kirchhoff-laws
+  en: Kirchhoff's laws
+  de: Kirchhoffsche Regeln
+  short: "Current law: what flows into a node flows out again. Voltage law: the voltages around any closed loop add up to zero."
+  see: [linear-power-flow, bus]
+
+- id: linear-program
+  en: Linear programme
+  de: Lineares Programm, lineare Optimierung
+  short: An optimisation problem whose objective and constraints are all linear in the decision variables; what PyPSA builds and a solver such as HiGHS solves.
+  see: [shadow-price, snapshot]
+
+- id: decision-variable
+  en: Decision variable
+  de: Entscheidungsvariable
+  short: A quantity the optimiser is free to choose, such as the output of a power plant in one hour or the capacity of a new line.
+  see: [linear-program]
+
+- id: duration-curve
+  en: Duration curve
+  de: Dauerlinie
+  short: A time series sorted from the highest to the lowest value, which shows for how many hours a value is exceeded.
+  see: [residual-load, full-load-hours]

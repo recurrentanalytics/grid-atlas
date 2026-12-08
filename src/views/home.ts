@@ -1,5 +1,7 @@
 // Home: the learning path laid out on two scales, space (house to continent) and time (milliseconds to years).
 import { content } from '../content';
+import { store } from '../ui/store';
+import { LAST_KEY, readHref, readTitle } from './reading';
 
 const SPACE = ['House', 'Street', 'Town', 'Region', 'Country', 'Synchronous area'];
 const TIME = ['Milliseconds', 'Seconds', 'Minutes', 'Hours', 'Years'];
@@ -7,6 +9,7 @@ const TIME_NOTE = ['protection', 'inertia, FCR', 'aFRR, mFRR', 'markets, PyPSA t
 
 export function renderHome(root: HTMLElement) {
   root.className = 'home';
+  const last = store.get(LAST_KEY);
   const chapters = content.chapters;
   const W = 760, H = 430, L = 130, T = 20, R = 20, B = 70;
   const cw = (W - L - R) / TIME.length;
@@ -42,8 +45,10 @@ export function renderHome(root: HTMLElement) {
       <div class="hero-text">
         <h1>Anatomy of a Grid</h1>
         <p class="hero-lede">How electricity gets from a power station to your kettle, how the European system stays in balance every second, and how models such as PyPSA turn all of it into equations.</p>
-        <p>Each chapter has three layers: <strong>Simple</strong>, <strong>Engineer</strong> and <strong>Model</strong>. Every number is sourced.</p>
-        <a class="btn primary big" href="#/ch/1">Start with chapter 1: Follow a kilowatt-hour</a>
+        <p>Every chapter is a long text to <strong>read</strong>, with an <strong>explorer</strong> to try things out. Each goes from the plain explanation to the engineer's view and to how models such as PyPSA represent it. Every number is sourced.</p>
+        <div class="hero-actions">
+          ${last && content.reads[last] ? `<a class="btn primary big" href="${readHref(last)}">Continue reading: ${readTitle(last)}</a><a class="btn big" href="#/story">The whole story</a>` : `<a class="btn primary big" href="#/story">Start with the whole story</a><a class="btn big" href="#/ch/0">Chapter 0: Foundations</a>`}
+        </div>
       </div>
       <div class="hero-chart">
         ${chart}
@@ -53,13 +58,20 @@ export function renderHome(root: HTMLElement) {
     <section class="chapters">
       <h2>The learning path</h2>
       <div class="cards">
+          <article class="card built" id="chapter-0">
+            <div class="card-n">0</div>
+            <h3><a href="#/ch/0">Foundations</a></h3>
+            <p class="q">What do the other chapters quietly assume?</p>
+            <ul><li>Energy and power, units and orders of magnitude.</li><li>Sine waves, angles and just enough complex numbers for phasors.</li><li>What an optimisation model is and what it gives back.</li></ul>
+            <div class="card-foot"><a class="btn primary" href="#/ch/0">Read</a></div>
+          </article>
         ${chapters.map((c) => `
           <article class="card ${c.status}" id="chapter-${c.n}" data-n="${c.n}">
             <div class="card-n">${c.n}</div>
-            <h3>${c.status === 'built' ? `<a href="#/ch/${c.n}">${c.title}</a>` : c.title}</h3>
+            <h3>${c.status === 'built' ? `<a href="#/ch/${c.n}/read">${c.title}</a>` : c.title}</h3>
             <p class="q">${c.question}</p>
             <ul>${c.objectives.map((o) => `<li>${o}</li>`).join('')}</ul>
-            <div class="card-foot">${c.status === 'built' ? `<a class="btn primary" href="#/ch/${c.n}">Open</a>` : '<span class="soon">Planned</span>'}</div>
+            <div class="card-foot">${c.status === 'built' ? `${content.reads[`ch${String(c.n).padStart(2, '0')}`] ? `<a class="btn primary" href="#/ch/${c.n}/read">Read</a> ` : ''}<a class="btn" href="#/ch/${c.n}">${c.n === 1 ? 'Journey' : 'Explorer'}</a>` : '<span class="soon">Planned</span>'}</div>
           </article>`).join('')}
       </div>
     </section>`;

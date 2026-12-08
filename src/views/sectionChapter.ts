@@ -43,6 +43,7 @@ export function renderSectionChapter(root: HTMLElement, parts: string[], cfg: Se
     <div class="ch-head">
       <div class="ch-title"><span class="ch-num">Chapter ${n}</span><h1>${ch.title}</h1><p class="ch-sub">${ch.subtitle}</p></div>
       <div class="tabs" role="tablist">
+        <a role="tab" href="#/ch/${n}/read">Read</a>
         <a role="tab" data-tab="sim" href="#/ch/${n}">${cfg.stageLabel}</a>
         <a role="tab" data-tab="check" href="#/ch/${n}/check">Check</a>
       </div>
@@ -109,7 +110,7 @@ export function renderSectionChapter(root: HTMLElement, parts: string[], cfg: Se
     if (nextTab !== tab) {
       teardown();
       tab = nextTab;
-      root.querySelectorAll<HTMLAnchorElement>('.tabs a').forEach((a) => a.classList.toggle('active', a.dataset.tab === tab));
+      root.querySelectorAll<HTMLAnchorElement>('.tabs a[data-tab]').forEach((a) => a.classList.toggle('active', a.dataset.tab === tab));
       stage.innerHTML = '';
       if (tab === 'sim') sim = cfg.createStage(stage);
       else { side.innerHTML = ''; quizCleanup = renderQuiz(stage, cfg.key); }
