@@ -294,3 +294,93 @@
   de: Netzbildender Umrichter
   short: An inverter that sets its own voltage and frequency like a synchronous machine, and can give an inertia-like response.
   see: [inverter, inertia]
+
+# ---------------------------------------------------------------- chapter 2
+
+- id: resistance
+  en: Resistance
+  de: Widerstand (Wirkwiderstand)
+  short: How strongly a conductor opposes current and turns energy into heat, measured in ohm (Ω).
+  see: [voltage, current, reactance]
+
+- id: rms
+  en: RMS value
+  de: Effektivwert
+  short: The root-mean-square of an alternating quantity; the steady value that would heat a resistor equally. Quoted AC voltages and currents are RMS values.
+  body: |
+    For a pure sine wave the peak is $\sqrt{2}$ times the RMS value [@glover2017].
+  see: [ac, phasor]
+
+- id: phasor
+  en: Phasor
+  de: Zeiger
+  short: A rotating arrow (or complex number) whose length is the size of a sinusoidal quantity and whose angle is its phase.
+  see: [phase-angle, impedance]
+
+- id: phase-angle
+  en: Phase angle
+  de: Phasenwinkel, Phasenverschiebung
+  short: How far the current runs behind (lagging) or ahead of (leading) the voltage, as a fraction of a cycle in degrees.
+  see: [phasor, power-factor]
+
+- id: reactance
+  en: Reactance
+  de: Reaktanz, Blindwiderstand
+  short: The opposition of a coil or capacitor to alternating current; it shifts the phase instead of producing heat.
+  see: [impedance, resistance]
+
+- id: impedance
+  en: Impedance
+  de: Impedanz, Scheinwiderstand
+  short: Resistance and reactance combined into one complex number, Z = R + jX; Ohm's law for AC.
+  see: [reactance, resistance, phasor]
+
+- id: active-power
+  en: Active power
+  de: Wirkleistung
+  short: The average power that does work (heat, motion, light), in watts; P = VI cos φ.
+  see: [reactive-power, apparent-power]
+
+- id: reactive-power
+  en: Reactive power
+  de: Blindleistung
+  short: Power that swings back and forth between grid and coils or capacitors without doing work on average, in var; closely tied to voltage.
+  see: [active-power, apparent-power, power-factor]
+
+- id: apparent-power
+  en: Apparent power
+  de: Scheinleistung
+  short: Voltage times current regardless of phase, in VA; what cables and transformers must be rated for.
+  see: [active-power, reactive-power]
+
+- id: power-factor
+  en: Power factor
+  de: Leistungsfaktor
+  short: Active divided by apparent power, cos φ for sine waves; one for a resistor, zero for a pure coil or capacitor.
+  see: [active-power, phase-angle]
+
+- id: neutral
+  en: Neutral conductor
+  de: Neutralleiter
+  short: The common return conductor of a three-phase low-voltage system; it carries current only when the phases are unbalanced.
+  see: [three-phase, unbalance]
+
+- id: unbalance
+  en: Unbalance
+  de: Unsymmetrie, Schieflast
+  short: Unequal loading or voltages of the three phases; it makes current flow in the neutral and distorts the phase voltages.
+  see: [neutral, three-phase]
+
+- id: per-unit
+  en: Per-unit system
+  de: Per-Unit-System, bezogene Größen
+  short: Expressing voltages, powers and impedances as fractions of chosen base values, so that different voltage levels become comparable.
+  see: [impedance, linear-power-flow]
+
+- id: linear-power-flow
+  en: Linear power flow (DC power flow)
+  de: Linearisierter Lastfluss, Gleichstromlastfluss
+  short: An approximation of AC power flow that keeps only active power, voltage angles and reactances; used in PyPSA's optimisation.
+  body: |
+    Despite its name, it has nothing to do with direct current. It is called DC because the equations look like those of a direct-current circuit.
+  see: [per-unit, reactance, pypsa-eur]

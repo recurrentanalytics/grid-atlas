@@ -20,7 +20,7 @@
   id: electricity-without-hand-waving
   title: Electricity without hand-waving
   question: What are voltage, current and power, really?
-  status: planned
+  status: built
   space: [0, 1]
   time: [0, 1]
   objectives:

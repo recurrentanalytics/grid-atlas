@@ -35,8 +35,13 @@ const glossary = load('glossary.yaml');
 const chapters = load('chapters.yaml');
 const ch01 = load('ch01/chapter.yaml');
 const transformer = load('ch01/transformer.yaml');
-const ch03 = load('ch03/chapter.yaml');
-const quizzes = { ch01: load('ch01/quiz.yaml'), ch03: load('ch03/quiz.yaml') };
+// chapters built as a stage (simulator or explorer) plus explained sections, with the scenario presets the stage knows
+const SECTION_CHAPTERS = {
+  ch02: ['resistive', 'inductive', 'capacitive', 'motor', 'three', 'unbalanced'],
+  ch03: ['base', 'nocontrol', 'restore', 'lowinertia'],
+};
+const sectionSrc = Object.fromEntries(Object.keys(SECTION_CHAPTERS).map((k) => [k, load(`${k}/chapter.yaml`)]));
+const quizzes = { ch01: load('ch01/quiz.yaml'), ch02: load('ch02/quiz.yaml'), ch03: load('ch03/quiz.yaml') };
 
 const PSEUDO = { derived: 'calc', assume: 'assumption' };
 const srcIndex = new Map();
@@ -80,7 +85,7 @@ const ALLOW = [
   /\bL[123]\b/g, /\bN-1\b/g, /\b(IEC|EN|ISO|DIN|VDE)(\s+(VDE|EN|IEC|AR-N))*[\s-]+[\d][\d.\-:/ ]*\d?/g,
   /\b50Hertz\b/g, /\bv\d+(\.\d+)+\b/g, /\b[Cc]hapter \d+\b/g, /\b[Ss]top \d+\b/g, /§\s?\d+[a-z]?/g,
   // names of the standard voltage levels, used as labels once the level has been introduced with a source
-  /\b(380|220|110|20)\s?kV\b/g, /\b230\/400\s?V\b/g,
+  /\b(380|220|110|20)\s?kV\b/g, /\b230\/400\s?V\b/g, /\b(230|400)\sV\b/g,
   // the nominal frequency, introduced with its source in chapters 1 and 3
   /\b50\s?Hz\b/g,
   /\b3D\b/g, /\bPyPSA-Eur\b/g, /\bAl\/St \d+\/\d+\b/g, /\b\d+-bundle\b/g, /#\d+/g,
@@ -197,23 +202,27 @@ for (const [ch, quiz] of Object.entries(quizzes)) {
   });
 }
 
-const SCENARIOS = ['base', 'nocontrol', 'restore', 'lowinertia'];
-const outCh03 = {
-  ...ch03,
-  intro: compile('ch03.intro', ch03.intro),
-  why: compile('ch03.why', ch03.why),
-  modelSummary: compile('ch03.modelSummary', ch03.modelSummary),
-  sections: ch03.sections.map((s) => {
-    for (const f of ['id', 'title', 'lede', 'layers']) if (s[f] == null) err(`ch03/section ${s.id}`, `missing ${f}`);
-    if (s.scenario && !SCENARIOS.includes(s.scenario.preset)) err(`ch03/section ${s.id}`, `unknown scenario ${s.scenario.preset}`);
-    const layers = {};
-    for (const l of LAYERS) {
-      if (!s.layers?.[l]) err(`ch03/section ${s.id}`, `missing layer ${l}`);
-      layers[l] = compile(`ch03/section ${s.id}.${l}`, s.layers?.[l] || '');
-    }
-    return { ...s, lede: compile(`ch03/section ${s.id}.lede`, s.lede, { inline: true }), layers };
-  }),
-};
+const outSections = {};
+for (const [key, scenarios] of Object.entries(SECTION_CHAPTERS)) {
+  const ch = sectionSrc[key];
+  outSections[key] = {
+    ...ch,
+    intro: compile(`${key}.intro`, ch.intro),
+    why: compile(`${key}.why`, ch.why),
+    modelSummary: compile(`${key}.modelSummary`, ch.modelSummary),
+    sections: ch.sections.map((s) => {
+      const w = `${key}/section ${s.id}`;
+      for (const f of ['id', 'title', 'lede', 'layers']) if (s[f] == null) err(w, `missing ${f}`);
+      if (s.scenario && !scenarios.includes(s.scenario.preset)) err(w, `unknown scenario ${s.scenario.preset}`);
+      const layers = {};
+      for (const l of LAYERS) {
+        if (!s.layers?.[l]) err(w, `missing layer ${l}`);
+        layers[l] = compile(`${w}.${l}`, s.layers?.[l] || '');
+      }
+      return { ...s, lede: compile(`${w}.lede`, s.lede, { inline: true }), layers };
+    }),
+  };
+}
 
 const outSources = sources.map((s, i) => ({ ...s, n: i + 1, used: usedSources.has(s.id), citedIn: [...(citedIn.get(s.id) || [])], supports: compile(`sources/${s.id}.supports`, s.supports, { inline: true, noCheck: true }) }));
 for (const s of sources) if (!usedSources.has(s.id) && !s.reading) warnings.push(`source ${s.id} is never cited (mark reading: true if it is further reading)`);
@@ -226,10 +235,10 @@ if (errors.length) {
   console.error(`\n${errors.length} rule violation(s). Build stopped.`);
   process.exit(1);
 }
-console.log(`content ok: ${outCh01.stops.length} stops, ${outTransformer.parts.length} transformer parts, ${outCh03.sections.length} frequency sections, ${outGlossary.length} glossary terms, ${Object.values(outQuizzes).flat().length} quiz items, ${sources.length} sources (${toCheck} still to check against the original)`);
+console.log(`content ok: ${outCh01.stops.length} stops, ${outTransformer.parts.length} transformer parts, ${Object.values(outSections).map((c) => c.sections.length).join(' + ')} chapter sections, ${outGlossary.length} glossary terms, ${Object.values(outQuizzes).flat().length} quiz items, ${sources.length} sources (${toCheck} still to check against the original)`);
 
 if (!checkOnly) {
-  const out = { chapters: outChapters, ch01: outCh01, ch03: outCh03, transformer: outTransformer, quizzes: outQuizzes, glossary: outGlossary, sources: outSources, meta: { built: new Date().toISOString().slice(0, 10), toCheck } };
+  const out = { chapters: outChapters, ch01: outCh01, ...outSections, transformer: outTransformer, quizzes: outQuizzes, glossary: outGlossary, sources: outSources, meta: { built: new Date().toISOString().slice(0, 10), toCheck } };
   fs.mkdirSync(path.join(ROOT, 'src/generated'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'src/generated/content.json'), JSON.stringify(out));
 }

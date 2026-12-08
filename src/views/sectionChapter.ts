@@ -1,25 +1,32 @@
-// Chapter 3 "Frequency, the heartbeat": simulator on the stage, explained sections in the side panel.
-// Routes: #/ch/3, #/ch/3/s/<section>, #/ch/3/check
+// A chapter built from an interactive stage (simulator or explorer) and explained sections in the side panel.
+// Used by chapter 2 (phasor explorer) and chapter 3 (frequency simulator).
+// Routes: #/ch/<n>, #/ch/<n>/s/<section>, #/ch/<n>/check
 import { store } from '../ui/store';
 import { content, type Layer } from '../content';
-import { createFreqSim, type FreqSim } from './freqSim';
 import { renderQuiz } from './quiz';
+
+/** The interactive part of a chapter: it must accept the scenario presets named in the chapter's sections. */
+export interface Stage { applyPreset(name: string, play?: boolean): void; destroy(): void }
+export interface SectionChapterConfig { key: 'ch02' | 'ch03'; stageLabel: string; createStage: (host: HTMLElement) => Stage }
+
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 
 const LAYER_KEY = 'grid-atlas.layer';
 const LAYER_LABEL: Record<Layer, string> = { simple: 'Simple', engineer: 'Engineer', model: 'Model' };
 const getLayer = (): Layer => { const l = store.get(LAYER_KEY); return l === 'engineer' || l === 'model' ? l : 'simple'; };
 
-export function renderChapter3(root: HTMLElement, parts: string[]) {
-  const ch = content.ch03;
+export function renderSectionChapter(root: HTMLElement, parts: string[], cfg: SectionChapterConfig) {
+  const ch = content[cfg.key];
+  const n = ch.n;
   const sections = ch.sections;
-  const meta = content.chapters.find((c) => c.n === 3)!;
-  root.className = 'chapter ch3';
+  const meta = content.chapters.find((c) => c.n === n)!;
+  root.className = `chapter sec-chapter ch${n}`;
   root.innerHTML = `
     <div class="ch-head">
-      <div class="ch-title"><span class="ch-num">Chapter 3</span><h1>${ch.title}</h1><p class="ch-sub">${ch.subtitle}</p></div>
+      <div class="ch-title"><span class="ch-num">Chapter ${n}</span><h1>${ch.title}</h1><p class="ch-sub">${ch.subtitle}</p></div>
       <div class="tabs" role="tablist">
-        <a role="tab" data-tab="sim" href="#/ch/3">Simulator</a>
-        <a role="tab" data-tab="check" href="#/ch/3/check">Check</a>
+        <a role="tab" data-tab="sim" href="#/ch/${n}">${cfg.stageLabel}</a>
+        <a role="tab" data-tab="check" href="#/ch/${n}/check">Check</a>
       </div>
     </div>
     <div class="ch-body">
@@ -29,7 +36,7 @@ export function renderChapter3(root: HTMLElement, parts: string[]) {
   const stage = root.querySelector('#stage') as HTMLElement;
   const side = root.querySelector('#side') as HTMLElement;
   let tab: 'sim' | 'check' | null = null;
-  let sim: FreqSim | null = null;
+  let sim: Stage | null = null;
   let quizCleanup: (() => void) | null = null;
 
   function introPanel() {
@@ -38,8 +45,8 @@ export function renderChapter3(root: HTMLElement, parts: string[]) {
       <ul class="objectives">${meta.objectives.map((o) => `<li>${o}</li>`).join('')}</ul>
       <div class="prose">${ch.intro}</div>
       <div class="stop-list sections">
-        <h3>Eight steps</h3>
-        <ol>${sections.map((s) => `<li><a href="#/ch/3/s/${s.id}">${s.title}</a><div class="sec-lede">${s.lede}</div></li>`).join('')}</ol>
+        <h3>${WORDS[sections.length] ? WORDS[sections.length][0].toUpperCase() + WORDS[sections.length].slice(1) : sections.length} steps</h3>
+        <ol>${sections.map((s) => `<li><a href="#/ch/${n}/s/${s.id}">${s.title}</a><div class="sec-lede">${s.lede}</div></li>`).join('')}</ol>
       </div>
       <div class="note why">${ch.why}</div>
       <h3>The model in one paragraph</h3>
@@ -53,7 +60,7 @@ export function renderChapter3(root: HTMLElement, parts: string[]) {
     const layer = getLayer();
     const prev = sections[i - 1], next = sections[i + 1];
     side.innerHTML = `<div class="panel-scroll">
-        <a class="back" href="#/ch/3">Chapter overview</a>
+        <a class="back" href="#/ch/${n}">Chapter overview</a>
         <div class="stop-head"><span class="stop-n" style="border-color:var(--accent)">${i + 1}</span><div><h2>${s.title}</h2></div></div>
         <p class="lede">${s.lede}</p>
         ${s.scenario ? `<button class="btn primary try" id="try">Try it: ${s.scenario.label}</button>` : ''}
@@ -63,8 +70,8 @@ export function renderChapter3(root: HTMLElement, parts: string[]) {
         <div class="prose layer-body">${s.layers[layer]}</div>
       </div>
       <div class="stop-nav">
-        ${prev ? `<a class="btn" href="#/ch/3/s/${prev.id}">&#8592; ${prev.title}</a>` : '<span></span>'}
-        ${next ? `<a class="btn" href="#/ch/3/s/${next.id}">${next.title} &#8594;</a>` : '<a class="btn primary" href="#/ch/3/check">Check your understanding &#8594;</a>'}
+        ${prev ? `<a class="btn" href="#/ch/${n}/s/${prev.id}">&#8592; ${prev.title}</a>` : '<span></span>'}
+        ${next ? `<a class="btn" href="#/ch/${n}/s/${next.id}">${next.title} &#8594;</a>` : '<a class="btn primary" href="#/ch/${n}/check">Check your understanding &#8594;</a>'}
       </div>`;
     side.querySelector('#try')?.addEventListener('click', () => {
       sim?.applyPreset(s.scenario!.preset);
@@ -86,8 +93,8 @@ export function renderChapter3(root: HTMLElement, parts: string[]) {
       tab = nextTab;
       root.querySelectorAll<HTMLAnchorElement>('.tabs a').forEach((a) => a.classList.toggle('active', a.dataset.tab === tab));
       stage.innerHTML = '';
-      if (tab === 'sim') sim = createFreqSim(stage);
-      else { side.innerHTML = ''; quizCleanup = renderQuiz(stage, 'ch03'); }
+      if (tab === 'sim') sim = cfg.createStage(stage);
+      else { side.innerHTML = ''; quizCleanup = renderQuiz(stage, cfg.key); }
     }
     if (tab === 'sim') {
       const id = p[0] === 's' && sections.some((s) => s.id === p[1]) ? p[1] : null;

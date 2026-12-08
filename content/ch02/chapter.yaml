@@ -1,0 +1,234 @@
+id: electricity-without-hand-waving
+n: 2
+title: Electricity without hand-waving
+subtitle: Voltage, current and power in one consistent picture, from a kettle to a 380 kV line
+
+intro: |
+  Chapter 1 used words like voltage, current and power loosely. This chapter makes them precise, with one picture that stays true from a torch battery to the transmission grid.
+
+  On the left is a **phasor explorer**. It shows the voltage of a socket and the current drawn by a load, slowed down a hundred times so that you can follow each cycle. Change the load with the sliders and watch three things: the turning arrows, the waves they draw, and the flow of power. Each section on this side explains one idea and has a **Try it** button that sets the explorer up to show it.
+
+  **The explorer is a teaching model.** It assumes an ideal sinusoidal supply of 230 V per phase [@iec60038] at 50 Hz and loads that you set by their current and phase angle.
+
+why: |
+  **Why sine waves?** A coil turning at constant speed in a magnetic field produces a sinusoidal voltage, so the shape comes naturally from rotating generators [@glover2017]. It also has a rare mathematical property: resistors, coils and capacitors turn a sine wave into another sine wave of the same frequency, only scaled and shifted [@glover2017]. That is what allows engineers to describe a whole AC network with arrows and complex numbers, a method Charles Steinmetz presented in Chicago in 1893 [@steinmetz1893]. Any other waveform would change shape on its way through the grid.
+
+modelSummary: |
+  PyPSA-Eur keeps the core of this chapter and drops the rest. It keeps active power, and the reactance of lines that decides how power splits between parallel paths [@brown2018pypsa]. It drops reactive power and voltage magnitudes: its optimisation has no variable for either [@pypsa-optvars]. It treats all three phases as balanced and approximates losses by straight-line segments [@pypsa-optvars]. The last section shows how a line's rating in MVA turns into a limit in MW.
+
+sections:
+  - id: picture
+    title: Voltage, current, power in one picture
+    lede: Voltage is energy per charge, current is charge per second; multiply them and you get energy per second.
+    scenario: { label: See voltage and current together, preset: resistive }
+    layers:
+      simple: |
+        Think of electric charge as a carrier of energy. [[voltage|Voltage]] says how much energy each unit of charge gives up when it passes through a device. [[current|Current]] says how much charge passes per second. Multiply the two and you get energy per second, which is [[power]].
+
+        A kettle on a 230 V socket [@iec60038] drawing 10 A [@assume] therefore turns 2,300 joules into heat every second, or 2.3 kW [@derived]. The charges are not used up: as many return along the other wire as arrive. What is used up is energy, delivered by the electromagnetic field that the wires guide (chapter 1).
+
+        The water analogy helps up to a point: voltage like pressure, current like the flow rate, power like pressure times flow. It breaks down for alternating current, where nothing flows anywhere on average. The rest of this chapter therefore uses the picture on the left instead.
+      engineer: |
+        In SI units one volt is one watt per ampere, and one ampere is one coulomb per second [@bipm-si2019]. So
+
+        $$P = V I, \qquad \text{W} = \text{V} \cdot \text{A} = \frac{\text{J}}{\text{C}} \cdot \frac{\text{C}}{\text{s}} = \frac{\text{J}}{\text{s}}$$
+
+        Voltage is always a difference between two points. A line "at 380 kV" has that voltage between any two of its phase conductors [@iec60038].
+
+        For direct current this is the whole story. With alternating current $v$ and $i$ change at every instant, and the product holds only for instantaneous values, $p(t) = v(t)\,i(t)$. The sections on phase and power show what follows from that.
+      model: |
+        PyPSA states power in MW and energy in MWh [@brown2018pypsa]. A load is a time series of active power `p_set` at a bus, and the optimisation has no variable for voltage or current at all [@pypsa-optvars]. In a PyPSA-Eur result you will meet amperes in one place only: the thermal limits behind line ratings, the subject of the last section.
+
+  - id: resistance
+    title: Resistance, heat and the case for high voltage
+    lede: Every conductor turns part of the energy it carries into heat, and the loss grows with the square of the current.
+    layers:
+      simple: |
+        Wires resist the current a little, and that resistance turns energy into heat: useful in a kettle element, wasted in a cable. The loss depends on the current squared. Twice the current means four times the heat.
+
+        So if you must move a given power, you want a small current, and since power is voltage times current, a small current means a high voltage. A worked example: deliver 10 kW [@assume] through a cable with a resistance of 0.5 Ω [@assume]. At 230 V the current is 43 A and the cable wastes about 950 W, almost a tenth of the power [@derived]. At 2,300 V the current is 4.3 A and the loss falls below 10 W [@derived].
+
+        Ten times the voltage, a hundredth of the loss. That rule is the reason for the ladder of voltage levels you climbed in chapter 1.
+      engineer: |
+        Ohm's law and the resistive loss [@glover2017]:
+
+        $$V = I R, \qquad P_\text{loss} = I^2 R = \frac{P^2}{V^2}\, R$$
+
+        For a fixed delivered power the loss falls with the square of the voltage. Resistance grows with length $\ell$ and falls with cross-section $A$, $R = \rho \ell / A$, where copper has $\rho \approx 1.7 \times 10^{-8}\,\Omega\,\text{m}$ at room temperature [@glover2017].
+
+        Resistance also rises with temperature, by roughly 0.4 % per kelvin for both copper and aluminium [@glover2017]. A heavily loaded line on a hot day therefore loses more than the same line on a cold night.
+
+        On the grid the formula is the same with three phases: chapter 1 gave $I = P/(\sqrt{3}\,V\cos\varphi)$ and $P_\text{loss} = 3 I^2 R$.
+      model: |
+        With its default settings, PyPSA-Eur includes line losses in the optimisation. The quadratic loss curve $r\,s^2$ is approximated by straight-line secants, which slightly overestimate it [@pypsaeur-config; @pypsa-optvars]. The resistance comes from the standard line type: for the 380 kV type it is 0.03 Ω per kilometre [@pypsa-linetypes].
+
+        HVDC links are different: they are modelled as controllable `Link` components with a fixed efficiency rather than a resistance [@brown2018pypsa].
+
+  - id: ac
+    title: Alternating current and the RMS value
+    lede: The socket's voltage swings between plus and minus 325 V [@derived], and "230 V" is an average of the right kind.
+    scenario: { label: Watch one cycle in slow motion, preset: resistive }
+    layers:
+      simple: |
+        The voltage at your socket is not constant. It swings smoothly up to a positive peak, down through zero to a negative peak and back, 50 times every second [@en50160]. The current through a kettle follows it exactly: when the voltage reverses, so does the current.
+
+        Why is the socket called 230 V when the peak is 325 V [@derived]? Because this swinging voltage heats a kettle exactly as much as a steady 230 V would. That heating-equivalent value is the [[rms|RMS value]]. Every AC voltage or current you see quoted, on a plug, a cable or a grid map, is an RMS value unless it says otherwise [@glover2017].
+
+        In the explorer the arrow on the left turns once per cycle, and its height at each moment is the value plotted on the right. That turning arrow is a [[phasor]], and it is how engineers think about AC.
+      engineer: |
+        A sinusoidal voltage with RMS value $V$ and frequency $f$ is [@glover2017]
+
+        $$v(t) = \sqrt{2}\,V \sin(\omega t), \qquad \omega = 2\pi f$$
+
+        For the socket, $\sqrt{2} \times 230\,\text{V} \approx 325\,\text{V}$ [@derived], and one cycle lasts $1/f = 20\,\text{ms}$ [@derived].
+
+        The RMS value is defined so that the average power in a resistor comes out right: the mean of $v^2$ equals $V^2$, so the mean power is $V^2/R$ [@glover2017]. The factor $\sqrt{2}$ between peak and RMS holds only for a pure sine wave.
+
+        The European voltage quality standard lets the supply deviate by up to 10 % from nominal in 95 % of the ten-minute averages of a week [@en50160].
+      model: |
+        PyPSA's linear power flow sets every bus voltage magnitude to exactly 1 per unit, which means exactly nominal [@brown2018pypsa]. So in the optimisation there is no waveform, no peak and no voltage variation.
+
+        A bus's `v_nom` is its nominal line-to-line RMS voltage in kV. It serves to convert line impedances to [[per-unit]] values and, in PyPSA-Eur, to turn current limits into power ratings [@brown2018pypsa; @pypsaeur-base].
+
+  - id: phase
+    title: "Phase: when the current runs late or early"
+    lede: Coils make the current lag behind the voltage, capacitors make it lead.
+    scenario: { label: A load that is a pure coil, preset: inductive }
+    layers:
+      simple: |
+        A kettle's current follows the voltage exactly. Not every load does. Motors and transformers contain coils, and a coil resists changes of current: it stores energy in its magnetic field while the current rises and returns it while the current falls. The current ends up running behind the voltage, by a quarter of a cycle for a pure coil [@glover2017].
+
+        A capacitor does the opposite. It stores energy in an electric field, and its current runs ahead of the voltage. Underground cables behave partly like capacitors; overhead lines and transformers behave mostly like coils.
+
+        The delay is measured as the [[phase-angle|phase angle]] between voltage and current, in degrees of a full cycle of 360 [@glover2017]. Move the phase slider under the explorer: to the right the current lags (coil), to the left it leads (capacitor), and in the middle it is in step (resistor).
+      engineer: |
+        A coil of inductance $L$ and a capacitor of capacitance $C$ oppose alternating current with a [[reactance]] [@glover2017]
+
+        $$X_L = \omega L, \qquad X_C = \frac{1}{\omega C}$$
+
+        At 50 Hz a coil of 0.1 H [@assume] has $X_L = 2\pi \cdot 50 \cdot 0.1 \approx 31.4\,\Omega$ [@derived].
+
+        Resistance and reactance combine into the complex [[impedance]] $Z = R + jX$, and Ohm's law holds for phasors, $\underline{V} = Z\,\underline{I}$, with phase angle $\varphi = \arctan(X/R)$ [@glover2017]. Writing AC quantities as complex numbers goes back to Steinmetz [@steinmetz1893]. Electrical engineers write $j$ for the imaginary unit because $i$ was already taken by current.
+
+        On a 380 kV line the reactance per kilometre is about eight times the resistance, 0.246 against 0.03 Ω/km for the standard PyPSA type [@pypsa-linetypes]. Power flow on the transmission grid is therefore governed by reactance [@derived].
+      model: |
+        A PyPSA `Line` carries its series resistance `r` and reactance `x` in ohm [@brown2018pypsa]. PyPSA-Eur fills them from the standard type per kilometre times the line length (chapter 1) [@pypsaeur-docs]. In the linear power flow only `x` decides where power goes; `r` enters only through the loss approximation.
+
+  - id: power-types
+    title: Active, reactive and apparent power
+    lede: Part of the power sloshes back and forth without doing work, but it still needs current.
+    scenario: { label: A motor, preset: motor }
+    layers:
+      simple: |
+        When current and voltage are in step, their product is never negative: energy flows only towards the load. When the current lags, there are moments in each cycle when voltage and current have opposite signs, and energy flows back from the load into the grid. Watch the power curve under the explorer: part of it dips below zero.
+
+        The average of that curve is the [[active-power|active power]], the part that actually heats, turns or lights something, measured in watts. The part that only swings back and forth is the [[reactive-power|reactive power]], measured in volt-ampere reactive (var). On average it does no work, but the wires must still carry its current.
+
+        Wires do not care what the current is for, only how large it is. That size is the [[apparent-power|apparent power]], voltage times current, in volt-amperes (VA). Transformers and cables are rated in VA for that reason (chapter 1).
+      engineer: |
+        With RMS values $V$ and $I$ and phase angle $\varphi$, counted positive when the current lags [@glover2017]:
+
+        $$P = V I \cos\varphi, \qquad Q = V I \sin\varphi, \qquad S = V I = \sqrt{P^2 + Q^2}$$
+
+        The three form the power triangle beside the explorer. The ratio $P/S = \cos\varphi$ is the [[power-factor|power factor]]. The instantaneous power is [@glover2017]
+
+        $$p(t) = P\,\bigl(1 - \cos 2\omega t\bigr) - Q \sin 2\omega t$$
+
+        It pulsates at twice the grid frequency around its mean $P$, and $Q$ is the amplitude of the part that averages to zero.
+
+        For the motor preset, 230 V [@iec60038], 10 A [@assume] and a power factor of 0.8 [@assume] give $S = 2.3\,\text{kVA}$, $P = 1.84\,\text{kW}$ and $Q = 1.38\,\text{kvar}$ [@derived]. By convention a load with lagging current consumes reactive power and a capacitor supplies it [@glover2017].
+      model: |
+        PyPSA components have both `p` and `q` attributes, and the full non-linear power flow `n.pf()` computes both [@brown2018pypsa]. The optimisation that PyPSA-Eur runs has no reactive power variable at all: generators and links have an active power variable `p` only [@pypsa-optvars]. Demand enters as active power, and reactive demand is not represented.
+
+  - id: reactive
+    title: Why the grid cares about reactive power
+    lede: Reactive power takes up capacity, adds losses and, above all, sets the voltage.
+    scenario: { label: A capacitive load, preset: capacitive }
+    layers:
+      simple: |
+        If reactive power does no work, why bother with it? For three reasons. It takes up room: a cable rated for a certain current delivers less useful power if part of that current is reactive. Its current heats the wires like any other. And, most important for grid operators, reactive power is tied to voltage: pushing reactive power into a point of the grid raises the voltage there, drawing it out lowers it [@kundur1994].
+
+        Grid operators therefore manage reactive power the way they manage frequency with active power. Generators, wind farms and large inverters are asked to supply or absorb reactive power to keep voltages within their band. Long cables and lightly loaded lines produce too much of it, so operators install coils (reactors) to absorb it [@kundur1994].
+
+        One difference from frequency: voltage is local. Reactive power does not travel well over long lines, so it has to be balanced roughly where it is needed [@kundur1994].
+      engineer: |
+        At a power factor of 0.8 [@assume], the current needed for a given active power is $1/0.8 = 1.25$ times the current at unity power factor, and the resistive loss is about 1.56 times as large [@derived].
+
+        The voltage drop along a line with resistance $R$ and reactance $X$ carrying $P$ and $Q$ is approximately [@glover2017]
+
+        $$\Delta V \approx \frac{R P + X Q}{V}$$
+
+        On transmission lines $X \gg R$ (previous section), so the voltage drop is driven mainly by $Q$ [@derived]. Active power, in contrast, flows according to the difference in voltage angle between the two ends. This decoupling, $P$ with angle and $Q$ with magnitude, underlies both voltage control in operation and the linear power flow [@kundur1994].
+
+        A lightly loaded line generates reactive power through its capacitance; a heavily loaded one consumes it through its inductance. The crossover is the surge impedance loading $P_\text{SIL} = V^2 / Z_c$, with $Z_c = \sqrt{L/C}$ [@glover2017].
+      model: |
+        PyPSA-Eur cannot say anything about voltage limits or reactive power needs, because neither appears in its optimisation [@pypsa-optvars]. Its line ratings are scaled down by `s_max_pu` = 0.7 [@pypsaeur-config]. That margin is meant to approximate N-1 security (chapter 1), but in reality reactive current also uses part of it. Studies that need voltages run the non-linear power flow `n.pf()` on the optimised dispatch afterwards [@brown2018pypsa].
+
+  - id: three-phase
+    title: Three phases and a steady flow
+    lede: Three waves a third of a cycle apart add up to a flow of power that never pulses.
+    scenario: { label: Balanced three-phase load, preset: three }
+    layers:
+      simple: |
+        A single phase delivers power in pulses: the power curve falls to zero twice in every cycle. Large motors would shake under that.
+
+        Generators therefore produce three voltages, each a third of a cycle behind the one before (chapter 1). Connect three equal loads, one to each phase, and something remarkable happens: whenever one phase's power is falling, the other two are rising, and the total stays perfectly constant [@glover2017]. Switch the explorer to three-phase and watch the thick line in the power chart.
+
+        The currents cancel too. At every instant the three currents add up to zero, so the shared return wire, the [[neutral]], carries nothing [@glover2017]. Three phases can therefore share their return path, and transmission lines need just three conductors per circuit.
+      engineer: |
+        For a balanced load with phase voltage $V_\text{ph}$, phase current $I$ and angle $\varphi$ [@glover2017]:
+
+        $$P = 3\, V_\text{ph}\, I \cos\varphi = \sqrt{3}\, V_\text{LL}\, I \cos\varphi$$
+
+        Here $V_\text{LL} = \sqrt{3}\, V_\text{ph}$ is the line-to-line voltage, 400 V for a phase voltage of 230 V [@iec60038]. The explorer's balanced preset, 10 A per phase [@assume] at unity power factor, draws $3 \times 230\,\text{V} \times 10\,\text{A} = 6.9\,\text{kW}$ [@derived].
+
+        The constant total follows from $\sin^2 x + \sin^2(x - 120^\circ) + \sin^2(x + 120^\circ) = 3/2$ [@glover2017]. A three-phase generator therefore feels a constant torque instead of a pulsating one [@kundur1994].
+      model: |
+        PyPSA-Eur models each AC circuit as a balanced three-phase system and represents it by a single equivalent line, the standard per-phase method [@glover2017; @brown2018pypsa]. Its network starts at 220 kV [@pypsaeur-docs], where the loads seen by each substation are close to balanced.
+
+  - id: unbalance
+    title: The neutral and unbalanced loads
+    lede: When the three phases carry different loads, the currents stop cancelling and the neutral wakes up.
+    scenario: { label: Unequal loads on the three phases, preset: unbalanced }
+    layers:
+      simple: |
+        In a street, the houses are spread over the three phases, but at any moment some phases carry more than others: one house is cooking, another is charging a car on a single phase. The currents no longer cancel, and the difference returns through the neutral.
+
+        Try the preset: 10 A, 6 A and 2 A on the three phases [@assume]. The neutral carries about 7 A [@derived]. That is less than the largest phase current, because the three still partly cancel.
+
+        Unbalance is a distribution-grid topic. It is one reason why connection rules limit how much power a single-phase device may draw or feed in, and why chargers for electric cars usually connect to all three phases.
+      engineer: |
+        The neutral current is the phasor sum of the phase currents [@glover2017]:
+
+        $$\underline{I}_N = \underline{I}_1 + \underline{I}_2 + \underline{I}_3$$
+
+        For resistive loads of 10, 6 and 2 A [@assume] on phases at angles of 0, minus 120 and plus 120 degrees, the real parts add to 6 A and the imaginary parts to about minus 3.46 A, so $|\underline{I}_N| = \sqrt{6^2 + 3.46^2} \approx 6.9\,\text{A}$ [@derived].
+
+        Unbalanced currents cause unbalanced voltage drops, so the three phase voltages at the end of a long low-voltage feeder differ. The voltage quality standard limits the negative-sequence voltage to 2 % of the positive-sequence voltage in 95 % of the ten-minute averages of a week [@en50160]. Engineers analyse unbalance with symmetrical components, which split any set of three phasors into balanced positive-, negative- and zero-sequence sets [@glover2017].
+      model: |
+        None of this appears in PyPSA-Eur, whose network starts at 220 kV [@pypsaeur-docs]. Studies of low-voltage networks with single-phase loads need unbalanced, four-wire power flow tools instead.
+
+  - id: model
+    title: What PyPSA keeps, and what it drops
+    lede: The linear power flow keeps active power and reactance, and drops voltage magnitude and reactive power.
+    layers:
+      simple: |
+        Everything in this chapter is real, but a model of all of Europe cannot carry all of it. PyPSA-Eur keeps the part that matters most for deciding how much power can flow where: active power, and the reactance of lines that decides how power splits between parallel paths. It drops reactive power and voltage magnitudes, treats every circuit as balanced, and approximates losses.
+
+        Think of it as a map at a coarse scale: the rivers are drawn, but not their depth. For questions such as how much transmission a renewable European system needs, that is enough [@brown2018pypsa]. Whether the voltage at one substation stays within its limits is a question it cannot answer.
+      engineer: |
+        The full AC power flow solves two non-linear equations per bus, in the voltage magnitude $|V|$ and the angle $\theta$ [@glover2017]. The [[linear-power-flow|linear (DC) power flow]] assumes all magnitudes are 1 per unit, angle differences are small, and resistance is negligible against reactance [@glover2017]. What remains is
+
+        $$P_{ij} = \frac{\theta_i - \theta_j}{x_{ij}}$$
+
+        where $x_{ij}$ is the line's reactance in per unit [@brown2018pypsa]. The flow is linear in the angles, which is what makes it possible to optimise a year of hourly snapshots for a whole continent [@brown2018pypsa].
+
+        [[per-unit|Per-unit]] values divide each quantity by a base, for example 100 MVA and the bus's nominal voltage, so that impedances on different voltage levels become comparable [@glover2017].
+      model: |
+        Line ratings connect this chapter to the model. PyPSA-Eur sets each line's apparent power rating from the thermal current limit of its standard type [@pypsaeur-base]:
+
+        $$s_\text{nom} = \sqrt{3}\; I_\text{nom}\; V_\text{nom}\; n_\text{parallel}$$
+
+        For one 380 kV circuit of type Al/St 240/40 4-bundle, $I_\text{nom} = 2.58\,\text{kA}$ [@pypsa-linetypes], which gives $s_\text{nom} \approx 1{,}698\,\text{MVA}$ [@derived]. The optimisation then lets active power flow up to 0.7 of that, about 1,190 MW [@pypsaeur-config; @derived].
+
+        The flow variable is called `s`, but in the linear model it holds active power, because there is no reactive power to put in it [@pypsa-optvars]. A rating in MVA thus becomes a limit in MW, as if every power factor were 1 [@derived].

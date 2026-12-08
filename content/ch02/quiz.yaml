@@ -1,0 +1,59 @@
+- q: A heater draws 10 A [@assume] from a 230 V socket. Roughly how much heat does it produce?
+  options:
+    - 23 W
+    - 230 W
+    - 2.3 kW
+    - 23 kW
+  answer: 2
+  explain: |
+    For a resistive load, power is voltage times current: $230\,\text{V} \times 10\,\text{A} = 2.3\,\text{kW}$ [@derived].
+
+- q: A utility steps up the voltage of a line tenfold and sends the same power. What happens to the resistive loss?
+  options:
+    - It rises tenfold.
+    - It stays the same.
+    - It falls to a tenth.
+    - It falls to a hundredth.
+  answer: 3
+  explain: |
+    The current falls to a tenth, and the loss goes with the current squared: $P_\text{loss} = (P/V)^2 R$ [@glover2017]. A tenth squared is a hundredth [@derived].
+
+- q: Your socket is labelled 230 V. What is the highest instantaneous voltage between its pins?
+  options:
+    - 230 V
+    - About 325 V
+    - About 400 V
+    - 460 V
+  answer: 1
+  explain: |
+    230 V is the RMS value [@iec60038]. For a sine wave the peak is $\sqrt{2}$ times larger, about 325 V [@derived]. The 400 V of the third option is the voltage between two phases.
+
+- q: A motor draws 10 A at 230 V with a power factor of 0.8 [@assume]. Which statement is right?
+  options:
+    - It uses 2.3 kW, and the cable carries 10 A.
+    - It uses 1.84 kW, and the cable carries 8 A.
+    - It uses 1.84 kW, and the cable carries 10 A.
+    - It uses 2.3 kW, and the cable carries 12.5 A.
+  answer: 2
+  explain: |
+    The active power is $V I \cos\varphi = 230 \times 10 \times 0.8 = 1{,}840$ W [@derived]. The cable still carries the full 10 A: it has to carry the current for the reactive power too, which is why ratings are given in VA [@glover2017].
+
+- q: Three equal loads are connected to the three phases. What does the neutral carry?
+  options:
+    - Three times the phase current.
+    - The same current as each phase.
+    - Nothing, because the three currents cancel at every instant.
+    - Nothing, but only at the moments when one phase crosses zero.
+  answer: 2
+  explain: |
+    Three equal sinusoids a third of a cycle apart sum to zero at every instant, so a balanced load leaves the neutral without current [@glover2017].
+
+- q: A PyPSA-Eur line has a rating `s_nom` in MVA. What does the optimisation limit with it?
+  options:
+    - The apparent power, computed from active and reactive flow.
+    - The active power flow only, scaled by s_max_pu.
+    - The current, computed from the voltage at each end.
+    - The reactive power only.
+  answer: 1
+  explain: |
+    The optimisation has no reactive power and no voltage magnitudes [@pypsa-optvars]. The flow variable holds active power and is limited to `s_max_pu` times `s_nom`, by default 0.7 [@pypsaeur-config].
