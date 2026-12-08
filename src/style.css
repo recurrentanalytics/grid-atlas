@@ -615,3 +615,36 @@ svg.xs { display: block; flex: none; user-select: none; }
   .ox-net { height: 380px; }
   .ox-wind { min-width: 0; width: 100%; }
 }
+
+/* chapter 9: markets */
+.mx .ox-main.split { grid-template-columns: minmax(0, 1fr) 320px; }
+.mx .ox-main.split > .fs-chart { min-height: 0; }
+.mx-day.ox-main.charts { grid-template-rows: minmax(0, 3fr) minmax(0, 2fr); }
+.mx-controls .ox-wind { min-width: 150px; flex: 1 1 150px; }
+.mx-nodes { display: grid; grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr); gap: 6px; min-height: 0; }
+.mx-nodes .fs-chart { min-height: 0; }
+.mx-link { display: flex; align-items: center; justify-content: center; }
+.mx-arrow { position: relative; width: 100%; padding: 10px 4px; text-align: center; background: rgba(76, 195, 138, 0.12); border: 2px solid #4cc38a; border-radius: 8px; display: flex; flex-direction: column; gap: 2px; font-size: 0.76rem; color: #b5c2d1; }
+.mx-arrow b { font-size: 1rem; color: var(--text); }
+.mx-arrow.full { background: rgba(255, 107, 74, 0.14); border-color: #ff6b4a; }
+.mx-blabel { fill: #dbe4ee; font-size: 11px; text-anchor: middle; paint-order: stroke; stroke: #111821; stroke-width: 3px; }
+.mx-clip { fill: #ff9a8e; font-size: 11px; text-anchor: middle; font-weight: 600; }
+.mx-demand { stroke: #e8eef5; stroke-width: 1.6; stroke-dasharray: 5 4; }
+.mx-dlabel { fill: #e8eef5; font-size: 11px; paint-order: stroke; stroke: #111821; stroke-width: 3px; }
+.mx-price { stroke: var(--accent); stroke-width: 1.6; }
+.mx-dot { fill: var(--accent); stroke: #0b0f14; stroke-width: 2; }
+.mx-plabel { fill: var(--accent); font-size: 13px; font-weight: 700; text-anchor: end; paint-order: stroke; stroke: #111821; stroke-width: 4px; }
+.mx-ntitle { fill: var(--text); font-size: 12px; font-weight: 600; }
+.mx-load { fill: none; stroke: #e8eef5; stroke-width: 2; }
+.mx-hour { fill: rgba(232, 238, 245, 0.08); stroke: rgba(232, 238, 245, 0.5); stroke-width: 1; }
+.mx-marg td { background: rgba(240, 201, 74, 0.12); }
+.mx .fs-chart { cursor: default; }
+.mx-day .fs-chart { cursor: pointer; }
+@media (max-width: 900px) {
+  .mx .ox-main.split { grid-template-columns: minmax(0, 1fr); }
+  .mx .ox-main.split > .fs-chart { height: 340px; }
+  .mx-day.ox-main.charts { grid-template-rows: 300px 200px; }
+  .mx-nodes { grid-template-columns: minmax(0, 1fr); grid-template-rows: 280px auto 280px; }
+  .mx-controls .ox-wind { flex-basis: 100%; }
+}
+.mx .lx-table td:last-child, .mx .lx-table th { white-space: nowrap; }

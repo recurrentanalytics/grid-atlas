@@ -99,7 +99,7 @@
   id: markets
   title: Markets
   question: Why do prices spike, and why do they go negative?
-  status: planned
+  status: built
   space: [4, 5]
   time: [2, 3]
   objectives:

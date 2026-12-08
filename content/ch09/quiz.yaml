@@ -1,0 +1,79 @@
+- q: In a pay-as-cleared auction, what price does a wind farm receive when a coal plant is the last unit needed?
+  options:
+    - Its own bid, close to zero.
+    - The coal plant's bid, like every other accepted seller.
+    - The average of all accepted bids.
+    - Nothing, because wind is paid through subsidies only.
+  answer: 1
+  explain: |
+    All accepted offers are paid the clearing price set by the last offer needed. The difference to the wind farm's own cost pays back its capital.
+
+- q: The gas price doubles while gas plants set the price. What happens to the price that a solar park earns in those hours?
+  options:
+    - It stays the same, because solar uses no gas.
+    - It rises, because the price is set by the marginal gas plant.
+    - It falls, because gas plants run less.
+    - It becomes negative.
+  answer: 1
+  explain: |
+    Under a uniform price, every seller earns the marginal plant's price, so a higher gas cost raises the price for all producers in those hours.
+
+- q: Why can a high carbon price move gas plants ahead of coal plants in the merit order?
+  options:
+    - Gas plants are exempt from the carbon price.
+    - Coal emits roughly twice as much CO₂ per MWh of electricity, so its cost rises faster.
+    - Coal plants cannot change output.
+    - The carbon price is only paid by plants that set the price.
+  answer: 1
+  explain: |
+    The carbon cost per MWh is the carbon price times the emission factor divided by efficiency; with technology-data values that is about 0.94 t per MWh for hard coal and 0.35 t for a combined-cycle plant [@techdata2025] [@derived].
+
+- q: Which of these can push the day-ahead price below zero?
+  options:
+    - Too few power stations.
+    - Producers who receive a premium per MWh or cannot easily stop, when supply at zero exceeds demand.
+    - A high gas price.
+    - A full interconnector into a high-price country.
+  answer: 1
+  explain: |
+    If the offers at zero or below exceed demand, the price is set by a negative bid: a must-run unit or a plant whose market premium makes producing worthwhile below zero.
+
+- q: What sets the price on a still winter evening when every power station is already running?
+  options:
+    - The cheapest power station.
+    - The bid of the next flexible consumer willing to stop, or the price cap if there is none.
+    - The grid operator's network charge.
+    - The average cost of the fleet.
+  answer: 1
+  explain: |
+    With all supply accepted, the marginal offer is demand response; without enough of it, the auction stops at the harmonised maximum price [@acer-hmmcp].
+
+- q: The line between a cheap north and an expensive south is full. What happens to the prices?
+  options:
+    - Both rise to the southern level.
+    - The north gets a lower price, the south a higher one, and the gap times the flow is congestion rent.
+    - Both stay equal, but the line operator pays a fine.
+    - The northern plants are paid the southern price.
+  answer: 1
+  explain: |
+    With the line at its limit, each node is cleared by its own plants at the margin. The price gap equals the shadow price of the line limit [@schweppe1988].
+
+- q: In PyPSA, what is a bus's marginal price?
+  options:
+    - The marginal cost of the most expensive generator anywhere in the network.
+    - The dual variable of that bus's energy balance constraint, the cost of one more MWh of demand there.
+    - The average cost of all generators at the bus.
+    - An input that the user sets.
+  answer: 1
+  explain: |
+    After solving, PyPSA stores the dual of each nodal balance as buses_t.marginal_price [@pypsa-duals].
+
+- q: Why do prices from a perfect-foresight planning model show fewer spikes than real day-ahead prices?
+  options:
+    - Because models cannot represent gas turbines.
+    - Because models have no forecast errors, no market power and can build enough capacity to avoid scarcity.
+    - Because models use annual average prices.
+    - Because models ignore wind.
+  answer: 1
+  explain: |
+    The optimiser behaves like a perfectly competitive market with perfect forecasts; scarcity appears only if capacity is constrained or unserved energy is allowed at a high cost.

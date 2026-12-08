@@ -712,3 +712,75 @@
   de: Optimaler Lastfluss mit Ausfallnebenbedingungen
   short: An optimisation of dispatch that enforces line limits for the intact grid and for every listed outage.
   see: [n-1, linear-power-flow]
+
+- id: merit-order
+  en: Merit order
+  de: Merit-Order
+  short: The offers of all plants sorted from cheapest to most expensive; demand meets it where the price is set.
+  see: [marginal-cost, pay-as-cleared]
+
+- id: marginal-cost
+  en: Marginal cost
+  de: Grenzkosten
+  short: The cost of producing one more MWh, from fuel, carbon and wear, but not the cost of building the plant.
+  see: [merit-order]
+
+- id: pay-as-cleared
+  en: Pay-as-cleared
+  de: Einheitspreisverfahren
+  short: Every accepted offer is paid the same clearing price, set by the last offer needed, not its own bid.
+  see: [merit-order, day-ahead-market]
+
+- id: day-ahead-market
+  en: Day-ahead market
+  de: Day-Ahead-Markt
+  short: The daily auction, coupled across Europe, that sets a price and schedule for every quarter hour of the next day.
+  see: [intraday-market, bidding-zone]
+
+- id: intraday-market
+  en: Intraday market
+  de: Intraday-Markt
+  short: Trading after the day-ahead auction, continuously and in auctions, until shortly before delivery, to correct forecasts.
+  see: [day-ahead-market, balancing-energy]
+
+- id: negative-price
+  en: Negative price
+  de: Negativer Strompreis
+  short: A clearing price below zero, at which sellers pay buyers; it occurs when inflexible or subsidised supply exceeds demand.
+  see: [market-premium, curtailment]
+
+- id: market-premium
+  en: Market premium
+  de: Marktprämie
+  short: The German support payment on top of the market price for wind and solar; it can make producing worthwhile below zero.
+  see: [negative-price]
+
+- id: scarcity-price
+  en: Scarcity price
+  de: Knappheitspreis
+  short: A price far above the cost of the last plant, set when supply barely covers demand and only demand response or the cap is left.
+  see: [price-cap]
+
+- id: price-cap
+  en: Harmonised price limits
+  de: Preisobergrenze und Preisuntergrenze
+  short: The maximum and minimum clearing prices of the coupled European day-ahead auction.
+  see: [scarcity-price, negative-price]
+
+- id: nodal-price
+  en: Nodal price (LMP)
+  de: Knotenpreis
+  short: The cost of serving one more MWh of load at a given node, including the effect of line limits; also called locational marginal price.
+  see: [shadow-price, congestion-rent, bidding-zone]
+
+- id: shadow-price
+  en: Shadow price
+  de: Schattenpreis
+  short: How much the optimal cost would change if a constraint were relaxed by one unit; the dual variable of that constraint.
+  see: [nodal-price]
+
+- id: congestion-rent
+  en: Congestion rent
+  de: Engpasserlöse
+  short: The price difference between two ends of a full line times the flow; collected by the grid operators.
+  see: [nodal-price, congestion]

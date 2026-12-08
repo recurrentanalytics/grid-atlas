@@ -1,0 +1,184 @@
+id: markets
+n: 9
+title: Markets
+subtitle: Why prices spike, why they go negative, and why the price of electricity is the shadow price of a balance equation
+
+intro: |
+  Chapter 8 showed how operators keep the grid in balance. This chapter shows how the market decides, a day ahead, which plants will produce in the first place. It builds a [[merit-order|merit order]], clears it hour by hour through a day, and then splits the market at a congested line to show where a price really comes from.
+
+  The explorer has three views. **Merit order** is one bidding zone with a stylised fleet and sliders for demand, wind, solar, gas and carbon. **A day** clears every hour of a sunny spring Sunday, a still winter weekday and a stormy one. **Two nodes** connects a windy north and a hungry south through a line with a limit.
+
+  **The explorer is a teaching model.** Fleet sizes, load and weather profiles are assumed. Costs, efficiencies and emission factors come from the technology data that PyPSA-Eur uses.
+
+why: |
+  **Why does it matter?** The wholesale price is the signal that tells every plant when to run, every battery when to charge and every investor what to build. Its extremes, negative prices on sunny weekends and spikes on still winter evenings, are becoming more frequent as the share of wind and solar grows. And the same price, read in a model, is how an energy-system study tells you where electricity is valuable and where it is not.
+
+modelSummary: |
+  PyPSA-Eur minimises total system cost. The dual variable of each bus's energy balance is stored as its marginal price, so every bus in every snapshot gets a price [@pypsa-duals]. These are nodal prices with perfect competition and perfect foresight. Plant costs are VOM plus fuel divided by efficiency, from the technology-data project [@pypsaeur-addelec] [@techdata2025]. By default there is no CO₂ price; instead a CO₂ cap applies, and the cap's own shadow price is the implied carbon price [@pypsaeur-config] [@pypsa-duals].
+
+sections:
+  - id: merit
+    title: The merit order
+    lede: Sort every plant by what one more MWh costs it, and the cheapest set that covers demand runs.
+    scenario: { label: A normal day, preset: merit }
+    layers:
+      simple: |
+        Every plant that wants to sell tomorrow tells the market how much it can produce and at what price. The market sorts the offers from cheapest to most expensive. That staircase is the **[[merit-order|merit order]]**. Demand cuts it at one step: every plant to the left runs, every plant to the right stays off.
+
+        The order follows the **[[marginal-cost|marginal cost]]**, the cost of one more MWh. For wind and solar it is close to zero, because the wind and sun are free. For a coal or gas plant it is mostly fuel and carbon. In the explorer, move the demand slider and watch which plant sets the price.
+      engineer: |
+        The marginal cost of a thermal plant is its variable operating cost plus fuel and carbon per MWh of electricity:
+
+        $$c = \text{VOM} + \frac{p_\text{fuel}}{\eta} + \frac{p_{\text{CO}_2}\, e}{\eta}$$
+
+        with fuel price per MWh of heat, efficiency η and emission factor e per MWh of heat [@pypsaeur-addelec]. With technology-data's 2025 values and a carbon price of 70 €/t, a combined-cycle gas plant costs about 105 €/MWh and a hard-coal plant about 92 €/MWh [@techdata2025] [@derived].
+
+        Lignite comes out more expensive than hard coal in these numbers, because the data give both fuels nearly the same price per MWh of heat while lignite burns less efficiently and emits more [@techdata2025]. Real lignite plants sit next to their mines and buy fuel below that price, so in practice they usually run before coal [@assume].
+      model: |
+        PyPSA-Eur builds the same staircase from the plant database: each conventional unit gets a marginal cost from VOM, fuel and efficiency [@pypsaeur-addelec]. The optimiser then does what the auction does, dispatching the cheapest plants first, but for every bus and snapshot at once.
+
+  - id: clearing
+    title: One price for all
+    lede: The last plant needed sets the price, and everyone is paid it.
+    scenario: { label: A normal day, preset: merit }
+    layers:
+      simple: |
+        The day-ahead auction pays every accepted seller the same price, the bid of the last plant needed. This is called **[[pay-as-cleared|pay-as-cleared]]**. A wind farm with almost no running cost receives the same price per MWh as the coal plant that sets it.
+
+        That is not a windfall by accident. The difference between the price and a plant's own cost is what pays back the cost of building it. Paying each plant only its bid would not lower prices for long: everyone would simply bid what they expect the last plant to bid.
+      engineer: |
+        Under perfect competition, bidding the true marginal cost is the best strategy for a price-taking plant: bidding higher only risks not running when it would have earned something, and the price it receives is set by someone else. The uniform price is therefore also the cheapest way to cover demand with the plants offered.
+
+        The table beside the chart lists each block's bid and output. The margin a plant earns, summed over the year, is the money it has to recover its capital cost.
+      model: |
+        In a linear capacity-expansion model the same logic closes the circle: in the optimum, each built plant's revenues at the nodal prices exactly cover its capital and running costs, unless its size is limited by a constraint [@brown2018pypsa] [@pypsa-duals].
+
+  - id: fuel
+    title: Fuel and carbon move the curve
+    lede: The gas price and the carbon price reshuffle the order.
+    scenario: { label: A gas price crisis, preset: gasprice }
+    layers:
+      simple: |
+        A plant's place in the order is not fixed. When gas becomes expensive, every gas plant moves to the right, and if gas sets the price, the price rises for everyone, even for the wind farm.
+
+        A high carbon price does the opposite: coal and lignite emit about twice as much per MWh as gas, so they move right faster, and gas can overtake them. Try the gas crisis preset, then set gas low and carbon high with the sliders.
+      engineer: |
+        At a gas price of 120 €/MWh and a carbon price of 80 €/t, the combined-cycle plant's marginal cost rises to about 244 €/MWh while hard coal stays near 102 €/MWh [@techdata2025] [@derived]. Swapping to cheap gas at 30 €/MWh and carbon at 150 €/t puts gas at about 111 €/MWh, below hard coal at about 168 €/MWh and lignite at about 213 €/MWh [@derived].
+
+        The carbon price comes from the EU Emissions Trading System: each tonne of CO₂ needs an allowance, and allowances are capped and traded [@ets-price]. The emissions readout shows how the fleet's carbon intensity shifts with the order.
+      model: |
+        PyPSA-Eur can either set a carbon price directly in its cost assumptions or cap total emissions; by default the price is switched off and a cap relative to 1990 emissions applies [@pypsaeur-config]. The optimiser then finds the cheapest dispatch and build-out under the cap, and the cap's dual value is the carbon price that would achieve the same result [@pypsa-duals].
+
+  - id: wind
+    title: Wind pushes the expensive plants out
+    lede: More wind shifts the whole staircase right and the price down.
+    scenario: { label: A windy day, preset: windy }
+    layers:
+      simple: |
+        On a windy day, tens of gigawatts with near-zero cost enter at the bottom of the staircase. Every other plant is pushed to the right, and demand now meets the curve at a much lower step. In the windy preset, the price drops from a coal plant's cost to almost nothing.
+
+        This is the **merit-order effect**. It lowers prices when the wind blows, but it also lowers what wind farms earn exactly when they produce most, because they all produce at the same time.
+      engineer: |
+        With wind at 70 % of its capacity and modest demand, wind itself is the marginal block in the explorer and the price falls to its bid [@assume]. The fall is not gradual: the staircase has long flat steps of similar plants and steep jumps between technologies, so a few extra gigawatts can move the price by tens of euros.
+
+        The average price earned by wind or solar, weighted by their own output, is called their capture price. It falls below the average market price as their share grows.
+      model: |
+        A model with hourly weather profiles reproduces the effect automatically, because each snapshot is cleared with that hour's wind and solar availability [@pypsaeur-addelec].
+
+  - id: dayahead
+    title: The day-ahead auction
+    lede: One auction, every day, for all of Europe and every quarter hour of tomorrow.
+    scenario: { label: A sunny spring Sunday, preset: spring }
+    layers:
+      simple: |
+        The main European electricity price is set once a day in the **[[day-ahead-market|day-ahead auction]]**. Buyers and sellers submit their bids before noon for each period of the following day, and one algorithm clears all of Europe's bidding zones together, sending electricity across borders wherever it is cheaper.
+
+        The **A day** view repeats the merit order for every hour of a day. The upper chart shows which plants run, the lower chart the price. Click an hour to see its details.
+      engineer: |
+        Since the auction for delivery on 1 October 2025, the coupled European day-ahead market clears quarter hours instead of hours [@sdac-15min]. Bids can also link periods together, for example a block that only makes sense if it runs for several hours in a row; the explorer leaves this out and clears each hour separately.
+
+        Cross-border capacities enter the auction as constraints, so the prices of neighbouring zones are equal whenever the border is not full and differ when it is (the two-node view below).
+      model: |
+        A capacity-expansion model replaces the auction with one optimisation over all snapshots, with perfect foresight of demand and weather [@pypsaeur-solve]. It finds the same result that a perfectly competitive auction with perfect forecasts would find, which is why its prices are a useful benchmark, and also why they lack the spikes caused by surprises and market power.
+
+  - id: negative
+    title: Why prices go negative
+    lede: Some producers would rather pay than stop.
+    scenario: { label: A sunny spring Sunday, preset: spring }
+    layers:
+      simple: |
+        On a sunny spring Sunday, demand is low and solar output is high. By midday there is more supply on offer at zero or below than anyone wants to buy. The price falls below zero: sellers pay buyers to take their electricity.
+
+        Why would anyone pay to produce? Some plants cannot easily stop: combined heat and power plants that must deliver heat, or units providing grid services. And many wind and solar parks receive a **[[market-premium|market premium]]** on top of the price, so they keep producing until the price is lower than minus that premium. Switch the premium off and watch the price stop at zero.
+      engineer: |
+        Germany had negative day-ahead prices in 573 of the 8,760 hours of 2025, after 457 hours in 2024 [@bnetza-smard2025]. The auction allows prices down to -500 €/MWh [@acer-hmmcp].
+
+        The rules are changing: newer plants receive no premium for periods with negative prices, so they now have every reason to switch off at zero, and the market rewards batteries and flexible demand that soak up the surplus [@eeg-51]. In the explorer, the must-run block bids -30 €/MWh and the premiums are 15 €/MWh for solar and 10 €/MWh for wind; all three are assumptions [@assume].
+      model: |
+        In a cost-minimising model a negative price needs a negative cost somewhere, or a constraint that forces output, such as a minimum output of a combined heat and power plant. Without these, the model simply curtails surplus wind and solar at a price of zero, so model prices rarely go below zero [@pypsa-duals] [@assume].
+
+  - id: scarcity
+    title: Why prices spike
+    lede: When the last plant is running, the price is set by whoever is willing to stop consuming.
+    scenario: { label: A still winter evening, preset: scarcity }
+    layers:
+      simple: |
+        On a cold, still, dark winter evening, wind and solar produce little and demand is high. Every power station is running, including the expensive gas turbines kept for a few hours a year. If that is still not enough, the next offer is not a plant at all: it is a factory willing to stop production, for a price.
+
+        In the winter day, the price jumps from the gas turbine's cost to the bid of **demand response** in the morning and evening peaks. This jump is a **[[scarcity-price|scarcity price]]**. In the merit-order view, push demand to the top of its slider with almost no wind or sun: when even demand response is not enough, the price hits the cap.
+      engineer: |
+        The harmonised European limits are +4000 and -500 €/MWh; if a zone's price exceeds 70 % of the maximum, the maximum is raised by 500 €/MWh a few weeks later [@acer-hmmcp]. In the explorer, demand response offers 3 GW at 600 €/MWh, an assumed bid [@assume].
+
+        Short spikes are not a market failure. A gas turbine that runs only a few hundred hours a year must recover its capital cost in those hours, and only scarcity prices can pay for it. Whether they do so reliably enough is the question behind every debate about capacity markets.
+      model: |
+        A cost-minimising model reaches scarcity only if it is not allowed to build enough capacity. Models usually allow unserved energy at a very high cost, the value of lost load, so the scarcity price is simply that cost [@assume].
+
+  - id: intraday
+    title: Intraday and balancing
+    lede: After the auction, forecasts keep changing, and the market keeps trading.
+    scenario: { label: A stormy day, preset: storm }
+    layers:
+      simple: |
+        The day-ahead result is a plan based on yesterday's forecast. As the day approaches, forecasts of wind, sun and demand improve, and plants break down. Traders correct their positions on the **[[intraday-market|intraday market]]**, which runs until shortly before delivery.
+
+        Whatever remains is covered by the reserves of chapter 8. Their cost is charged to whoever caused the deviation, as **[[balancing-energy|balancing energy]]** (chapter 7). That charge is the reason traders keep correcting their schedules until the last moment.
+      engineer: |
+        Intraday trading is continuous, with orders matched as they arrive across coupled zones, supplemented by intraday auctions. Price dynamics differ from the day-ahead auction: liquidity is lower, and prices react to each new forecast. The stormy day in the explorer shows why forecast errors matter: a small shift in wind timing moves several hours from a wind price to a gas price.
+
+        Balancing energy is bought on the European platforms of chapter 8, and the resulting imbalance price is usually far from the day-ahead price in either direction [@entsoe-picasso] [@entsoe-mari].
+      model: |
+        A deterministic planning model with perfect foresight has no forecast errors, so it has no intraday or balancing market. Studies that need them run a second, rolling-horizon dispatch with forecast errors after the planning run [@assume].
+
+  - id: nodal
+    title: When the line is full
+    lede: A congested line splits one market into two prices.
+    scenario: { label: Two nodes, preset: nodal }
+    layers:
+      simple: |
+        So far the market had no grid. In the **Two nodes** view, a windy north and a hungry south are joined by one line. As long as the line can carry what the cheap northern plants want to send, both nodes have the same price.
+
+        Raise the wind, or lower the line limit. Once the line is full, the north has more cheap power than it can use and its price falls; the south must turn on its own expensive plants and its price rises. Each node now has its own **[[nodal-price|nodal price]]**.
+      engineer: |
+        The two prices are what each node would pay for one more MWh. Buyers in the south pay the southern price, sellers in the north receive the northern price, and the line carries the flow in between. The difference, price gap times flow, stays with the grid operator as **[[congestion-rent|congestion rent]]**.
+
+        Europe prices by [[bidding-zone|bidding zone]], not by node. Inside Germany the market acts as if there were no line limits, and the operators then fix the result by [[redispatch|redispatch]] (chapter 8). Pricing every node is the alternative that several markets in the United States use [@schweppe1988].
+      model: |
+        PyPSA-Eur computes nodal prices for every bus of the clustered network [@pypsa-duals]. With a coarse clustering, many real bottlenecks lie inside a single bus, so the price differences are smaller than they would be in a full network.
+
+  - id: shadow
+    title: The price is a shadow price
+    lede: Why the dual of a balance equation is a market price.
+    scenario: { label: Two nodes, preset: nodal }
+    layers:
+      simple: |
+        An optimisation answers more questions than it was asked. Asked for the cheapest dispatch, it also knows how much the total cost would rise if demand at a node grew by one MWh. That number is the node's **[[shadow-price|shadow price]]**, and it is exactly the price that clears the market at that node.
+
+        In the explorer, the side panel explains it for the current state: with the line full, one more MWh in the south must come from a southern plant, so its cost is the southern price.
+      engineer: |
+        Write the dispatch as a cost minimisation with one balance equation per node n and a flow limit for the line:
+
+        $$\min_{g,f} \sum_i c_i g_i \quad \text{s.t.} \quad \sum_{i \in n} g_i - d_n - \sum_\ell K_{n\ell} f_\ell = 0 \;\; (\lambda_n), \qquad |f_\ell| \le F_\ell \;\; (\mu_\ell)$$
+
+        The dual variable λ of each balance equation is the change in total cost per extra unit of demand, the nodal price. Each running plant that is not at a limit has c equal to the λ of its node, which is the merit order again. For the line, the price gap equals the dual of its limit, the value of one more MW of line capacity, and the congestion rent equals that dual times the flow [@schweppe1988].
+      model: |
+        This is exactly how PyPSA reports prices: after solving, it stores the dual of each nodal balance as the bus's marginal price and the dual of each line limit as mu_upper or mu_lower [@pypsa-duals]. Reading those duals is reading a market, the market a perfectly competitive auction with a full network model would produce.

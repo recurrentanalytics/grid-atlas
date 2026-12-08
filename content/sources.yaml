@@ -29,7 +29,7 @@
   url: https://github.com/PyPSA/pypsa-eur/blob/master/config/config.default.yaml
   accessed: 2026-12-08
   status: checked
-  supports: "Default voltages 220, 300, 330, 380, 400, 500 and 750 kV; standard line types (380 kV: Al/St 240/40 4-bundle); s_max_pu = 0.7 to approximate N-1 security; hourly snapshots of 2013 by default; connection lengths 1.25 times the straight-line distance.; solving.options.transmission_losses set to mode secants by default, so line losses are approximated in the optimisation; renewable: onshore turbine Vestas_V112_3MW, offshore NREL reference turbines of 5.5 MW (AC, DC) and 5 MW (floating), smoothing off, offshore correction_factor 0.8855, capacity_per_sqkm 3 (onwind), 2 (offshore), 5.1 (solar), CORINE inclusion codes with a 1000 m buffer around built-up classes, Natura 2000 exclusion, clip_p_max_pu 0.01, solar slope 35 and azimuth 180 with dc_ac_ratio 1.25; conventional unit_commitment false; 34 default countries (AL, AT, BA, BE, BG, CH, CZ, DE, DK, EE, ES, FI, FR, GB, GR, HR, HU, IE, IT, LT, LU, LV, ME, MK, NL, NO, PL, PT, RO, RS, SE, SI, SK, XK); sector option transmission_efficiency: electricity distribution grid efficiency_static 0.97, DC efficiency_static 0.98 and efficiency_per_1000km 0.977"
+  supports: "Default voltages 220, 300, 330, 380, 400, 500 and 750 kV; standard line types (380 kV: Al/St 240/40 4-bundle); s_max_pu = 0.7 to approximate N-1 security; hourly snapshots of 2013 by default; connection lengths 1.25 times the straight-line distance.; solving.options.transmission_losses set to mode secants by default, so line losses are approximated in the optimisation; renewable: onshore turbine Vestas_V112_3MW, offshore NREL reference turbines of 5.5 MW (AC, DC) and 5 MW (floating), smoothing off, offshore correction_factor 0.8855, capacity_per_sqkm 3 (onwind), 2 (offshore), 5.1 (solar), CORINE inclusion codes with a 1000 m buffer around built-up classes, Natura 2000 exclusion, clip_p_max_pu 0.01, solar slope 35 and azimuth 180 with dc_ac_ratio 1.25; conventional unit_commitment false; 34 default countries (AL, AT, BA, BE, BG, CH, CZ, DE, DK, EE, ES, FI, FR, GB, GR, HR, HU, IE, IT, LT, LU, LV, ME, MK, NL, NO, PL, PT, RO, RS, SE, SI, SK, XK); sector option transmission_efficiency: electricity distribution grid efficiency_static 0.97, DC efficiency_static 0.98 and efficiency_per_1000km 0.977; costs.emission_prices disabled with a CO2 price of 0 by default; co2_budget relative to 1990 with upper values 0.72 (2020), 0.45 (2030), 0.1 (2040), 0.05 (2045)"
 
 - id: xiong2024osm
   type: dataset
@@ -841,3 +841,88 @@
   url: https://www.entsoe.eu/fileadmin/user_upload/_library/publications/ce/otherreports/Final-Report-20070130.pdf
   status: to-check
   supports: "On 4 November 2006 the UCTE system split into three areas after the planned disconnection of a 380 kV line in northern Germany without sufficient N-1 coordination; about 15 million households were disconnected; recommendations on N-1 assessment and TSO coordination."
+
+- id: techdata2025
+  type: data
+  authors: Contributors to PyPSA technology-data
+  year: 2026
+  title: "Technology-data: cost and performance assumptions, outputs/costs_2025.csv"
+  publisher: GitHub, PyPSA/technology-data
+  edition: master at commit 770bc64
+  url: https://github.com/PyPSA/technology-data/blob/master/outputs/costs_2025.csv
+  accessed: 2026-12-08
+  status: checked
+  supports: "VOM 4.10 EUR/MWh_e for lignite and hard coal (Lazard), 5.74 for CCGT, 6.01 for OCGT, 1.90 for onshore wind (Danish Energy Agency); efficiency 0.33 lignite, 0.356 coal, 0.57 CCGT, 0.405 OCGT; fuel 7.94 EUR/MWh_th lignite, 7.82 coal (TYNDP 2024), 42.90 gas (World Bank 2025); CO2 intensity 0.4069 tCO2/MWh_th lignite, 0.3361 coal, 0.198 gas."
+
+- id: pypsa-duals
+  type: code
+  authors: Contributors to PyPSA
+  year: 2026
+  title: "PyPSA optimize.py: assign_duals"
+  publisher: GitHub, PyPSA/PyPSA, file pypsa/optimization/optimize.py
+  edition: master at commit 7cd33f3
+  url: https://github.com/PyPSA/PyPSA/blob/master/pypsa/optimization/optimize.py
+  accessed: 2026-12-08
+  status: checked
+  supports: "After solving, duals of the nodal balance constraints are stored as buses_t.marginal_price (divided by snapshot weightings); duals of bounds as mu_upper and mu_lower (for example lines_t.mu_upper); duals of global constraints such as a CO2 limit as global_constraints.mu."
+
+- id: acer-hmmcp
+  type: law
+  authors: ACER
+  year: 2026
+  title: "Decision 02/2026 on the harmonised maximum and minimum clearing prices for single day-ahead coupling (and Decision 01/2023)"
+  publisher: European Union Agency for the Cooperation of Energy Regulators, Ljubljana
+  url: https://www.acer.europa.eu/sites/default/files/documents/Individual%20Decisions/ACER-Decision-02-2026-harmonised-clearing-prices-day-ahead.pdf
+  status: excerpt
+  supports: "Harmonised day-ahead clearing price limits of +4000 and -500 EUR/MWh; the maximum rises by 500 EUR/MWh after the clearing price in a bidding zone exceeds 70 % of it; the minimum mirrors this rule. Confirmed from search excerpts of the ACER decision texts."
+
+- id: bnetza-smard2025
+  type: press
+  authors: Bundesnetzagentur
+  year: 2026
+  title: "Bundesnetzagentur veröffentlicht Daten zum Strommarkt 2025"
+  publisher: Bundesnetzagentur, press release of 5 January 2026
+  url: https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/DE/2026/20260105_Smard.html
+  status: excerpt
+  supports: "Negative day-ahead wholesale prices in Germany in 573 of 8,760 hours in 2025, after 457 of 8,784 hours in 2024. Confirmed from search excerpts (press release, zfk, naturstrom evaluation of SMARD data)."
+
+- id: sdac-15min
+  type: press
+  authors: EPEX SPOT and the SDAC parties
+  year: 2025
+  title: "Successful implementation of the 15-minute market time unit (MTU) in SDAC"
+  publisher: EPEX SPOT, Paris
+  url: https://www.epexspot.com/en/news/successful-implementation-15-minute-market-time-unit-mtu-sdac
+  status: excerpt
+  supports: "The single day-ahead coupling moved from hourly to 15-minute market time units with the auction of 30 September 2025 for delivery on 1 October 2025, across all European bidding zones and borders. Confirmed from search excerpts (EPEX SPOT, NEMO Committee, OTE, APG)."
+
+- id: eeg-51
+  type: law
+  authors: Bundestag
+  year: 2025
+  title: "Gesetz für den Ausbau erneuerbarer Energien (EEG 2023), § 51: Verringerung des Zahlungsanspruchs bei negativen Preisen"
+  publisher: gesetze-im-internet.de
+  url: https://www.gesetze-im-internet.de/eeg_2014/__51.html
+  status: to-check
+  supports: "The market premium is not paid for periods with negative day-ahead prices; since the 2025 amendment (Solarspitzengesetz) this applies to new plants for every negative quarter hour, while older plants keep earlier, looser rules. Wording confirmed only from secondary commentary."
+
+- id: schweppe1988
+  type: book
+  authors: Schweppe, F. C.; Caramanis, M. C.; Tabors, R. D.; Bohn, R. E.
+  year: 1988
+  title: "Spot Pricing of Electricity"
+  publisher: Kluwer Academic Publishers, Boston
+  doi: 10.1007/978-1-4613-1683-1
+  url: https://doi.org/10.1007/978-1-4613-1683-1
+  status: to-check
+  supports: "Theory of spot prices that vary by location and time, equal to the marginal cost of serving one more unit of load at a node, including the cost of network constraints."
+
+- id: ets-price
+  type: data
+  authors: European Commission
+  year: 2026
+  title: "EU Emissions Trading System (EU ETS)"
+  publisher: European Commission, Directorate-General for Climate Action
+  url: https://climate.ec.europa.eu/eu-action/carbon-markets/eu-emissions-trading-system-eu-ets_en
+  status: to-check
+  supports: "Power plants in the EU must surrender one allowance per tonne of CO2 emitted; the number of allowances is capped and they are traded, so their price enters every fossil plant's marginal cost."
