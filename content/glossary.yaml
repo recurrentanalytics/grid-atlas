@@ -664,3 +664,51 @@
   de: EU-Agentur für die Zusammenarbeit der Energieregulierungsbehörden
   short: The EU agency coordinating national energy regulators.
   see: [entso-e]
+
+- id: area-control-error
+  en: Area control error (ACE)
+  de: Regelzonenabweichung
+  short: "The signal a control area's aFRR follows: the deviation of its border flows from schedule plus a frequency term."
+  see: [afrr, control-area]
+
+- id: tie-line
+  en: Tie line
+  de: Kuppelleitung
+  short: A line that connects two control areas; the sum of their scheduled flows is checked against measurements.
+  see: [area-control-error]
+
+- id: congestion
+  en: Congestion
+  de: Netzengpass
+  short: A state in which the market's dispatch would load a line beyond its limit.
+  see: [redispatch, n-1]
+
+- id: redispatch
+  en: Redispatch
+  de: Redispatch
+  short: Changing plant output after the market, lowering it before a bottleneck and raising it behind, to relieve congestion.
+  see: [congestion, curtailment]
+
+- id: contingency-analysis
+  en: Contingency analysis
+  de: Ausfallrechnung
+  short: Computing the flows that would follow each credible outage, to check that the grid is N-1 secure.
+  see: [n-1]
+
+- id: black-start
+  en: Black start
+  de: Schwarzstart
+  short: Starting a power plant without power from the grid, as the first step of restoring a grid after a blackout.
+  see: [restoration-plan]
+
+- id: restoration-plan
+  en: Restoration plan
+  de: Netzwiederaufbauplan
+  short: A TSO's prepared sequence for rebuilding the grid after a blackout, from black-start units outwards.
+  see: [black-start]
+
+- id: sclopf
+  en: Security-constrained optimal power flow (SCLOPF)
+  de: Optimaler Lastfluss mit Ausfallnebenbedingungen
+  short: An optimisation of dispatch that enforces line limits for the intact grid and for every listed outage.
+  see: [n-1, linear-power-flow]

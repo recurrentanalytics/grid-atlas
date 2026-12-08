@@ -1,0 +1,59 @@
+- q: In which order do the European reserves reach full output after a large plant trips?
+  options:
+    - mFRR, then aFRR, then FCR.
+    - FCR, then aFRR, then mFRR.
+    - All three at the same time.
+    - aFRR first, because it is automatic.
+  answer: 1
+  explain: |
+    Full activation times are 30 s for FCR, 5 min for aFRR and 12.5 min for mFRR [@sogl2017] [@entsoe-picasso] [@entsoe-mari].
+
+- q: A plant trips in area A. Why does the aFRR of the neighbouring area B stay idle?
+  options:
+    - Because B has no aFRR.
+    - Because in B the extra export and the frequency term of its area control error cancel out.
+    - Because the frequency in B is not affected.
+    - Because B's operator switches it off by hand.
+  answer: 1
+  explain: |
+    Each area's controller acts on its own area control error, so only the area with the imbalance restores it [@kundur1994].
+
+- q: What does the N-1 rule require?
+  options:
+    - That every line is loaded at most to half its limit.
+    - That the failure of any single element does not overload anything else.
+    - That there is one spare power plant per region.
+    - That no more than one line is out for maintenance per year.
+  answer: 1
+  explain: |
+    Operators check every credible single outage with a contingency analysis [@pypsa-sclopf].
+
+- q: What does redispatch do?
+  options:
+    - It changes the market price in the congested region.
+    - It lowers generation before a bottleneck and raises it behind, keeping the total constant.
+    - It builds a new line.
+    - It disconnects customers in the south.
+  answer: 1
+  explain: |
+    Redispatch shifts generation across the bottleneck; in Germany it includes renewable plants from 100 kW [@redispatch2].
+
+- q: Why can most thermal power stations not restart a dead grid on their own?
+  options:
+    - Their generators only work at 50 Hz.
+    - Their pumps, fans and controls need power from the grid to start.
+    - They are not allowed to by law.
+    - They are too small.
+  answer: 1
+  explain: |
+    Restoration begins at black-start units that have their own auxiliary supply [@nc-er2017].
+
+- q: How does PyPSA-Eur approximate N-1 security by default?
+  options:
+    - With a full contingency analysis for every hour.
+    - By allowing only 70 % of each line's capacity in the optimisation.
+    - It ignores line limits.
+    - By doubling every line.
+  answer: 1
+  explain: |
+    The s_max_pu factor of 0.7 stands in for N-1 [@pypsaeur-config].

@@ -177,7 +177,7 @@
   title: Power System Stability and Control
   publisher: McGraw-Hill, New York
   status: to-check
-  supports: "Synchronous machine speed and pole number; generator terminal voltages and step-up transformers; swing equation and inertia constant H, typical H of 2.5 to 6 s for two-pole thermal units and 2 to 4 s for hydro units (range also reproduced from a 1994 source in arXiv:2004.02951); reactive power and voltage control, local nature of reactive power, shunt reactors; decoupling of P with angle and Q with voltage magnitude; constant torque of balanced three-phase machines.; synchronous speed n = 60 f / p; excitation system and reactive power control; flexibility of generating units"
+  supports: "Synchronous machine speed and pole number; generator terminal voltages and step-up transformers; swing equation and inertia constant H, typical H of 2.5 to 6 s for two-pole thermal units and 2 to 4 s for hydro units (range also reproduced from a 1994 source in arXiv:2004.02951); reactive power and voltage control, local nature of reactive power, shunt reactors; decoupling of P with angle and Q with voltage magnitude; constant torque of balanced three-phase machines.; synchronous speed n = 60 f / p; excitation system and reactive power control; flexibility of generating units; area control error ACE = tie-line deviation plus frequency bias times frequency deviation; tie-line bias control, each area restores its own imbalance; energising unloaded lines raises far-end voltage"
 
 - id: oeding2016
   type: book
@@ -245,7 +245,7 @@
   publisher: Official Journal of the European Union L 220
   url: https://eur-lex.europa.eu/eli/reg/2017/1485/oj/eng
   status: excerpt
-  supports: "Annex III frequency quality for Continental Europe: standard frequency range plus or minus 50 mHz, maximum instantaneous deviation 800 mHz, maximum steady-state deviation 200 mHz; synchronous areas CE, GB, IE/NI, Nordic. Article 153: reference incident 3000 MW for CE. Annex V: FCR full activation time 30 s and full activation at plus or minus 200 mHz, combined insensitivity and dead band at most 10 mHz."
+  supports: "Annex III frequency quality for Continental Europe: standard frequency range plus or minus 50 mHz, maximum instantaneous deviation 800 mHz, maximum steady-state deviation 200 mHz; synchronous areas CE, GB, IE/NI, Nordic. Article 153: reference incident 3000 MW for CE. Annex V: FCR full activation time 30 s and full activation at plus or minus 200 mHz, combined insensitivity and dead band at most 10 mHz.; frequency restoration control error per LFC area and FRR dimensioning rules by the TSOs (Articles 128 ff. and 157; not in the excerpt, to check)"
 
 - id: entsoe-alfc2023
   type: report
@@ -769,3 +769,75 @@
   url: https://www.gesetze-im-internet.de/enwg_2005/__46.html
   status: to-check
   supports: "Municipal concession contracts for the use of public roads by distribution grids, awarded in a competitive procedure for at most 20 years; transfer of the grid to the new concession holder."
+
+- id: entsoe-mari
+  type: report
+  authors: ENTSO-E
+  year: 2023
+  title: "MARI: Activation Optimisation Function, public documentation v1.2"
+  publisher: ENTSO-E, Brussels
+  url: https://www.entsoe.eu/documents/nc/NC%20EB/2023/MARI_AOF_PublicDocumentation_v1.2.pdf
+  status: excerpt
+  supports: "The European standard mFRR product must be capable of full activation within 12.5 minutes, with a minimum duration of 5 minutes at full activation. Confirmed via search excerpts (MARI documentation, Baltic TSO product description, ENTSO-E FAQ 2025)."
+
+- id: smard-cm2023
+  type: web
+  authors: Bundesnetzagentur (SMARD); ZfK
+  year: 2024
+  title: "Netzengpassmanagement: Gesamtjahreszahlen 2023"
+  publisher: Bundesnetzagentur, Bonn
+  url: https://www.zfk.de/energie/strom/mehr-redispatch-massnahmen-aber-geringere-kosten
+  status: excerpt
+  supports: "Congestion management measures in Germany in 2023 totalled about 34,294 GWh; the most curtailed sources were offshore wind (5,729 GWh) and onshore wind (3,980 GWh). Reported by ZfK from Bundesnetzagentur figures; bundesnetzagentur.de was not reachable."
+
+- id: redispatch2
+  type: web
+  authors: Bundesnetzagentur; BDEW
+  year: 2021
+  title: "Redispatch 2.0: Informationsbereitstellung für Redispatch-Maßnahmen; BDEW background information"
+  publisher: Bundesnetzagentur, Bonn
+  url: https://www.bdew.de/energie/redispatch-20/
+  status: excerpt
+  supports: "Since 1 October 2021, redispatch under sections 13, 13a and 14 EnWG includes renewable, CHP and storage plants from 100 kW and plants remotely controllable by the grid operator, replacing the separate feed-in management of the EEG; operators are compensated. Confirmed via search excerpts."
+
+- id: pypsa-sclopf
+  type: code
+  authors: Contributors to PyPSA
+  year: 2026
+  title: "PyPSA: optimize_security_constrained, calculate_BODF and lpf_contingency"
+  publisher: GitHub, PyPSA/PyPSA, files pypsa/optimization/abstract.py and pypsa/network/power_flow.py
+  edition: master at commit 7cd33f3
+  url: https://github.com/PyPSA/PyPSA/blob/master/pypsa/optimization/abstract.py
+  accessed: 2026-12-08
+  status: checked
+  supports: "Security-constrained linear optimal power flow ensuring no branch is overloaded under the given branch outages, using branch outage distribution factors; linear power flow for contingencies; PyPSA-Eur's scripts do not call it."
+
+- id: entsoe-iberia2026
+  type: report
+  authors: ENTSO-E Expert Panel
+  year: 2026
+  title: "Grid incident in Spain and Portugal on 28 April 2025: final report"
+  publisher: ENTSO-E, Brussels
+  url: https://www.entsoe.eu/publications/blackout/28-april-2025-iberian-blackout/
+  status: excerpt
+  supports: "Blackout of Spain and Portugal on 28 April 2025; inability to control overvoltage a key factor among several; shunt reactor capacity available but not activated; protection tripped plants; recommendations on voltage control, protection and monitoring. Restoration up to 16 hours in some regions (heise summary). Confirmed via search excerpts (ENTSO-E, pv magazine, heise, Euronews)."
+
+- id: nc-er2017
+  type: law
+  authors: European Commission
+  year: 2017
+  title: "Commission Regulation (EU) 2017/2196 establishing a network code on electricity emergency and restoration"
+  publisher: Official Journal of the European Union
+  url: https://eur-lex.europa.eu/eli/reg/2017/2196/oj/eng
+  status: to-check
+  supports: "Each TSO designs a system defence plan and a restoration plan, contracts restoration service providers such as black-start units, and tests them."
+
+- id: ucte2006
+  type: report
+  authors: UCTE
+  year: 2007
+  title: "Final Report: System Disturbance on 4 November 2006"
+  publisher: Union for the Co-ordination of Transmission of Electricity, Brussels
+  url: https://www.entsoe.eu/fileadmin/user_upload/_library/publications/ce/otherreports/Final-Report-20070130.pdf
+  status: to-check
+  supports: "On 4 November 2006 the UCTE system split into three areas after the planned disconnection of a 380 kV line in northern Germany without sufficient N-1 coordination; about 15 million households were disconnected; recommendations on N-1 assessment and TSO coordination."

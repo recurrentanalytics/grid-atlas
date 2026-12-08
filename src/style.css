@@ -579,3 +579,39 @@ svg.xs { display: block; flex: none; user-select: none; }
   .wx-canvas.tall { height: auto; aspect-ratio: 560 / 850; }
   .wx-eras button { font-size: 0.74rem; padding: 5px 7px; }
 }
+
+/* ---------------------------------------------------------------- chapter 8: operations explorer */
+.ox { display: flex; flex-direction: column; height: 100%; min-height: 0; min-width: 0; padding: 10px 14px 8px; gap: 8px; }
+.ox > * { min-width: 0; }
+.ox-main { flex: 1; min-height: 0; }
+.ox-main.charts { display: grid; grid-template-rows: minmax(0, 2fr) minmax(0, 3fr); gap: 6px; }
+.ox-main.charts .fs-chart { min-height: 0; }
+.ox-main.split { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 10px; }
+.ox-net { background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 4px; }
+.ox-net svg { width: 100%; height: 100%; max-height: 100%; }
+.ox-controls { display: flex; gap: 10px 18px; flex-wrap: wrap; align-items: center; font-size: 0.85rem; }
+.ox-controls output { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; margin-left: 6px; }
+.ox-wind { display: flex; flex-direction: column; gap: 3px; color: #c4d0de; min-width: 240px; }
+.ox-wind input { accent-color: var(--accent); width: 100%; }
+.ox-hint { color: var(--muted); font-size: 0.8rem; }
+.ox-step { color: var(--muted); font-variant-numeric: tabular-nums; }
+.ox-stepn { color: var(--accent); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+.ox-line { cursor: pointer; }
+.ox-line line { stroke-linecap: round; }
+.ox-hit { stroke: transparent; stroke-width: 22; }
+.ox-llabel { fill: #dbe4ee; font-size: 12px; text-anchor: middle; paint-order: stroke; stroke: #111821; stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+.ox-lid { fill: #7d8ca0; font-size: 11px; font-weight: 700; text-anchor: middle; pointer-events: none; }
+.ox-node circle { fill: #f0c94a; stroke: #0b0f14; stroke-width: 2; }
+.ox-node.dead circle { fill: #2a3546; }
+.ox-nid { fill: #0b0f14; font-size: 15px; font-weight: 700; text-anchor: middle; }
+.ox-node.dead .ox-nid { fill: #7d8ca0; }
+.ox-nname { fill: #9aa8b9; font-size: 12px; text-anchor: middle; paint-order: stroke; stroke: #111821; stroke-width: 4px; }
+.ox-ptext { fill: #0b0f14; font-size: 11px; font-weight: 600; text-anchor: middle; }
+.ox-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+@media (max-width: 980px) {
+  .ox { height: auto; }
+  .ox-main.charts { grid-template-rows: 200px 280px; }
+  .ox-main.split { grid-template-columns: minmax(0, 1fr); }
+  .ox-net { height: 380px; }
+  .ox-wind { min-width: 0; width: 100%; }
+}

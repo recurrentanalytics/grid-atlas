@@ -37,6 +37,7 @@ interface Content {
   ch05: SectionChapter;
   ch06: SectionChapter;
   ch07: SectionChapter;
+  ch08: SectionChapter;
   quizzes: Record<string, QuizItem[]>;
   glossary: Term[];
   sources: Source[];
@@ -93,15 +94,15 @@ export function describeLocation(where: string): { label: string; href: string }
     return { label: `Ch. 1, transformer: ${p?.name}`, href: `#/ch/1/transformer/${part[1]}` };
   }
   if (where.startsWith('transformer')) return { label: 'Ch. 1, transformer introduction', href: '#/ch/1/transformer' };
-  const sec = where.match(/^ch0([2-7])\/section ([\w-]+)\.(\w+)$/);
+  const sec = where.match(/^ch0([2-8])\/section ([\w-]+)\.(\w+)$/);
   if (sec) {
-    const s = content[`ch0${sec[1]}` as 'ch02' | 'ch03' | 'ch04' | 'ch05' | 'ch06' | 'ch07'].sections.find((x) => x.id === sec[2]);
+    const s = content[`ch0${sec[1]}` as 'ch02' | 'ch03' | 'ch04' | 'ch05' | 'ch06' | 'ch07' | 'ch08'].sections.find((x) => x.id === sec[2]);
     const layer = { simple: 'Simple', engineer: 'Engineer', model: 'Model' }[sec[3]] || '';
     return { label: `Ch. ${sec[1]}: ${s?.title}${layer ? ` (${layer})` : ''}`, href: `#/ch/${sec[1]}/s/${sec[2]}` };
   }
   const q = where.match(/^ch0(\d)\/quiz\[(\d+)\]/);
   if (q) return { label: `Ch. ${q[1]}, check question ${+q[2] + 1}`, href: `#/ch/${q[1]}/check` };
-  const intro = where.match(/^ch0([2-7])\./);
+  const intro = where.match(/^ch0([2-8])\./);
   if (intro) return { label: `Ch. ${intro[1]}, introduction`, href: `#/ch/${intro[1]}` };
   const g = where.match(/^glossary\/([\w-]+)/);
   if (g) return { label: `Glossary: ${glossaryById.get(g[1])?.en}`, href: `#/glossary/${g[1]}` };

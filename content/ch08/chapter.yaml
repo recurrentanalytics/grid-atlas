@@ -1,0 +1,178 @@
+id: keeping-the-balance
+n: 8
+title: Keeping the balance
+subtitle: How operators keep supply and demand matched from second to second, keep every line within its limit, and restart the grid if it ever goes dark
+
+intro: |
+  Chapter 3 showed the physics: when a power station trips, the frequency falls, and reserves catch it. This chapter takes the operator's seat. It follows the relay of reserves across two control areas, then turns from frequency to the grid itself: what happens when the market's dispatch would overload a line, how the N-1 rule keeps the system secure against the next failure, and how a grid is restarted after a blackout.
+
+  The explorer has three views. **Reserves** simulates a trip in one of two control areas. **Congestion** is a small grid with a windy north and an industrial south, one bidding zone, line limits and a redispatch button. **Black start** steps through a restoration.
+
+  **The explorer is a teaching model.** Sizes, costs and line limits are assumed. The control rules and activation times follow the European ones.
+
+why: |
+  **Why does it matter?** Most of the time the grid runs so smoothly that nobody notices the work. That work has a price: in Germany, measures to keep lines within their limits cost several billion euros a year, and they are the clearest sign of where the grid is too weak for the market's wishes. For a climate-risk model, these are also the mechanisms that decide whether a damaged line becomes a local outage or a cascade.
+
+modelSummary: |
+  PyPSA-Eur optimises hourly snapshots, so reserves act inside a single time step and do not appear unless an optional reserve constraint is switched on [@pypsaeur-solve]. N-1 security is approximated by allowing only 70 % of each line's capacity [@pypsaeur-config]. Because the model dispatches with the grid included, its result is already redispatched: there is no separate market stage. PyPSA itself can enforce full N-1 security, but PyPSA-Eur does not use that option by default [@pypsa-sclopf].
+
+sections:
+  - id: timescales
+    title: From years to seconds
+    lede: Balance is kept by a ladder of decisions, each faster and smaller than the one before.
+    scenario: { label: The full relay, preset: ladder }
+    layers:
+      simple: |
+        Supply and demand are matched in stages. Years ahead, investors build plants and grid operators build lines. The day before, the market decides which plants will run in each quarter hour (chapter 9). During the day, traders correct their forecasts. What remains, the surprise of the moment, is caught by reserves that the transmission operators hold ready.
+
+        In the explorer, a large plant trips in area A. Watch how three kinds of reserve take turns: a fast reflex everywhere, then a controlled restoration in area A, then a manual replacement that frees the faster reserves for the next event.
+      engineer: |
+        The European balancing products are defined by their full activation time: 30 s for the frequency containment reserve (FCR) [@sogl2017], 5 min for the standard automatic frequency restoration reserve (aFRR) [@entsoe-picasso] and 12.5 min for the standard manual frequency restoration reserve (mFRR) [@entsoe-mari]. Each is activated by a different signal: FCR by the local frequency, aFRR by a central controller, mFRR by an operator's request.
+
+        Balance responsible parties close the remaining gap through intraday trading; any deviation left is charged as balancing energy (chapter 7).
+      model: |
+        A capacity-expansion model sits at the top of the ladder: it decides on years and hours. Everything below an hour is outside its time resolution [@pypsaeur-solve].
+
+  - id: relay
+    title: The relay of reserves
+    lede: FCR stops the fall, aFRR restores, mFRR replaces.
+    scenario: { label: The full relay, preset: ladder }
+    layers:
+      simple: |
+        In the first seconds, **FCR** in the whole synchronous area reacts to the falling frequency (chapter 3). It stops the fall but cannot bring the frequency back to 50 Hz, and while it is busy it cannot respond to the next event.
+
+        Within minutes, **aFRR** in the area that lost the plant rises and brings the frequency back. FCR returns to zero. After a few minutes more, the operator activates **mFRR**: slower plants or flexible consumers that take over from aFRR, so that the fast reserve is available again. Follow the three coloured curves in the lower chart.
+      engineer: |
+        In the simulation, mFRR is requested two minutes after the trip and ramps to full output within its 12.5 min activation time [@assume] [@entsoe-mari]. As mFRR rises, the area controller sees a surplus and lowers aFRR in step, a transfer that operators arrange in practice by activating mFRR for the volume aFRR is covering.
+
+        The order matters for cost as well as speed: fast reserves must be held back from the market all the time, while slower ones can be offered by more providers, including large consumers.
+      model: |
+        PyPSA-Eur's optional reserve constraint asks for spare capacity equal to 2 % of load plus 2 % of renewable output plus a fixed 4,000 MW in every snapshot, without distinguishing products [@pypsaeur-solve].
+
+  - id: ace
+    title: Who restores? The area control error
+    lede: Each area cleans up its own mess.
+    scenario: { label: Two areas with aFRR, preset: ace }
+    layers:
+      simple: |
+        In the first seconds, all of Europe helps. The orange dashed curve is the power that flows from the rest of the system, area B, into area A over the [[tie-line|tie lines]]. It is large at first: B's reserves are covering A's loss.
+
+        That help must not last. Each area runs a controller that watches two things: how far the frequency is off, and how far the flows over its borders are off their schedule. In area A both point the same way, so A's aFRR rises. In area B they cancel out, so B's aFRR stays idle. After a few minutes the extra flow from B has gone: A has fixed its own imbalance.
+      engineer: |
+        The controller acts on the [[area-control-error|area control error]], $ACE = \Delta P_{tie} + K\,\Delta f$, the deviation of the area's net exchange from its schedule plus a frequency bias $K$ in MW per Hz [@kundur1994]. If $K$ matches the area's own frequency response, the ACE of a healthy neighbour stays near zero, because its extra export is exactly its response to the frequency deviation [@kundur1994] [@derived]. In the simulation area A is assumed to be a fifth of the synchronous area [@assume].
+
+        European rules call this signal the frequency restoration control error, and they require each area to keep it within defined limits [@sogl2017].
+      model: |
+        A model with one bus per country and hourly snapshots has no area controllers; it assumes every area meets its schedule exactly. The tie-line flows it computes are the scheduled ones [@pypsaeur-solve].
+
+  - id: noafrr
+    title: Without restoration
+    lede: FCR alone leaves the frequency low and the neighbours paying.
+    scenario: { label: Only FCR, preset: noafrr }
+    layers:
+      simple: |
+        Switch aFRR off. FCR still stops the fall, but the frequency stays below 50 Hz, and area B keeps exporting to A for as long as the gap lasts. All the FCR in Europe would stay tied up, and the next trip would find no reserve left.
+
+        This is why the rules do not allow an area to rely on its neighbours for long. Each must hold enough restoration reserve to cover its largest likely loss.
+      engineer: |
+        With FCR and load self-regulation only, the frequency settles where their combined response equals the loss; with the full 3,000 MW of FCR in Continental Europe this is about 49.83 Hz in the model, inside the steady-state limit of 200 mHz [@sogl2017] [@derived].
+
+        The aFRR and mFRR an area must hold are sized by its transmission operator from its own risks, such as the largest unit and forecast errors, according to European dimensioning rules [@sogl2017].
+      model: |
+        The steady-state frequency deviation is a quantity that a model without dynamics cannot produce. In PyPSA-Eur, supply always equals demand exactly in every snapshot [@brown2018pypsa].
+
+  - id: congestion
+    title: When the market ignores the grid
+    lede: One price for the whole country, but the wires have limits.
+    scenario: { label: Market dispatch, preset: market }
+    layers:
+      simple: |
+        Germany is one bidding zone (chapter 7): the market sets one price as if electricity could flow freely from any plant to any customer. Open the **Congestion** view. The north has wind, the south has industry and expensive gas plants. When the wind blows, the market picks the cheap northern wind and leaves the southern gas plant idle.
+
+        All of that power now has to flow south. Each line is coloured by how close it is to its limit. Move the wind slider and watch the lines change colour.
+      engineer: |
+        Power flows by physics, not by contract: in a meshed AC grid the flow divides between parallel paths in inverse proportion to their reactances (chapter 2). The explorer computes this with a DC power flow, the same linearisation PyPSA uses for its optimisation [@brown2018pypsa].
+
+        In Germany, wind in the north and demand in the south make north-south lines the typical [[congestion|bottleneck]]; most of the volume of grid measures in 2023 was curtailment of wind, about 5,700 GWh offshore and 4,000 GWh onshore [@smard-cm2023].
+      model: |
+        PyPSA-Eur optimises dispatch and grid together, so its flows never exceed the line limits. This corresponds to a nodal market, not to Germany's zonal market followed by redispatch [@brown2018pypsa]. Comparing the two is a common research question.
+
+  - id: n1
+    title: The N-1 rule
+    lede: The grid must survive the loss of any single element.
+    scenario: { label: N-1 check, preset: n1 }
+    layers:
+      simple: |
+        Lines fail: lightning, a fault in a transformer, a tree. The [[n-1|N-1 rule]] says the grid must be operated so that the failure of any single element does not overload anything else.
+
+        Switch on the **N-1 check**. Each line now shows the highest loading it would reach if some other line failed, and which one. At high wind, the grid is fine as long as nothing fails, but not N-1 secure.
+      engineer: |
+        Operators check this continuously with a [[contingency-analysis|contingency analysis]]: for every credible outage, compute the flows that would result. In a DC power flow this is fast, because the effect of each outage is a linear function of the pre-outage flows (line outage distribution factors) [@pypsa-sclopf].
+
+        In the explorer the two corridors from the north are symmetric, so losing one sends almost all its flow to the other [@derived]. This is why a line that runs at only half its limit can still be the binding constraint.
+      model: |
+        PyPSA-Eur approximates N-1 by allowing only 70 % of each line's thermal capacity in the optimisation [@pypsaeur-config]. PyPSA can instead enforce the full contingency constraints (a [[sclopf|security-constrained optimal power flow]]), at much higher computational cost [@pypsa-sclopf].
+
+  - id: trip
+    title: When a line trips
+    lede: The flow moves instantly; there is no time to ask permission.
+    scenario: { label: Line NE trips, preset: trip }
+    layers:
+      simple: |
+        Click a line to trip it, or use the preset, which trips the line from the north coast to the east at high wind. The power that flowed on it moves at once to the remaining paths. The line from the north coast to the west is now loaded far beyond its limit.
+
+        Its protection will trip it within seconds to minutes, and then the flow moves again. That is how a cascade starts: one overload leads to the next, until part of the grid separates or goes dark.
+      engineer: |
+        Overhead lines tolerate a short overload, because the conductor takes minutes to heat up (chapter 6). Operators use those minutes for curative measures: switching, changing the setting of phase-shifting transformers, or fast redispatch. Grids operated with curative measures can run closer to their limits, but must be sure these actions work in time.
+
+        In the explorer, losing the north-east line raises the north-west flow to about 147 % of its limit [@derived].
+      model: |
+        A static model cannot show cascades. For hazard studies, a sequence of DC power flows with line outages, re-run after each trip, is a common first approximation, and PyPSA provides the contingency flow calculation for it [@pypsa-sclopf].
+
+  - id: redispatch
+    title: Redispatch
+    lede: Lower the plant before the bottleneck, raise one behind it.
+    scenario: { label: N-1 secure by redispatch, preset: redispatch }
+    layers:
+      simple: |
+        If the market result is not N-1 secure, the transmission operators change it. They tell a plant before the bottleneck to produce less and a plant behind it to produce more, so that the total stays the same but the flow over the bottleneck falls. This is [[redispatch]].
+
+        Switch it on. The wind in the north is curtailed and the gas plant in the south runs instead. The N-1 overloads disappear, but the electricity now costs more, and clean wind is wasted.
+      engineer: |
+        In the explorer, making the grid N-1 secure at 90 % wind requires redispatch of 3.5 GW [@derived]. At the assumed fuel costs this adds about 315,000 euros per hour [@assume] [@derived]. Real redispatch chooses among many plants by their effect on the bottleneck and their cost.
+
+        Since October 2021, redispatch in Germany includes renewable and storage plants from 100 kW upwards, coordinated between transmission and distribution operators (Redispatch 2.0); curtailed plants are compensated [@redispatch2].
+      model: |
+        Comparing PyPSA's nodal result with a copper-plate run for the same bidding zone gives an estimate of redispatch need: the difference in dispatch is what a zonal market would have to correct afterwards [@brown2018pypsa].
+
+  - id: blackstart
+    title: Black start
+    lede: Restarting a grid from nothing.
+    scenario: { label: Black start, preset: restart }
+    layers:
+      simple: |
+        After a blackout, most power stations cannot restart on their own: their pumps, fans and controls need electricity from the grid. Recovery begins at a few [[black-start|black-start]] plants, often hydro or gas units with their own diesel generators.
+
+        Step through the **Black start** view. The first plant forms a small island, picks up load in small blocks, energises a line, and gives a larger plant the power to start. Island by island the grid is rebuilt, and finally the wind and solar plants reconnect.
+      engineer: |
+        European rules require each transmission operator to keep a [[restoration-plan|restoration plan]], with black-start capable units and a defined sequence, and to test it [@nc-er2017]. Energising long lines at no load raises the far-end voltage through their charging current (chapter 6), so restoration paths are planned with reactors and reduced voltage where needed [@kundur1994].
+
+        Help from neighbouring grids that are still running makes restoration much faster: one interconnector can energise a whole region at once.
+      model: |
+        Restoration lies entirely outside a planning model. For a hazard study the relevant output is the energy not served, which depends on how long restoration takes, and that must come from outside the model [@assume].
+
+  - id: blackouts
+    title: Lessons from blackouts
+    lede: Large blackouts are rare, and each one rewrites the rules.
+    scenario: { label: Black start, preset: restart }
+    layers:
+      simple: |
+        On 28 April 2025, the grids of Spain and Portugal collapsed within seconds [@entsoe-iberia2026]. The investigation by European grid operators found a combination of causes, with voltage control at their centre: the system could not hold back a rapid rise in voltage, and protection systems disconnected plants in a chain [@entsoe-iberia2026].
+
+        Restoration began within the hour, yet some regions were without power for up to 16 hours [@entsoe-iberia2026].
+      engineer: |
+        The final report of the expert panel identified overvoltage as a key factor and found that available reactive power resources had not been used in time; it makes a series of recommendations on voltage control, protection settings and monitoring [@entsoe-iberia2026]. Voltage, not frequency, was the weak point, a reminder that the reactive power of chapter 2 is a security issue.
+
+        Earlier European events, such as the separation of Continental Europe into three islands on 4 November 2006, led to the strengthened N-1 coordination and the system operation rules used today [@ucte2006].
+      model: |
+        PyPSA-Eur's linear optimisation fixes voltages at their nominal value and ignores reactive power [@pypsa-optvars]. Voltage stability, the cause of the Iberian blackout, therefore lies outside it, and outside most energy-system models.
