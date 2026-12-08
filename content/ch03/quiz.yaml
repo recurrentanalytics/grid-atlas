@@ -1,0 +1,59 @@
+- q: A large power station in France trips. Where does the frequency fall first?
+  options:
+    - In France, then spreading outward over a few minutes.
+    - Everywhere in the synchronous area at practically the same time.
+    - Only in France; other countries are protected by their borders.
+    - Nowhere, because the other plants respond before the frequency changes.
+  answer: 1
+  explain: |
+    All machines of a synchronous area are locked together, so the common frequency falls everywhere within a second or so, with small local swings around it [@kundur1994]. That is why a plant in Poland can help immediately: it sees the same frequency drop.
+
+- q: The share of generation through inverters doubles, everything else unchanged. What happens to the rate of change of frequency right after the same loss?
+  options:
+    - It stays the same, because the loss is the same.
+    - It becomes smaller, because inverters react faster.
+    - It becomes larger, because less rotating mass is online.
+    - It becomes zero, because inverters hold the frequency.
+  answer: 2
+  explain: |
+    Initial RoCoF is $\Delta P f_0 / (2 H S)$, and conventional inverters add nothing to $HS$ [@milano2018]. Less synchronous capacity online means a steeper initial fall [@derived].
+
+- q: FCR has stopped the fall after a 3000 MW loss and the frequency rests at about 49.83 Hz [@derived]. Why does FCR not bring it back to 50 Hz by itself?
+  options:
+    - FCR is too small to cover a 3000 MW loss.
+    - FCR responds in proportion to the deviation, so it needs a remaining deviation to keep producing.
+    - The regulation forbids FCR above 49.9 Hz.
+    - FCR units run out of fuel after a few seconds.
+  answer: 1
+  explain: |
+    FCR is a proportional ([[droop]]) control: its output is set by the frequency deviation [@sogl2017]. At 50 Hz it would deliver nothing. Restoring 50 Hz is the job of aFRR, which integrates the deviation over time [@entsoe-picasso].
+
+- q: Which property mainly decides how deep the frequency dips (the nadir), given the same loss and the same final FCR capacity?
+  options:
+    - How fast FCR is delivered compared with how fast inertia lets the frequency fall.
+    - The price of electricity in that hour.
+    - The length of the transmission lines.
+    - Whether the lost plant was coal or nuclear.
+  answer: 0
+  explain: |
+    The nadir comes from a race: inertia sets the speed of the fall, FCR ramps up to stop it within its full activation time of 30 s [@sogl2017]. Faster FCR or more inertia gives a shallower nadir. Try both in the simulator.
+
+- q: In a PyPSA-Eur run, a winter hour has 85 % of demand covered by wind and solar [@assume]. What does the model tell you about frequency stability in that hour?
+  options:
+    - It is stable, otherwise the optimisation would be infeasible.
+    - It is unstable, because the model reports a low inertia warning.
+    - Nothing. The model has no inertia or frequency, so stability must be checked separately.
+    - It is stable if the operating reserve margin is switched on.
+  answer: 2
+  explain: |
+    PyPSA-Eur contains no inertia or RoCoF constraint, and its optional reserve margin only counts headroom in MW [@pypsaeur-solve]. Feasibility of the hourly balance says nothing about the first seconds after a fault.
+
+- q: How is the continental European FCR sized?
+  options:
+    - To cover the average forecast error of wind power.
+    - To cover a reference incident of 3000 MW, the largest sudden loss the system is designed for.
+    - As a fixed share of each country's peak load.
+    - To keep the frequency within 50 mHz after any event.
+  answer: 1
+  explain: |
+    The reference incident for Continental Europe is 3000 MW [@sogl2017]. FCR must contain the frequency within the maximum deviation and keep the steady-state deviation within 200 mHz after such a loss [@entsoe-fcr-note].

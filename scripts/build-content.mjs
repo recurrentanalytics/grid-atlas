@@ -35,7 +35,8 @@ const glossary = load('glossary.yaml');
 const chapters = load('chapters.yaml');
 const ch01 = load('ch01/chapter.yaml');
 const transformer = load('ch01/transformer.yaml');
-const quiz = load('ch01/quiz.yaml');
+const ch03 = load('ch03/chapter.yaml');
+const quizzes = { ch01: load('ch01/quiz.yaml'), ch03: load('ch03/quiz.yaml') };
 
 const PSEUDO = { derived: 'calc', assume: 'assumption' };
 const srcIndex = new Map();
@@ -80,6 +81,8 @@ const ALLOW = [
   /\b50Hertz\b/g, /\bv\d+(\.\d+)+\b/g, /\b[Cc]hapter \d+\b/g, /\b[Ss]top \d+\b/g, /§\s?\d+[a-z]?/g,
   // names of the standard voltage levels, used as labels once the level has been introduced with a source
   /\b(380|220|110|20)\s?kV\b/g, /\b230\/400\s?V\b/g,
+  // the nominal frequency, introduced with its source in chapters 1 and 3
+  /\b50\s?Hz\b/g,
   /\b3D\b/g, /\bPyPSA-Eur\b/g, /\bAl\/St \d+\/\d+\b/g, /\b\d+-bundle\b/g, /#\d+/g,
 ];
 const UNIT_IN_MATH = /\d[\d.,]*\s*(\\[,;:! ]\s*|~)*\\(text|mathrm)\{[^}]*\}/g;
@@ -125,7 +128,7 @@ function compile(where, raw, { inline = false, noCheck = false } = {}) {
       if (!srcIndex.has(k)) { err(where, `unknown source ${k}`); return '?'; }
       usedSources.add(k);
       if (!citedIn.has(k)) citedIn.set(k, new Set());
-      citedIn.get(k).add(where.replace(/\.(objectives)?\[?\d*\]?$/, '').replace(/\.(short|body|lede|q|explain)$/, ''));
+      citedIn.get(k).add(where.replace(/\.(objectives)?\[?\d*\]?$/, '').replace(/\.(short|body|lede|q|explain|options\[\d+\])$/, ''));
       return `<a class="cite-link" href="#/sources/${k}" data-src="${k}">${srcIndex.get(k)}</a>`;
     });
     return keep(`<sup class="cite">${parts.join(',')}</sup>`);
@@ -180,15 +183,37 @@ const outTransformer = {
     return { ...p, simple: compile(`transformer/${p.id}.simple`, p.simple), engineer: compile(`transformer/${p.id}.engineer`, p.engineer) };
   }),
 };
-const outQuiz = quiz.map((q, i) => {
-  if (!Array.isArray(q.options) || q.answer == null || q.answer >= q.options.length) err(`quiz[${i}]`, 'bad options/answer');
-  return {
-    ...q,
-    q: compile(`quiz[${i}].q`, q.q),
-    options: q.options.map((o, j) => compile(`quiz[${i}].options[${j}]`, String(o), { inline: true, noCheck: true })),
-    explain: compile(`quiz[${i}].explain`, q.explain),
-  };
-});
+const outQuizzes = {};
+for (const [ch, quiz] of Object.entries(quizzes)) {
+  outQuizzes[ch] = quiz.map((q, i) => {
+    const w = `${ch}/quiz[${i}]`;
+    if (!Array.isArray(q.options) || q.answer == null || q.answer >= q.options.length) err(w, 'bad options/answer');
+    return {
+      ...q,
+      q: compile(`${w}.q`, q.q),
+      options: q.options.map((o, j) => compile(`${w}.options[${j}]`, String(o), { inline: true, noCheck: true })),
+      explain: compile(`${w}.explain`, q.explain),
+    };
+  });
+}
+
+const SCENARIOS = ['base', 'nocontrol', 'restore', 'lowinertia'];
+const outCh03 = {
+  ...ch03,
+  intro: compile('ch03.intro', ch03.intro),
+  why: compile('ch03.why', ch03.why),
+  modelSummary: compile('ch03.modelSummary', ch03.modelSummary),
+  sections: ch03.sections.map((s) => {
+    for (const f of ['id', 'title', 'lede', 'layers']) if (s[f] == null) err(`ch03/section ${s.id}`, `missing ${f}`);
+    if (s.scenario && !SCENARIOS.includes(s.scenario.preset)) err(`ch03/section ${s.id}`, `unknown scenario ${s.scenario.preset}`);
+    const layers = {};
+    for (const l of LAYERS) {
+      if (!s.layers?.[l]) err(`ch03/section ${s.id}`, `missing layer ${l}`);
+      layers[l] = compile(`ch03/section ${s.id}.${l}`, s.layers?.[l] || '');
+    }
+    return { ...s, lede: compile(`ch03/section ${s.id}.lede`, s.lede, { inline: true }), layers };
+  }),
+};
 
 const outSources = sources.map((s, i) => ({ ...s, n: i + 1, used: usedSources.has(s.id), citedIn: [...(citedIn.get(s.id) || [])], supports: compile(`sources/${s.id}.supports`, s.supports, { inline: true, noCheck: true }) }));
 for (const s of sources) if (!usedSources.has(s.id) && !s.reading) warnings.push(`source ${s.id} is never cited (mark reading: true if it is further reading)`);
@@ -201,10 +226,10 @@ if (errors.length) {
   console.error(`\n${errors.length} rule violation(s). Build stopped.`);
   process.exit(1);
 }
-console.log(`content ok: ${outCh01.stops.length} stops, ${outTransformer.parts.length} transformer parts, ${outGlossary.length} glossary terms, ${outQuiz.length} quiz items, ${sources.length} sources (${toCheck} still to check against the original)`);
+console.log(`content ok: ${outCh01.stops.length} stops, ${outTransformer.parts.length} transformer parts, ${outCh03.sections.length} frequency sections, ${outGlossary.length} glossary terms, ${Object.values(outQuizzes).flat().length} quiz items, ${sources.length} sources (${toCheck} still to check against the original)`);
 
 if (!checkOnly) {
-  const out = { chapters: outChapters, ch01: outCh01, transformer: outTransformer, quiz: outQuiz, glossary: outGlossary, sources: outSources, meta: { built: new Date().toISOString().slice(0, 10), toCheck } };
+  const out = { chapters: outChapters, ch01: outCh01, ch03: outCh03, transformer: outTransformer, quizzes: outQuizzes, glossary: outGlossary, sources: outSources, meta: { built: new Date().toISOString().slice(0, 10), toCheck } };
   fs.mkdirSync(path.join(ROOT, 'src/generated'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'src/generated/content.json'), JSON.stringify(out));
 }

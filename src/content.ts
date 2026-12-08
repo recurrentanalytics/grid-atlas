@@ -17,6 +17,9 @@ export interface Source {
   edition?: string; url?: string; doi?: string; accessed?: string; status: 'checked' | 'excerpt' | 'to-check';
   supports: string; used: boolean; citedIn: string[]; reading?: boolean;
 }
+export interface Section {
+  id: string; title: string; lede: string; scenario?: { label: string; preset: string }; layers: Record<Layer, string>;
+}
 export interface Chapter {
   n: number; id: string; title: string; question: string; status: 'built' | 'planned';
   space: [number, number]; time: [number, number]; objectives: string[];
@@ -26,7 +29,8 @@ interface Content {
   chapters: Chapter[];
   ch01: { title: string; subtitle: string; intro: string; why: string; modelSummary: string; stops: Stop[] };
   transformer: { title: string; subtitle: string; intro: string; parts: Part[] };
-  quiz: QuizItem[];
+  ch03: { title: string; subtitle: string; intro: string; why: string; modelSummary: string; sections: Section[] };
+  quizzes: Record<string, QuizItem[]>;
   glossary: Term[];
   sources: Source[];
   meta: { built: string; toCheck: number };
@@ -82,8 +86,15 @@ export function describeLocation(where: string): { label: string; href: string }
     return { label: `Ch. 1, transformer: ${p?.name}`, href: `#/ch/1/transformer/${part[1]}` };
   }
   if (where.startsWith('transformer')) return { label: 'Ch. 1, transformer introduction', href: '#/ch/1/transformer' };
-  const q = where.match(/^quiz\[(\d+)\]/);
-  if (q) return { label: `Ch. 1, check question ${+q[1] + 1}`, href: '#/ch/1/check' };
+  const sec = where.match(/^ch03\/section ([\w-]+)\.(\w+)$/);
+  if (sec) {
+    const s = content.ch03.sections.find((x) => x.id === sec[1]);
+    const layer = { simple: 'Simple', engineer: 'Engineer', model: 'Model' }[sec[2]] || '';
+    return { label: `Ch. 3: ${s?.title}${layer ? ` (${layer})` : ''}`, href: `#/ch/3/s/${sec[1]}` };
+  }
+  const q = where.match(/^ch0(\d)\/quiz\[(\d+)\]/);
+  if (q) return { label: `Ch. ${q[1]}, check question ${+q[2] + 1}`, href: `#/ch/${q[1]}/check` };
+  if (where.startsWith('ch03')) return { label: 'Ch. 3, introduction', href: '#/ch/3' };
   const g = where.match(/^glossary\/([\w-]+)/);
   if (g) return { label: `Glossary: ${glossaryById.get(g[1])?.en}`, href: `#/glossary/${g[1]}` };
   if (where.startsWith('ch01')) return { label: 'Ch. 1, introduction', href: '#/ch/1' };

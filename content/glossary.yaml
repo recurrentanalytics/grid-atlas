@@ -218,3 +218,79 @@
   de: Voronoi-Zelle
   short: The area of all points closer to one site than to any other; PyPSA-Eur uses them to assign demand and generation to buses.
   see: [pypsa-eur, bus]
+
+# ---------------------------------------------------------------- chapter 3
+
+- id: synchronous-area
+  en: Synchronous area
+  de: Synchrongebiet
+  short: A region whose AC grids are connected so tightly that all generators share one frequency, such as Continental Europe.
+  see: [frequency, synchronous-generator]
+
+- id: kinetic-energy
+  en: Kinetic energy (rotational)
+  de: Rotationsenergie
+  short: The energy stored in spinning rotors; released automatically when the frequency falls.
+  see: [inertia]
+
+- id: inertia
+  en: Inertia
+  de: Massenträgheit, Momentanreserve
+  short: The resistance of spinning machines to changes in speed; it slows the rate at which frequency changes after a disturbance.
+  body: |
+    German grid documents often call the energy released by inertia *Momentanreserve* (instantaneous reserve).
+  see: [kinetic-energy, rocof]
+
+- id: rocof
+  en: Rate of change of frequency (RoCoF)
+  de: Frequenzgradient
+  short: How fast the frequency changes, in hertz per second; highest right after a disturbance and larger when inertia is low.
+  see: [inertia, nadir]
+
+- id: nadir
+  en: Frequency nadir
+  de: Frequenztiefpunkt
+  short: The lowest frequency reached after a loss of generation, before the frequency settles.
+  see: [rocof, fcr]
+
+- id: load-self-regulation
+  en: Self-regulation of load
+  de: Selbstregeleffekt der Last
+  short: The natural fall in demand when the frequency drops, because motors turn more slowly.
+  see: [fcr]
+
+- id: droop
+  en: Droop
+  de: Statik
+  short: A control rule that changes a unit's power output in proportion to the frequency deviation.
+  see: [fcr]
+
+- id: fcr
+  en: Frequency containment reserve (FCR)
+  de: Primärregelleistung (Frequenzhaltungsreserve)
+  short: Reserve that responds automatically within seconds to frequency deviations and stops the frequency from falling further.
+  see: [afrr, droop, reference-incident]
+
+- id: afrr
+  en: Automatic frequency restoration reserve (aFRR)
+  de: Sekundärregelleistung
+  short: Reserve steered centrally by the TSO that restores the frequency to its nominal value within minutes and frees the FCR.
+  see: [fcr, mfrr]
+
+- id: mfrr
+  en: Manual frequency restoration reserve (mFRR)
+  de: Minutenreserve
+  short: Reserve activated on request by the TSO to replace aFRR when an imbalance lasts longer.
+  see: [afrr]
+
+- id: reference-incident
+  en: Reference incident
+  de: Referenzstörfall, Auslegungsstörfall
+  short: The largest sudden power imbalance a synchronous area is designed to withstand; it sizes the FCR.
+  see: [fcr]
+
+- id: grid-forming
+  en: Grid-forming inverter
+  de: Netzbildender Umrichter
+  short: An inverter that sets its own voltage and frequency like a synchronous machine, and can give an inertia-like response.
+  see: [inverter, inertia]

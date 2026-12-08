@@ -177,7 +177,7 @@
   title: Power System Stability and Control
   publisher: McGraw-Hill, New York
   status: to-check
-  supports: "Synchronous machine speed and pole number; generator terminal voltages and generator step-up transformers."
+  supports: "Synchronous machine speed and pole number; generator terminal voltages and step-up transformers; swing equation and inertia constant H, typical H of 2.5 to 6 s for two-pole thermal units and 2 to 4 s for hydro units (range also reproduced from a 1994 source in arXiv:2004.02951)."
 
 - id: oeding2016
   type: book
@@ -234,3 +234,121 @@
   status: to-check
   reading: true
   supports: "The best conceptual first book on power systems; recommended companion for chapters 1 to 3."
+
+# ---------------------------------------------------------------- chapter 3: frequency
+
+- id: sogl2017
+  type: standard
+  authors: European Commission
+  year: 2017
+  title: "Commission Regulation (EU) 2017/1485 establishing a guideline on electricity transmission system operation (SO GL)"
+  publisher: Official Journal of the European Union L 220
+  url: https://eur-lex.europa.eu/eli/reg/2017/1485/oj/eng
+  status: excerpt
+  supports: "Annex III frequency quality for Continental Europe: standard frequency range plus or minus 50 mHz, maximum instantaneous deviation 800 mHz, maximum steady-state deviation 200 mHz; synchronous areas CE, GB, IE/NI, Nordic. Article 153: reference incident 3000 MW for CE. Annex V: FCR full activation time 30 s and full activation at plus or minus 200 mHz, combined insensitivity and dead band at most 10 mHz."
+
+- id: entsoe-alfc2023
+  type: report
+  authors: ENTSO-E
+  year: 2024
+  title: 2023 Annual Load-Frequency Control Report
+  publisher: ENTSO-E, Brussels
+  url: https://eepublicdownloads.entsoe.eu/clean-documents/SOC%20documents/LFC/ALFC_report_2023_Update_14102024.pdf
+  status: excerpt
+  supports: "Table of frequency quality defining parameters per synchronous area, reproducing SO GL Annex III."
+
+- id: entsoe-fcr-note
+  type: report
+  authors: ENTSO-E
+  year: 2019
+  title: "Explanatory note for FCR dimensioning (Synchronous Area Operational Agreement, Policy 1)"
+  publisher: ENTSO-E consultation hub
+  url: https://consultations.entsoe.eu/system-operations/synchronous-area-operational-agreement-policy-1-lo/supporting_documents/Article_A1_Explanatory_Note_for_FCR%20Dimensioning.pdf
+  status: excerpt
+  supports: "The CE reference incident of 3000 MW in both directions; FCR dimensioned to contain the frequency within the maximum deviation and stabilise it within the steady-state limit."
+
+- id: tennet-fcr-handbook
+  type: report
+  authors: TenneT TSO B.V.
+  year: 2024
+  title: Handbook FCR for BSPs, version 3.7
+  publisher: TenneT, Arnhem
+  url: https://tennet-drupal.s3.eu-central-1.amazonaws.com/default/2024-02/Handboek%20FCR%20voor%20BSPs%20-%20EN%20version.pdf
+  status: excerpt
+  supports: "Full FCR activation at a frequency deviation of plus or minus 200 mHz; activation begins no later than 2 s after a deviation."
+
+- id: entsoe-picasso
+  type: report
+  authors: ENTSO-E
+  year: 2021
+  title: "PICASSO: aFRR full activation time harmonisation survey"
+  publisher: ENTSO-E, Brussels
+  url: https://eepublicdownloads.entsoe.eu/clean-documents/Network%20codes%20documents/Implementation/picasso/20210121_PICASSO_FAT_final.pdf
+  status: excerpt
+  supports: "The European standard aFRR product has a full activation time of 5 minutes, harmonised across TSOs joining the PICASSO platform."
+
+- id: entsoe-baltic2025
+  type: web
+  authors: ENTSO-E
+  year: 2025
+  title: ENTSO-E confirms successful synchronization of the Continental European electricity system with the systems of the Baltic countries
+  publisher: ENTSO-E news, 9 February 2025
+  url: https://www.entsoe.eu/news/2025/02/09/entso-e-confirms-successful-synchronization-of-the-continental-european-electricity-system-with-the-systems-of-the-baltic-countries/
+  status: excerpt
+  supports: "Estonia, Latvia and Lithuania left the IPS/UPS system on 8 February 2025 and joined the Continental European synchronous area on 9 February 2025."
+
+- id: ippolito2021
+  type: paper
+  authors: Ippolito, M. G.; Musca, R.; Zizzo, G.
+  year: 2021
+  title: Analysis and Simulations of the Primary Frequency Control during a System Split in Continental Europe Power System
+  publisher: Energies 14(5), 1456
+  doi: 10.3390/en14051456
+  url: https://doi.org/10.3390/en14051456
+  status: excerpt
+  supports: "ENTSO-E's planning assumption for the self-regulating effect of load in Continental Europe: 1 %/Hz of the load."
+
+- id: owen1997
+  type: paper
+  authors: Owen, E. L.
+  year: 1997
+  title: The origins of 60-Hz as a power frequency
+  publisher: IEEE Industry Applications Magazine 3(6), 8-14
+  doi: 10.1109/2943.628099
+  url: https://doi.org/10.1109/2943.628099
+  status: excerpt
+  supports: "In 1891 Westinghouse engineers in Pittsburgh chose 60 Hz, and in the same year AEG engineers in Berlin chose 50 Hz (from the paper's abstract)."
+
+- id: neidhofer2011
+  type: paper
+  authors: Neidhöfer, G.
+  year: 2011
+  title: "50-Hz frequency: how the standard emerged from a European jumble"
+  publisher: IEEE Power and Energy Magazine 9(4), 66-81
+  doi: 10.1109/MPE.2011.941165
+  url: https://doi.org/10.1109/MPE.2011.941165
+  status: to-check
+  supports: "How 50 Hz emerged in Europe from many competing frequencies."
+
+- id: pypsaeur-solve
+  type: code
+  authors: Contributors to PyPSA-Eur
+  year: 2026
+  title: "PyPSA-Eur solve_network.py, add_operational_reserve_margin; configuration schema electricity.operational_reserve"
+  publisher: GitHub, PyPSA/pypsa-eur
+  edition: v2026.11.1
+  url: https://github.com/PyPSA/pypsa-eur/blob/master/scripts/solve_network.py
+  accessed: 2026-12-08
+  status: checked
+  supports: "Optional operating reserve constraint, off by default: total reserve headroom of all generators in every snapshot at least 2 % of load plus 2 % of renewable output plus a fixed 4000 MW. No inertia or RoCoF constraint in the configuration or solver scripts."
+
+- id: milano2018
+  type: paper
+  authors: Milano, F.; Dörfler, F.; Hug, G.; Hill, D. J.; Verbič, G.
+  year: 2018
+  title: "Foundations and challenges of low-inertia systems"
+  publisher: "2018 Power Systems Computation Conference (PSCC), Dublin"
+  doi: 10.23919/PSCC.2018.8450880
+  url: https://doi.org/10.23919/PSCC.2018.8450880
+  status: to-check
+  supports: "Inverter-based generation provides no inherent rotational inertia; grid-following versus grid-forming converters; consequences for RoCoF and frequency nadir."

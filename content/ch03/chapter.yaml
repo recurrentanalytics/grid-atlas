@@ -1,0 +1,178 @@
+id: frequency
+n: 3
+title: Frequency, the heartbeat
+subtitle: Why the whole continent ticks at one rate, and what happens in the seconds after a power station drops out
+
+intro: |
+  In chapter 1 you followed energy along a path. This chapter is about time. Electricity is not stored in the grid, so at every instant the power fed in must equal the power taken out. The quantity that tells you whether it does is the [[frequency]].
+
+  On the left is a simulator of a large interconnected system. Press **Trip a power station** and watch what happens in the next minute: the frequency falls, the spinning machines slow down, automatic controls react, and the fall is caught. Each section on this side explains one piece and has a **Try it** button that sets up the simulator to show it.
+
+  **The simulator is a teaching model, not a replica.** Its system has a demand of 300 GW [@assume], machines with an inertia constant of 5 s [@assume], and 30 % of generation through inverters [@assume]. The control rules it applies are the real European ones, each cited where it appears.
+
+why: |
+  **Why 50 Hz?** In 1891 engineers at AEG in Berlin chose 50 Hz, and in the same year Westinghouse engineers in Pittsburgh chose 60 Hz [@owen1997]. The choice balanced the flicker of lamps, which gets worse at low frequency, against the design of motors and transformers [@owen1997]. Europe settled on 50 Hz over the following decades out of a mix of competing frequencies [@neidhofer2011]. Nothing in physics prefers one number. Once machines were built for it, the choice was locked in.
+
+modelSummary: |
+  PyPSA solves one steady state per time step, usually one hour [@pypsaeur-config]. In each step it enforces that supply equals demand at every bus, which is the hourly-average version of what this chapter is about. Frequency itself does not exist in the model, and neither does inertia: PyPSA-Eur has no inertia or RoCoF constraint [@pypsaeur-solve]. Its closest feature is an optional reserve margin, which is off by default [@pypsaeur-solve].
+
+sections:
+  - id: speedometer
+    title: Frequency is the grid's speedometer
+    lede: Supply above demand speeds the machines up; demand above supply slows them down.
+    scenario: { label: Trip a power station, preset: base }
+    layers:
+      simple: |
+        Picture a tandem bicycle with hundreds of riders on a long road. The riders are the power stations, the road's slope is the demand. If the slope steepens or one rider stops pedalling, the whole bicycle slows down at once, and every rider feels it.
+
+        In a power system the "speed" is the frequency. In continental Europe it is nominally 50 Hz [@en50160]: every big generator turns in step with it. When a power station suddenly drops out, the others must make up the missing power. For the first moments they can only do so by giving up some of the energy stored in their spinning masses, so they slow down, and the frequency falls everywhere in the system at the same time.
+
+        Frequency is therefore a free, continent-wide measurement of balance. Every power plant can read it at its own terminals and react, with no communication needed.
+      engineer: |
+        Normal operation keeps the frequency within the standard range of plus or minus 50 mHz in continental Europe [@sogl2017]. Small deviations are continuous, because demand and generation never match exactly.
+
+        A two-pole generator turns at $n = 60 f$ revolutions per minute (chapter 1). At 49.8 Hz it turns at 2,988 rpm instead of 3,000 [@derived]. The simulator's dial shows this for every moment of the run.
+      model: |
+        PyPSA enforces the balance as an equation at each bus and each snapshot: generation plus imports equals demand plus exports [@brown2018pypsa]. There is no speed and no frequency. The model assumes that the balance holds exactly within each hour, and the chapters on reserves and markets show who makes it hold.
+
+  - id: synchronous
+    title: One machine the size of a continent
+    lede: All generators of a synchronous area turn in lockstep, from Portugal to Lithuania.
+    scenario: { label: Trip a power station, preset: base }
+    layers:
+      simple: |
+        Generators connected by AC lines pull each other into step: if one tries to run ahead, the electrical coupling brakes it, and if it lags, the coupling drags it along. The result is a [[synchronous-area|synchronous area]] where every machine shares one frequency.
+
+        Europe has several. The largest is Continental Europe; others are Great Britain, Ireland with Northern Ireland, and the Nordic area [@sogl2017]. The Baltic states left the Russian-led system and joined Continental Europe on 9 February 2025 [@entsoe-baltic2025]. Between synchronous areas, power flows over HVDC links, which do not transmit frequency (chapter 6).
+      engineer: |
+        Within a synchronous area, the frequency is the same everywhere in steady state; during disturbances, local frequencies swing around the common value for a few seconds before settling [@kundur1994]. The simulator treats the system as one lumped machine, which captures the common behaviour and ignores those local swings.
+
+        A bigger synchronous area shares disturbances among more machines. The same 3000 MW loss [@assume] changes the frequency of a large system less than that of a small one, which is why small islands and small areas need tighter control.
+      model: |
+        PyPSA represents a synchronous area only through its topology: buses joined by `Line` components form one AC network, buses joined only by `Link` components (such as HVDC) are separate [@brown2018pypsa]. With the linear power flow, flows on AC lines follow from physics, while flows on links are free decisions of the optimiser.
+
+  - id: inertia
+    title: "Inertia: the first seconds"
+    lede: Spinning masses release energy instantly, which buys time for the controls.
+    scenario: { label: Show the fall with no control at all, preset: nocontrol }
+    layers:
+      simple: |
+        The rotors of big generators and turbines weigh many tonnes and spin at high speed. That motion stores [[kinetic-energy|kinetic energy]], and when power is suddenly missing, the rotors hand over some of it by slowing down. This is [[inertia]]: it does not stop the fall in frequency, but it makes it slower.
+
+        **Try it.** The button switches off every control. The frequency falls steadily, and only the [[load-self-regulation|self-regulation of the load]] eventually catches it: motors turn slightly slower at lower frequency and draw less power. Without control, the frequency would sink far outside its limits.
+      engineer: |
+        The stored energy of a machine is expressed by its inertia constant $H$: the kinetic energy at rated speed divided by the rated power, in seconds [@kundur1994]. Typical values are 2.5 to 6 s for two-pole thermal units and 2 to 4 s for hydro units [@kundur1994]. For the whole system, the swing equation links the power imbalance to the rate of change of frequency [@kundur1994]:
+
+        $$\frac{2 H S}{f_0}\,\frac{\mathrm{d}f}{\mathrm{d}t} = P_\text{gen} - P_\text{load}$$
+
+        Right after a loss $\Delta P$, before any control acts, the [[rocof|rate of change of frequency]] is [@derived]
+
+        $$\text{RoCoF} = \frac{\Delta P\, f_0}{2\, H S}$$
+
+        In the simulator's default system, $210\,\text{GW}$ of synchronous machines with $H = 5\,\text{s}$ [@assume] store $1050\,\text{GW s}$, about 292 MWh [@derived]. Losing $3000\,\text{MW}$ gives an initial RoCoF of about $0.071\,\text{Hz/s}$ [@derived].
+
+        In the power chart the inertia curve turns negative after the nadir. As the frequency recovers, the rotors speed up again and take back the energy they gave away.
+      model: |
+        Inertia has no place in PyPSA's equations: the model has no time derivative within a snapshot. PyPSA-Eur has no inertia or RoCoF constraint [@pypsaeur-solve]. Some studies add one, for example a minimum of synchronous capacity online in every hour, but this is a user extension and not part of the standard model.
+
+  - id: fcr
+    title: "Frequency containment: the automatic reflex"
+    lede: Within seconds, power plants across the continent raise their output in proportion to the frequency drop.
+    scenario: { label: Trip with containment reserve, preset: base }
+    layers:
+      simple: |
+        Inertia buys seconds. The next line of defence is the [[fcr|frequency containment reserve]] (FCR, in German *Primärregelleistung*). Selected power plants, batteries and other units measure the frequency themselves and raise their output as it drops: the further it falls, the more they add. Nobody has to send them a signal.
+
+        FCR stops the fall. It does not bring the frequency back to 50 Hz: it holds it at a slightly lower level until slower reserves take over (next section). The lowest point of the dip is called the [[nadir]].
+      engineer: |
+        In continental Europe, FCR is dimensioned for a [[reference-incident|reference incident]] of 3000 MW [@sogl2017]. It must be fully activated within 30 s and at a frequency deviation of 200 mHz [@sogl2017], with at most 10 mHz of combined insensitivity and dead band [@sogl2017]. TenneT's handbook for FCR providers requires activation to begin no later than 2 s after a deviation [@tennet-fcr-handbook]. This proportional response is called [[droop]].
+
+        The system's response per unit of frequency is the sum of FCR and load self-regulation. FCR gives $3000\,\text{MW}/0.2\,\text{Hz} = 15000\,\text{MW/Hz}$ [@derived]. Load self-regulation is assumed at 1 %/Hz of the load [@ippolito2021], which is $3000\,\text{MW/Hz}$ for the simulator's 300 GW [@derived]. After losing 3000 MW the frequency settles at [@derived]
+
+        $$\Delta f = \frac{\Delta P}{\lambda_\text{FCR} + \lambda_\text{load}} = \frac{3000}{18000}\,\text{Hz} \approx 0.17\,\text{Hz}$$
+
+        That is inside the 200 mHz limit on steady-state deviation [@sogl2017]. The nadir must stay within the maximum instantaneous deviation of 800 mHz [@sogl2017].
+      model: |
+        FCR acts within seconds, far inside one snapshot, so PyPSA cannot represent its dynamics. What a model can represent is the *capacity* held back for it. PyPSA-Eur's optional reserve margin requires headroom on all generators in every snapshot of at least 2 % of the load, plus 2 % of the renewable output, plus a fixed 4000 MW [@pypsaeur-solve]. It is switched off by default [@pypsaeur-solve], and it is one total for the whole model, not per country or per product.
+
+        ```python
+        # config.yaml
+        electricity:
+          operational_reserve:
+            activate: true
+            epsilon_load: 0.02
+            epsilon_vres: 0.02
+            contingency: 4000
+        ```
+
+  - id: restoration
+    title: Back to 50 Hz
+    lede: Over minutes, slower reserves replace the lost power and release the containment reserve.
+    scenario: { label: Trip with restoration over ten minutes, preset: restore }
+    layers:
+      simple: |
+        After FCR has stopped the fall, the frequency still sits below 50 Hz, and the FCR units are busy. The [[afrr|automatic frequency restoration reserve]] (aFRR, *Sekundärregelleistung*) now takes over. Unlike FCR, it is steered centrally: the grid operator of the area where the power station failed computes how much is missing and sends set-points to aFRR units every few seconds. As aFRR rises, the frequency climbs back to 50 Hz and the FCR units return to where they started, ready for the next event.
+
+        If the loss lasts longer, the manual restoration reserve (mFRR, *Minutenreserve*) replaces aFRR in turn. Chapter 8 follows this whole relay in detail.
+      engineer: |
+        The European standard aFRR product must be fully activated within 5 minutes [@entsoe-picasso]. The simulator models aFRR as an integral controller on the frequency deviation [@assume]: aFRR keeps rising as long as the frequency is low, so in steady state the deviation returns to zero and FCR returns to zero output.
+
+        Real aFRR acts on the area control error of the TSO's control area, which combines the frequency deviation with the deviation of the area's exchanges from their schedule. That is how the area that caused the imbalance, and only that area, restores it. A single lumped system cannot show this distinction; chapter 8 does.
+      model: |
+        Restoration happens within minutes, still inside one hourly snapshot. In PyPSA the outage would show up only if it lasted long enough to change the hourly dispatch, as a generator with lower available capacity `p_max_pu` in that snapshot [@brown2018pypsa].
+
+  - id: inverters
+    title: Fewer spinning machines
+    lede: Wind and solar connect through inverters, which add no inherent inertia.
+    scenario: { label: Trip with 70 % inverter-based generation, preset: lowinertia }
+    layers:
+      simple: |
+        Wind turbines, solar panels and batteries reach the grid through [[inverter|inverters]], power electronics that do not spin. A conventional inverter follows the grid's frequency but has no stored rotational energy to give when the frequency falls [@milano2018]. As inverters replace synchronous machines, the system's inertia falls and the frequency drops faster after a loss.
+
+        **Try it.** With 70 % of generation from inverters [@assume], the same 3000 MW loss produces a steeper fall and a deeper nadir. Compare it with the base case using *Keep as comparison*.
+      engineer: |
+        With inverter share $s$, the synchronous capacity online is $(1-s)$ times the demand, so the initial RoCoF scales with $1/(1-s)$ [@derived]. At 70 % the default system's RoCoF is about $0.17\,\text{Hz/s}$, against $0.071\,\text{Hz/s}$ at 30 % [@derived].
+
+        Responses exist. [[grid-forming|Grid-forming]] inverters behave like a voltage source with a controlled frequency and can provide fast, inertia-like response, while grid-following inverters measure the grid and inject current accordingly [@milano2018]. Batteries can also deliver FCR much faster than steam turbines. The simulator does not include these; the share slider only removes inertia.
+      model: |
+        Capacity expansion models such as PyPSA-Eur can build systems with very high inverter shares, because nothing in the hourly equations limits them [@pypsaeur-solve]. Whether such a system is stable in the first seconds after a fault is a separate question that needs a dynamic model. Treat a result with few synchronous machines online as an energy balance, not as proof of operability.
+
+  - id: limits
+    title: How good is good enough?
+    lede: Fixed limits define when the frequency is fine, when it is a concern, and how large a loss the system must survive.
+    scenario: { label: Trip the full reference incident, preset: base }
+    layers:
+      simple: |
+        Operators of continental Europe agree on a few numbers. In normal times the frequency stays within 49.95 to 50.05 Hz [@sogl2017]. After a large loss it must not dip by more than 800 mHz, and it must settle within 200 mHz of 50 Hz [@sogl2017; @entsoe-alfc2023]. The largest sudden loss the system is designed for, the reference incident, is 3000 MW [@sogl2017].
+
+        The simulator draws these limits as lines. Set the loss to 3000 MW [@sogl2017] and check that the curve stays inside them.
+      engineer: |
+        The reference incident is the sizing case for FCR: the capacity has to contain the frequency within the maximum deviation and stabilise it within the steady-state limit [@entsoe-fcr-note]. TSOs may also size FCR probabilistically, but the 3000 MW reference incident remains part of the framework [@entsoe-fcr-note].
+
+        These limits describe normal operation and its design case. What happens beyond them, with load shedding and system splits, belongs to the later layer on failures.
+      model: |
+        A PyPSA model meets these rules only indirectly, through its reserve assumptions. The fixed 4000 MW in PyPSA-Eur's optional reserve margin plays the role of a reference incident, but it covers the whole modelled area and every reserve product at once [@pypsaeur-solve].
+
+  - id: model
+    title: What PyPSA sees
+    lede: One balanced hour at a time, with frequency fixed at its nominal value.
+    scenario: { label: Show the first minute again, preset: base }
+    layers:
+      simple: |
+        Everything in this chapter happens in seconds to minutes. A PyPSA model takes one picture per hour [@pypsaeur-config] and asks: is supply equal to demand, and at what cost? Within that picture the frequency is always exactly 50 Hz and the reserves are never needed.
+
+        This is not a flaw for the questions such models answer: which power plants and lines to build, how to run them hour by hour, and what it costs. It does mean such a model cannot tell you whether a system with very little inertia stays stable.
+      engineer: |
+        The time-scale ladder on the atlas's home page puts this chapter in seconds and minutes, and PyPSA in hours. Between the two lie the reserve markets: TSOs buy FCR and aFRR capacity in advance, and that capacity is not available for the energy market. A model can represent this as a reserve constraint, which is the only trace of this chapter in an hourly model.
+      model: |
+        To check a PyPSA-Eur scenario against this chapter, look at three things in every snapshot: how much synchronous generation is running, how much headroom is left on dispatchable units, and how large the largest single infeed is.
+
+        ```python
+        sync_gen = ["CCGT", "OCGT", "coal", "lignite", "nuclear", "oil", "biomass", "ror"]
+        gen = n.generators_t.p.loc[:, n.generators.carrier.isin(sync_gen)].sum(axis=1)
+        hyd = (n.storage_units_t.p.loc[:, n.storage_units.carrier.isin(["hydro", "PHS"])]
+               .clip(lower=0).sum(axis=1))      # hydro dams and pumped storage are StorageUnits
+        sync_online = gen + hyd                  # MW of spinning machines in each snapshot
+        ```
+
+        In a clustered network, plants of one carrier at one bus are usually merged into a single generator, so the largest single unit is not visible in `n.generators`. Take it from the power plant list the model was built from.

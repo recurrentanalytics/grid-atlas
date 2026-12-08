@@ -32,7 +32,7 @@
   id: frequency
   title: Frequency, the heartbeat
   question: Why does the whole continent tick at the same rate?
-  status: planned
+  status: built
   space: [5, 5]
   time: [1, 2]
   objectives:

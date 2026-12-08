@@ -34,7 +34,7 @@ export function renderHome(root: HTMLElement) {
     <text x="${L + (W - L - R) / 2}" y="${H - 8}" class="axis-title">Time scale</text>
     <text x="16" y="${T + (H - T - B) / 2}" class="axis-title" transform="rotate(-90 16 ${T + (H - T - B) / 2})">Space scale</text>
     ${marks.map((m) => `<rect class="span ${m.c.status}" data-n="${m.c.n}" x="${m.box[0]}" y="${m.box[1]}" width="${m.box[2]}" height="${m.box[3]}" rx="10"/>`).join('')}
-    ${marks.map((m) => `<a href="${m.c.status === 'built' ? '#/ch/1' : `#chapter-${m.c.n}`}" class="mark ${m.c.status}" data-n="${m.c.n}"><circle cx="${m.x}" cy="${m.y}" r="12"/><text x="${m.x}" y="${m.y + 4}">${m.c.n}</text><title>${m.c.n}. ${m.c.title}</title></a>`).join('')}
+    ${marks.map((m) => `<a href="${m.c.status === 'built' ? `#/ch/${m.c.n}` : `#chapter-${m.c.n}`}" class="mark ${m.c.status}" data-n="${m.c.n}"><circle cx="${m.x}" cy="${m.y}" r="12"/><text x="${m.x}" y="${m.y + 4}">${m.c.n}</text><title>${m.c.n}. ${m.c.title}</title></a>`).join('')}
   </svg>`;
 
   root.innerHTML = `
@@ -47,7 +47,7 @@ export function renderHome(root: HTMLElement) {
       </div>
       <div class="hero-chart">
         ${chart}
-        <p class="caption">Each chapter sits where it acts on the two scales. Chapter 1 covers the hourly picture from the house to the country.</p>
+        <p class="caption">Each chapter sits where it acts on the two scales. Chapter 1 covers the hourly picture from the house to the country; chapter 3 the seconds and minutes of the whole synchronous area.</p>
       </div>
     </section>
     <section class="chapters">
@@ -56,10 +56,10 @@ export function renderHome(root: HTMLElement) {
         ${chapters.map((c) => `
           <article class="card ${c.status}" id="chapter-${c.n}" data-n="${c.n}">
             <div class="card-n">${c.n}</div>
-            <h3>${c.status === 'built' ? `<a href="#/ch/1">${c.title}</a>` : c.title}</h3>
+            <h3>${c.status === 'built' ? `<a href="#/ch/${c.n}">${c.title}</a>` : c.title}</h3>
             <p class="q">${c.question}</p>
             <ul>${c.objectives.map((o) => `<li>${o}</li>`).join('')}</ul>
-            <div class="card-foot">${c.status === 'built' ? '<a class="btn primary" href="#/ch/1">Open</a>' : '<span class="soon">Planned</span>'}</div>
+            <div class="card-foot">${c.status === 'built' ? `<a class="btn primary" href="#/ch/${c.n}">Open</a>` : '<span class="soon">Planned</span>'}</div>
           </article>`).join('')}
       </div>
     </section>`;

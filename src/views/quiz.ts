@@ -1,11 +1,12 @@
-// Chapter 1 check: prediction questions with explanations. Answers are kept in localStorage.
+// Chapter check: prediction questions with explanations. Answers are kept in localStorage.
 import { store } from '../ui/store';
 import { content } from '../content';
 
-const KEY = 'grid-atlas.quiz.ch01';
 
-export function renderQuiz(host: HTMLElement) {
-  const items = content.quiz;
+export function renderQuiz(host: HTMLElement, chapter: 'ch01' | 'ch03' = 'ch01') {
+  const items = content.quizzes[chapter];
+  const KEY = `grid-atlas.quiz.${chapter}`;
+  const back = chapter === 'ch01' ? '#/ch/1' : '#/ch/3';
   const saved: Record<number, number> = JSON.parse(store.get(KEY) || '{}');
   host.innerHTML = `<div class="quiz">
     <div class="quiz-head">
@@ -22,7 +23,7 @@ export function renderQuiz(host: HTMLElement) {
           <div class="q-explain prose" hidden>${q.explain}</div>
         </div>
       </div>`).join('')}
-    <div class="quiz-foot"><button class="btn" id="reset-quiz">Reset answers</button> <a class="btn" href="#/ch/1">Back to the journey</a></div>
+    <div class="quiz-foot"><button class="btn" id="reset-quiz">Reset answers</button> <a class="btn" href="${back}">Back to the chapter</a></div>
   </div>`;
 
   function paint() {
