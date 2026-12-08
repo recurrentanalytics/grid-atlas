@@ -32,8 +32,10 @@ h3 { font-size: 1.02rem; margin-top: 1.4em; color: #c4d0de; }
 .brand-mark { color: var(--accent); display: flex; }
 .brand-title { font-weight: 700; letter-spacing: 0.01em; }
 .brand-sub { color: var(--muted); font-size: 0.82rem; }
+.brand { white-space: nowrap; }
+@media (max-width: 1600px) { .brand-sub { display: none; } }
 #mainnav { display: flex; gap: 4px; margin-left: auto; }
-#mainnav a { color: var(--muted); padding: 6px 10px; border-radius: 8px; font-size: 0.93rem; }
+#mainnav a { color: var(--muted); padding: 6px 8px; border-radius: 8px; font-size: 0.93rem; white-space: nowrap; }
 #mainnav a:hover { color: var(--text); background: var(--bg2); text-decoration: none; }
 #mainnav a.active { color: var(--text); background: #1b2533; }
 
@@ -474,4 +476,62 @@ svg.xs { display: block; flex: none; user-select: none; }
   .sx-diagram { overflow-x: auto; justify-content: flex-start; }
   .sx-diagram svg { min-width: 780px; height: auto; }
   .sx-legend { margin-left: 0; }
+}
+
+/* ---------------------------------------------------------------- chapter 6: line explorer */
+.lx { display: flex; flex-direction: column; height: 100%; min-height: 0; min-width: 0; padding: 10px 14px 8px; gap: 8px; }
+.lx > * { min-width: 0; }
+.lx-main { flex: 1; min-height: 0; }
+.lx-main.tower { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 10px; }
+.lx-tower { background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 4px; }
+.lx-tower svg { width: 100%; height: 100%; max-height: 100%; }
+.lx-part { background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font-size: 0.92rem; color: #c4d0de; overflow-y: auto; }
+.lx-part h4 { margin: 0; font-size: 1.02rem; color: var(--text); }
+.lx-part p { margin: 8px 0 0; line-height: 1.5; }
+.lx-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.lx-chips .chip { cursor: pointer; font: inherit; font-size: 0.8rem; }
+.lx-chips .chip.active { border-color: var(--accent); color: var(--accent); }
+.lx-p { cursor: pointer; transition: opacity 0.15s; }
+.lx-p.dim { opacity: 0.35; }
+.lx-p:hover { opacity: 1; }
+.lx-steel { fill: none; stroke: #8b9aad; stroke-width: 2; stroke-linejoin: round; }
+.lx-arm { fill: #3a4758; stroke: #8b9aad; stroke-width: 1.5; }
+.lx-ew { fill: #c4d0de; }
+.lx-wire { fill: #f0c94a; }
+.lx-spacer { fill: none; stroke: #6b7a8e; stroke-width: 1; }
+.lx-ins-line { stroke: #6b7a8e; stroke-width: 1.5; }
+.lx-disc { fill: #9fd4c4; stroke: #2a3546; stroke-width: 0.8; }
+.lx-circ { fill: none; stroke: #5b9dff; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.lx-corridor { fill: rgba(76, 195, 138, 0.12); }
+.lx-ground { stroke: #4a5a6e; stroke-width: 2; }
+.lx-found { fill: #5a6676; }
+.lx-t { fill: #9aa8b9; font-size: 13px; }
+.lx-p.sel .lx-steel, .lx-p.sel .lx-arm, .lx-p.sel .lx-ins-line, .lx-p.sel .lx-spacer { stroke: var(--accent); }
+.lx-p.sel .lx-ew, .lx-p.sel .lx-disc, .lx-p.sel .lx-found { fill: var(--accent); }
+.lx-p.sel .lx-circ { stroke: var(--accent); stroke-width: 2; }
+.lx-p.sel .lx-corridor { fill: rgba(240, 201, 74, 0.25); }
+.lx-main.thermal { display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+.lx-main.thermal .fs-chart, .lx-main.cable .fs-chart { min-height: 0; }
+.lx-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; min-height: 0; }
+.lx-bar-t { fill: #0b0f14; font-size: 11px; font-weight: 600; }
+.fs-chart .lx-cap { fill: #7d8ca0; font-size: 11px; }
+.lx-main.cable { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; }
+.lx-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+.lx-table th, .lx-table td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.lx-table th { color: var(--muted); font-weight: 500; font-size: 0.78rem; }
+.lx-controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 10px 16px; align-items: end; font-size: 0.85rem; }
+.lx-controls:has(.lx-chips), .lx-controls:has(.fs-toggles) { display: block; }
+.lx-controls label { display: flex; flex-direction: column; gap: 3px; color: #c4d0de; }
+.lx-controls .fs-toggles label { flex-direction: row; }
+.lx-controls output { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+.lx-controls input[type="range"] { accent-color: var(--accent); width: 100%; }
+@media (max-width: 980px) {
+  .lx { height: auto; }
+  .lx-main.tower { grid-template-columns: minmax(0, 1fr); }
+  .lx-tower { height: 380px; }
+  .lx-main.thermal { grid-template-rows: 240px auto; }
+  .lx-row { grid-template-columns: minmax(0, 1fr); grid-template-rows: 150px 190px; }
+  .lx-main.cable { grid-template-rows: 260px auto; }
+  .lx-table { font-size: 0.76rem; }
+  .lx-controls { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }

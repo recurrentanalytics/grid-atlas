@@ -66,7 +66,7 @@
   id: lines-cables
   title: "Anatomy III: lines and cables"
   question: Why are overhead lines built the way they are, and when is a cable used?
-  status: planned
+  status: built
   space: [1, 4]
   time: [3, 4]
   objectives:

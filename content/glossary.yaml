@@ -526,3 +526,75 @@
   de: Gasisolierte Schaltanlage (GIS)
   short: Switchgear enclosed in earthed metal tubes filled with insulating gas, traditionally SF6; far more compact than air-insulated switchgear.
   see: [substation, circuit-breaker]
+
+- id: bundle-conductor
+  en: Bundle conductor
+  de: Bündelleiter
+  short: A phase made of several parallel wires held apart by spacers; it lowers the surface field (less corona) and the reactance.
+  see: [conductor, reactance]
+
+- id: ampacity
+  en: Ampacity (thermal rating)
+  de: Strombelastbarkeit
+  short: The current at which a conductor reaches its highest allowed temperature in given weather.
+  see: [dynamic-line-rating, sag]
+
+- id: dynamic-line-rating
+  en: Dynamic line rating
+  de: Witterungsabhängiger Freileitungsbetrieb (Freileitungsmonitoring)
+  short: Setting a line's limit from measured or forecast weather instead of fixed worst-case assumptions.
+  see: [ampacity]
+
+- id: sag
+  en: Sag
+  de: Durchhang
+  short: The vertical distance between the attachment points of a span and the lowest point of the conductor; it grows as the conductor warms.
+  see: [ampacity, htls]
+
+- id: insulator
+  en: Insulator string
+  de: Isolatorkette
+  short: Discs or a composite rod holding a live conductor on an earthed tower; dimensioned by its creepage distance.
+  see: [conductor]
+
+- id: earth-wire
+  en: Earth wire
+  de: Erdseil
+  short: The wire at the top of a tower that shields the phases from lightning; often carries optical fibres (OPGW).
+  see: [auto-reclosing]
+
+- id: corona
+  en: Corona
+  de: Korona
+  short: Ionisation of the air at the surface of a conductor where the field is too strong; causes loss, noise and radio interference.
+  see: [bundle-conductor]
+
+- id: charging-current
+  en: Charging current
+  de: Ladestrom
+  short: The current that charges and discharges a line's or cable's capacitance every cycle; large for AC cables.
+  see: [critical-length, cable]
+
+- id: critical-length
+  en: Critical length
+  de: Kritische Länge
+  short: The length at which an AC cable's charging current alone fills its thermal limit.
+  see: [charging-current]
+
+- id: hvdc
+  en: HVDC
+  de: Hochspannungs-Gleichstrom-Übertragung (HGÜ)
+  short: Transmission with direct current between converter stations; no charging current and a controllable flow.
+  see: [dc, converter-station]
+
+- id: converter-station
+  en: Converter station
+  de: Konverterstation
+  short: The installation that converts AC to DC and back at each end of an HVDC link.
+  see: [hvdc, inverter]
+
+- id: htls
+  en: High-temperature low-sag conductor (HTLS)
+  de: Hochtemperaturleiterseil
+  short: A conductor with a low-expansion core that can run hotter, and so carry more current, without sagging further.
+  see: [sag, ampacity]

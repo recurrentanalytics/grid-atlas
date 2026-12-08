@@ -566,3 +566,94 @@
   status: excerpt
   supports: "In force since 11 March 2024; Article 13 restricts the putting into operation of new electrical switchgear using fluorinated gases, starting in 2026 for medium voltage and reaching switchgear of 145 kV and above by 2032; global warming potential of SF6 24,300. Confirmed via search excerpts (European Commission, Finnish Environment Institute, a Polish regulator FAQ); EUR-Lex was not reachable from the build environment."
 
+
+- id: ieee738
+  type: standard
+  authors: IEEE
+  year: 2012
+  title: "IEEE Std 738-2012: Standard for Calculating the Current-Temperature Relationship of Bare Overhead Conductors"
+  publisher: IEEE, New York
+  status: to-check
+  supports: "Steady-state heat balance of an overhead conductor: Joule heating plus solar gain equals convective plus radiative cooling; forced and natural convection; dependence on wind speed and angle."
+
+- id: atlite-dlr
+  type: code
+  authors: Contributors to atlite
+  year: 2026
+  title: "atlite, function line_rating and convert_line_rating in atlite/convert.py"
+  publisher: GitHub, PyPSA/atlite
+  edition: master at commit 7b76a2c
+  url: https://github.com/PyPSA/atlite/blob/master/atlite/convert.py
+  accessed: 2026-12-08
+  status: checked
+  supports: "Implementation of the IEEE 738 heat balance used in the explorer: air properties at film temperature, forced convection as the larger of two Reynolds-number correlations, natural convection, radiation with Stefan-Boltzmann, solar gain; the larger of forced and natural convection is used."
+
+- id: pypsaeur-dlr
+  type: code
+  authors: Contributors to PyPSA-Eur
+  year: 2026
+  title: "PyPSA-Eur dynamic line rating: scripts/build_line_rating.py and config lines.dynamic_line_rating"
+  publisher: GitHub, PyPSA/pypsa-eur
+  edition: v2026.11.1 (commit b9f1ef4)
+  url: https://github.com/PyPSA/pypsa-eur/blob/master/scripts/build_line_rating.py
+  accessed: 2026-12-08
+  status: checked
+  supports: "Conductor diameter 0.0218 m, maximum conductor temperature 353 K (80 °C), emissivity and absorptivity 0.8, resistance scaled to 80 °C with temperature coefficient 0.00403; rating per sub-conductor times bundle size and number of parallel circuits; underground lines excluded; dynamic_line_rating activate false by default, correction_factor 0.95."
+
+- id: kiessling2003
+  type: book
+  authors: Kiessling, F.; Nefzger, P.; Nolasco, J. F.; Kaintzyk, U.
+  year: 2003
+  title: "Overhead Power Lines: Planning, Design, Construction"
+  publisher: Springer, Berlin
+  status: to-check
+  supports: "Suspension and tension towers; typical spans; Al/St conductor designations; bundle conductors and corona; earth wires, shielding and back flashover; composite insulators; parabolic sag approximation, conductor creep and elastic elongation; high-temperature low-sag conductors."
+
+- id: iec60815
+  type: standard
+  authors: IEC
+  year: 2008
+  title: "IEC TS 60815-1: Selection and dimensioning of high-voltage insulators intended for use in polluted conditions. Part 1: Definitions, information and general principles"
+  publisher: International Electrotechnical Commission, Geneva
+  status: to-check
+  supports: "Insulators dimensioned by specific creepage distance according to the voltage and the site pollution severity class."
+
+- id: tennet-freileitungen
+  type: report
+  authors: TenneT TSO
+  year: 2015
+  title: "Freileitungen im Bau"
+  publisher: TenneT TSO GmbH, Bayreuth
+  url: https://netztransparenz.tennet.eu/fileadmin/user_upload/Company/Publications/Corporate_Brochures/Freileitungen_im_Bau.pdf
+  status: excerpt
+  supports: "Donaumast, Tonnenmast and Einebenenmast as the widespread tower types in Germany (search excerpt; the brochure itself was not opened)."
+
+- id: suedlink
+  type: web
+  authors: Bundesnetzagentur
+  year: 2025
+  title: "Milestone: SuedLink power line fully approved (press release, 10 October 2025)"
+  publisher: Bundesnetzagentur, Bonn
+  url: https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/EN/2025/20251010_SL.html
+  status: excerpt
+  supports: "SuedLink: underground HVDC links of 2 GW each at 525 kV between northern and southern Germany. Confirmed via search excerpts (Bundesnetzagentur, Prysmian, NKT); the Bundesnetzagentur site was not reachable from the build environment."
+
+- id: bbplg
+  type: law
+  authors: Bundestag
+  year: 2015
+  title: "Bundesbedarfsplangesetz (BBPlG), § 3: Vorrang der Erdverkabelung for marked DC projects"
+  publisher: Bundesgesetzblatt
+  url: https://www.gesetze-im-internet.de/bbplg/
+  status: to-check
+  supports: "Priority for underground cables on the DC projects marked E in the federal requirements plan, including SuedLink and SuedOstLink."
+
+- id: bnetza-nep-nova
+  type: report
+  authors: Bundesnetzagentur
+  year: 2024
+  title: "Bedarfsermittlung 2023-2037/2045: Bestätigung Netzentwicklungsplan Strom"
+  publisher: Bundesnetzagentur, Bonn
+  url: https://www.netzentwicklungsplan.de/
+  status: to-check
+  supports: "NOVA principle (Netzoptimierung vor Verstärkung vor Ausbau); weather-dependent operation of overhead lines (Freileitungsmonitoring) as an optimisation measure."

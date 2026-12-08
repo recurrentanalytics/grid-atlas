@@ -1,0 +1,176 @@
+id: lines-cables
+n: 6
+title: "Anatomy III: lines and cables"
+subtitle: Why overhead lines look the way they do, what limits how much they carry, and when a cable or direct current is the better choice
+
+intro: |
+  Between the substations of chapter 5 run the lines: steel towers, insulator strings and bundles of aluminium wire, or cables buried in a trench. In a grid model a line is two numbers, a reactance and a capacity. This chapter opens up both.
+
+  The explorer has three views. **Tower** is a schematic extra-high-voltage tower; click its parts. **Heat and sag** computes the temperature of one conductor from the current and the weather, and how far the wire sags as it warms. **Cable or line** shows why an AC cable cannot be very long.
+
+  **The explorer is a teaching model.** The heat balance follows the standard method that PyPSA-Eur uses for dynamic line rating, with the wind square to the line and the sun square to the wire. The sag drawing uses an assumed span and treats the wire as a parabola that lengthens with temperature.
+
+why: |
+  **Why does it matter?** The capacity of a line is not a property of the wire alone. It is set by how hot the wire may get, and therefore by the weather; by how far it may sag towards the ground; and, for long connections, by physics that favours overhead lines over cables and direct current over alternating current. These choices decide what a new connection costs, how long it takes to approve, and how much it can carry on a hot, still afternoon.
+
+modelSummary: |
+  PyPSA-Eur represents each AC line by a standard type chosen from its voltage: four-wire bundles of Al/St 240/40 for all lines at 380 and 400 kV [@pypsaeur-config]. Its capacity is fixed, scaled down to approximate N-1 security, unless dynamic line rating is switched on [@pypsaeur-dlr]. DC connections are separate, freely controllable links [@pypsaeur-config].
+
+sections:
+  - id: job
+    title: What a line has to do
+    lede: Carry a lot of power a long way, safely, cheaply and for decades.
+    scenario: { label: The tower, preset: tower }
+    layers:
+      simple: |
+        A transmission line has a simple job: move power from one substation to the next with as little loss as possible, without ever touching anything it should not. Almost every feature of an overhead line serves one of three needs. The conductors must carry the current without overheating. The live parts must stay far enough from the tower, the ground and each other that no spark can jump. And the whole structure must survive wind, ice, lightning and heat for many decades.
+
+        Air is the cheapest insulator there is, and it cools the wires for free. That is why most of the transmission grid hangs in the open on towers rather than lying in the ground.
+      engineer: |
+        Losses rise with the square of the current, so for a given power a higher voltage means lower current and far lower losses. With the resistance of the standard 380 kV bundle, 0.03 Ω per km per phase, carrying 1,000 MW over 100 km loses about 21 MW, roughly two percent [@pypsa-linetypes] [@derived]. The same power at 110 kV would need more than three times the current, and losses grow with its square [@derived].
+
+        The other electrical property of a line is its series reactance, 0.246 Ω per km for that bundle [@pypsa-linetypes]. Reactance, not resistance, decides how power divides between parallel paths in an AC network (chapter 2).
+      model: |
+        A PyPSA line has a resistance, a reactance, a capacitance and a thermal limit, each per unit length times the line's length [@pypsa-linetypes]. PyPSA-Eur takes line lengths from OpenStreetMap geometries and assigns the type by voltage [@pypsaeur-config]. Losses are approximated in the optimisation by default (chapter 4).
+
+  - id: towers
+    title: Towers, circuits and corridors
+    lede: Six phases on one row of towers, and a cleared strip below.
+    scenario: { label: The tower, preset: tower }
+    layers:
+      simple: |
+        The tower in the explorer is a **Danube tower** (Donaumast), named after an early line along the Danube. It is one of the shapes you see most often on the German extra-high-voltage grid [@tennet-freileitungen]. It carries two independent **circuits**, one on each side, each made of three phases. If one circuit is switched off, the other keeps running.
+
+        Click the parts. The earth wire sits at the top, the crossarms hold the phases apart, and every phase hangs from an insulator string. Below the line runs a corridor, the right of way, kept free of tall trees.
+      engineer: |
+        Towers are either suspension towers, which only carry the weight of the conductors, or tension towers, which anchor the conductors at angles, crossings and line ends and must resist their full pull [@kiessling2003]. Other common shapes are the barrel tower (Tonnenmast), with three levels of arms, and the single-level tower (Einebenenmast), lower but wider [@tennet-freileitungen].
+
+        Tower height follows from the sag of the conductors at their hottest, the required clearance to the ground and the distances between phases. Span lengths on extra-high-voltage lines are typically a few hundred metres [@kiessling2003].
+      model: |
+        A grid map counts circuits, not towers: a double-circuit line is two parallel lines between the same buses. PyPSA-Eur reads the number of circuits from OpenStreetMap tags and sets each line's num_parallel accordingly, which multiplies its capacity and divides its impedance [@pypsaeur-docs] [@pypsa-linetypes].
+
+  - id: conductors
+    title: Conductors and bundles
+    lede: Aluminium for lightness, steel for strength, four wires for each phase.
+    scenario: { label: Bundle conductor, preset: conductor }
+    layers:
+      simple: |
+        Overhead conductors are made of aluminium strands wound around a steel core. Aluminium conducts a little worse than copper but is much lighter, which matters when the wire hangs from towers hundreds of metres apart. The steel core carries the mechanical load.
+
+        On extra-high-voltage lines each phase is a [[bundle-conductor|bundle]] of several wires held apart by spacers. Click the bundle in the explorer. The tower carries six phases of four wires each [@derived].
+      engineer: |
+        The designation Al/St 240/40 means 240 mm² of aluminium around 40 mm² of steel; its outer diameter is 21.8 mm [@kiessling2003] [@pypsaeur-dlr].
+
+        Bundling has two benefits. The electric field at the surface of a single thin wire at extra-high voltage would be strong enough to ionise the air around it, the **corona** effect, which causes losses, crackling noise and radio interference. Spaced wires act electrically like one conductor of much larger diameter and keep the surface field lower [@kiessling2003]. The same effect lowers the inductance: the four-wire 380 kV type has a reactance of 0.246 Ω per km against 0.39 Ω per km for a single wire at 110 kV [@pypsa-linetypes].
+      model: |
+        The PyPSA library offers three four-wire 380 kV types: Al/St 240/40 with a thermal limit of 2.58 kA, Al/St 490/64 with 3.84 kA, and a high-temperature conductor type (HTLS) with 4.0 kA [@pypsa-linetypes]. PyPSA-Eur uses the first by default [@pypsaeur-config]. Swapping it is the cheapest way to test reconductoring in a model.
+
+  - id: insulators
+    title: Insulators and clearances
+    lede: Holding the wire without letting the current reach the tower.
+    scenario: { label: Insulator strings, preset: insulator }
+    layers:
+      simple: |
+        Every phase hangs from an **insulator string**: a chain of glass or porcelain discs, or a single rod of silicone rubber, that holds the conductor while keeping it electrically separated from the earthed steel. Click the insulators in the explorer.
+
+        The higher the voltage, the longer the string, because a spark must not be able to jump from the wire to the tower, even in heavy rain, fog or when the surface is dirty. For the same reason the phases are held far apart, and the conductors must keep a minimum distance from the ground, trees and buildings.
+      engineer: |
+        Flashover along an insulator usually follows its surface, not the air gap, once moisture and pollution form a conductive film. Insulators are therefore dimensioned by their creepage distance, the path length along the surface, which is chosen in proportion to the voltage and the pollution class of the site [@iec60815]. The ribbed shape of discs and sheds lengthens that path without lengthening the string.
+
+        Composite insulators of glass-fibre rods with silicone sheds are lighter and shed water better than ceramic ones, and are now common on new lines [@kiessling2003].
+      model: |
+        Insulation does not appear in PyPSA-Eur. It matters indirectly: clearance is what limits sag, and sag is one of the reasons a line has a thermal limit at all (sections below).
+
+  - id: earthwire
+    title: The earth wire and lightning
+    lede: A wire at the very top that carries no current until lightning strikes.
+    scenario: { label: Earth wire, preset: earthwire }
+    layers:
+      simple: |
+        The thin wire on the tip of the tower is the **earth wire** (Erdseil). It carries no power. It catches lightning before it reaches the phase conductors and leads the current through the towers into the ground.
+
+        If lightning does hit a phase, the insulator flashes over and the line trips, as you saw in chapter 5. Most such faults are gone after a fraction of a second, so the breakers reclose automatically.
+      engineer: |
+        The earth wire shields the phases within a protective angle below it; towers are earthed so that a strike does not raise the tower so high in voltage that the insulators flash over from the tower side, called a back flashover [@kiessling2003]. Earth wires on modern lines commonly contain optical fibres (OPGW), which carry the operator's protection and communication signals between substations.
+      model: |
+        Lightning, wind and ice are hazards, and this atlas leaves hazard modelling for later. In PyPSA-Eur a line is either in the network or, in a contingency analysis, removed; how it fails is not represented.
+
+  - id: rating
+    title: What limits the current
+    lede: A line can carry as much current as it can lose heat.
+    scenario: { label: Standard conditions, preset: rating }
+    layers:
+      simple: |
+        Current heats the wire, and so does the sun. Wind and the surrounding air cool it, and a warm wire also radiates heat away. The wire settles at the temperature where heat in equals heat out. The [[ampacity|thermal limit]] is the current at which that temperature reaches the design limit.
+
+        Open **Heat and sag** in the explorer. The bars show the heat balance of one wire; the curve shows how hot it gets as the current rises. Under the standard assumption of a hot, sunny day with a light breeze, one wire reaches its limit at about 625 A [@derived].
+      engineer: |
+        The steady-state heat balance is $I^2 R(T_s) + q_s = q_c + q_r$, with Joule heating, solar gain $q_s$, convective cooling $q_c$ and radiative cooling $q_r$ per metre of conductor [@ieee738]. The explorer follows the implementation in atlite, used by PyPSA-Eur: diameter 21.8 mm, emissivity and absorptivity 0.8, a design temperature of 80 °C and a resistance that rises by 0.403 % per kelvin [@atlite-dlr] [@pypsaeur-dlr].
+
+        With an air temperature of 35 °C, a crosswind of 0.6 m/s and sunshine of 900 W/m², the model gives 625 A per wire, close to the 645 A per wire of the PyPSA line type [@derived] [@pypsa-linetypes]. With four wires per phase that is about 1,650 MVA per circuit [@derived].
+      model: |
+        PyPSA-Eur's static line capacity is $s_{nom} = \sqrt{3}\, I_{nom} V_{nom}$ times the number of parallel circuits, so 1,698 MVA for one 380 kV circuit of the standard type [@pypsa-linetypes] [@derived]. In the optimisation only 70 % of it may be used, a margin that stands in for N-1 security [@pypsaeur-config].
+
+  - id: weather
+    title: Weather and dynamic line rating
+    lede: On a cold, windy night the same wire carries more than twice as much.
+    scenario: { label: Winter night, preset: winter }
+    layers:
+      simple: |
+        Static ratings assume bad cooling weather all year. But wind is a powerful coolant. Try the **Winter night** preset: at 0 °C, a wind of 4 m/s and no sun, one wire can carry about 1,440 A before it reaches its limit, 2.3 times the standard rating [@derived]. Now set the wind to zero and the sun to full: the rating falls to about 445 A [@derived].
+
+        **Dynamic line rating** (Freileitungsmonitoring) uses measured or forecast weather to raise the limit when conditions allow. It helps most exactly when the wind blows hard, which is also when wind farms produce most and lines are most loaded.
+      engineer: |
+        Convection dominates: the cooling grows roughly with the square root of the wind speed at low Reynolds numbers, and it depends strongly on the angle between wind and line [@ieee738]. The explorer assumes wind square to the line, the most favourable case. Without wind the model switches to natural convection, which removes far less heat [@atlite-dlr].
+
+        German transmission operators use weather-dependent ratings on many lines as part of the grid optimisation that precedes reinforcement, known as the NOVA principle [@bnetza-nep-nova].
+      model: |
+        PyPSA-Eur can compute hourly line ratings from weather data with atlite, using the IEEE 738 balance per wire and the same conductor parameters, then multiply by 0.95 as a safety correction [@pypsaeur-dlr]. The option is off by default, and underground lines are excluded [@pypsaeur-dlr]. For a typhoon or heat-wave study this is the hook that links weather to transmission capacity.
+
+  - id: sag
+    title: Sag on a hot day
+    lede: A warm wire is a longer wire, and a longer wire hangs lower.
+    scenario: { label: Hot afternoon, preset: hot }
+    layers:
+      simple: |
+        Metal expands as it warms. A span of conductor several hundred metres long becomes a little longer, and because it hangs between fixed points, it sags lower. The lower drawing in the explorer shows one span. Raise the current and watch the conductor drop towards the dashed clearance line.
+
+        That is the second reason for the temperature limit. Above it, the wire may come too close to the ground, to trees or to a road, and a flashover to anything below becomes possible.
+      engineer: |
+        For a parabolic span of length $L$ and sag $f$, the conductor length is $S \approx L + 8f^2/(3L)$ [@kiessling2003]. A small change in $S$ produces a large change in $f$. In the explorer, a 400 m span with an assumed sag of 11 m at 10 °C sags by about 14.2 m at 80 °C, from thermal expansion alone [@assume] [@derived]. Real conductors also stretch elastically as tension falls, which partly offsets this, and creep slowly over the years [@kiessling2003].
+
+        High-temperature low-sag conductors (HTLS) use cores of composite or special alloys with low expansion, so they can run hotter without sagging further [@kiessling2003].
+      model: |
+        Sag does not appear in PyPSA-Eur. It is built into the design temperature: the 80 °C limit of the dynamic rating is a sag limit as much as a material limit [@pypsaeur-dlr].
+
+  - id: cables
+    title: Underground cables
+    lede: Invisible, but full of capacitance.
+    scenario: { label: Cable or line, preset: cable }
+    layers:
+      simple: |
+        A cable puts the conductor inside a thick layer of solid insulation, surrounded by an earthed metal screen. That is what lets it lie in the ground or under the sea. But it turns the cable into a long capacitor: the conductor and the screen are two electrodes very close together.
+
+        With alternating current, that capacitor charges and discharges fifty times a second. This [[charging-current|charging current]] flows even when no power is delivered, and it uses up part of the cable's thermal limit. Open **Cable or line**: the usable share of the cable falls with length until, at the critical length, the charging current alone fills the cable [@derived].
+      engineer: |
+        In the PyPSA library a 110 kV cable has a capacitance of 135 nF per km, against 9 nF per km for a 110 kV overhead line [@pypsa-linetypes]. The charging current per phase is $I_c = \omega C V / \sqrt{3}$, so 2.7 A per km for the cable and 0.18 A per km for the line [@derived]. With a thermal limit of 526 A, the cable is filled by its own charging current after about 195 km if fed from one end [@pypsa-linetypes] [@derived].
+
+        Long AC cables therefore need shunt reactors at the ends, and at intermediate points, to absorb the charging current [@oeding2016]. Cables also cost several times more per km than overhead lines, are harder to repair and cool less well than wires in open air [@oeding2016].
+      model: |
+        PyPSA-Eur keeps an underground flag on each line from OpenStreetMap but assigns the line type by voltage alone, so an AC cable gets the overhead type's parameters [@pypsaeur-config]. The flag is used to exclude cables from dynamic line rating [@pypsaeur-dlr].
+
+  - id: hvdc
+    title: Direct current
+    lede: No charging, no reactance, but a converter station at each end.
+    scenario: { label: Cable or line, preset: cable }
+    layers:
+      simple: |
+        With direct current ([[hvdc|HVDC]]) there is no alternation, so a cable's capacitance charges once and then stays charged. The dashed green line in the explorer shows the result: the whole thermal limit is usable at any length. That is why long sea cables and long underground links use direct current.
+
+        The price is a **converter station** at each end, which turns AC into DC and back. Converters are large and expensive, so DC pays off only over long distances or under water. A second advantage is control: unlike an AC line, whose flow follows physics, the power on a DC link is set by its operators.
+      engineer: |
+        Germany's large north-south DC corridors are being built mostly as underground cables. SuedLink, for example, connects Schleswig-Holstein with Bavaria and Baden-Württemberg with two links of 2 GW each at 525 kV [@suedlink] [@bbplg]. Modern links use voltage source converters (VSC), which can also supply or absorb reactive power at each end and support the AC grid around them [@oeding2016].
+
+        DC links also connect synchronous areas that are not in step with each other, such as the Nordic and Baltic systems with continental Europe (chapter 3).
+      model: |
+        PyPSA-Eur models DC connections as links with a controllable flow between $-1$ and $+1$ times their capacity [@pypsaeur-config]. They do not appear in the power-flow equations of the AC lines. In the sector-coupled configuration their losses are represented by an efficiency of 98 % plus 97.7 % per 1,000 km [@pypsaeur-config].

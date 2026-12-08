@@ -1,0 +1,59 @@
+- q: Why does each phase of an extra-high-voltage line consist of a bundle of several wires?
+  options:
+    - So that a broken wire does not interrupt the line.
+    - To lower the electric field at the surface and the line's reactance.
+    - Because a single wire that thick could not be manufactured.
+    - To carry the three phases on fewer towers.
+  answer: 1
+  explain: |
+    Spaced wires act like one conductor of larger diameter, which reduces corona and inductance [@kiessling2003].
+
+- q: What sets the thermal limit of an overhead line?
+  options:
+    - The voltage of the line.
+    - The highest conductor temperature allowed, which depends on the current and the weather.
+    - The strength of the insulators.
+    - The size of the transformers at either end.
+  answer: 1
+  explain: |
+    The limit is the current at which Joule heating and sunshine balance convective and radiative cooling at the design temperature [@ieee738].
+
+- q: When does dynamic line rating allow the most extra current?
+  options:
+    - On hot, still, sunny afternoons.
+    - On cold, windy nights.
+    - When the line is lightly loaded.
+    - It always allows the same margin.
+  answer: 1
+  explain: |
+    Wind is the strongest coolant; cold air and no sun add to it [@ieee738].
+
+- q: Why does a hot conductor come closer to the ground?
+  options:
+    - The insulators stretch.
+    - The tower bends in the heat.
+    - The conductor expands, and a slightly longer wire between fixed points sags much lower.
+    - The current pulls the wire down magnetically.
+  answer: 2
+  explain: |
+    In a parabolic span a small change in conductor length causes a large change in sag [@kiessling2003].
+
+- q: Why can an AC cable not be arbitrarily long?
+  options:
+    - Its resistance is far higher than that of an overhead line.
+    - Its capacitance draws a charging current that grows with length and fills up its thermal limit.
+    - The insulation melts beyond a certain length.
+    - Cables cannot be joined.
+  answer: 1
+  explain: |
+    The charging current per km of a cable is many times that of an overhead line [@pypsa-linetypes] [@derived].
+
+- q: How does PyPSA-Eur represent an HVDC connection?
+  options:
+    - As an AC line with very low reactance.
+    - As a controllable link whose flow is chosen by the optimisation.
+    - It ignores DC connections.
+    - As a transformer.
+  answer: 1
+  explain: |
+    DC connections are links with a flow between minus and plus their capacity, outside the AC power-flow equations [@pypsaeur-config].
