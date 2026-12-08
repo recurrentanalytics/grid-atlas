@@ -29,6 +29,7 @@ export interface Chapter {
 export interface Reading {
   title: string; subtitle: string; needs: string[]; html: string; minutes: number;
   toc: { id: string; title: string }[]; further: { src: string; note: string }[];
+  meta?: { when: string; where: string; kind: string; order: number; chapters: number[]; hook: string };
 }
 
 export interface SectionChapter { n: number; title: string; subtitle: string; intro: string; why: string; modelSummary: string; sections: Section[] }
@@ -116,12 +117,13 @@ export function describeLocation(where: string): { label: string; href: string }
   if (q) return { label: `Ch. ${+q[1]}, check question ${+q[2] + 1}`, href: `#/ch/${+q[1]}/check` };
   const intro = where.match(/^ch(0[2-9]|1\d)\./);
   if (intro) return { label: `Ch. ${+intro[1]}, introduction`, href: `#/ch/${+intro[1]}` };
-  const rd = where.match(/^read\/(ch(\d\d)|story)(?:#([\w-]+))?/);
+  const rd = where.match(/^read\/(ch(\d\d)|story|case-[\w-]+)(?:#([\w-]+))?/);
   if (rd) {
     const r = content.reads[rd[1]];
     const sec = rd[3] && rd[3] !== 'start' && rd[3] !== 'further' ? r?.toc.find((t) => t.id === rd[3]) : null;
-    const base = rd[1] === 'story' ? '#/story' : `#/ch/${+rd[2]}/read`;
-    const name = rd[1] === 'story' ? 'The whole story' : `Ch. ${+rd[2]}, reading`;
+    const isCase = rd[1].startsWith('case-');
+    const base = rd[1] === 'story' ? '#/story' : isCase ? `#/case/${rd[1].slice(5)}` : `#/ch/${+rd[2]}/read`;
+    const name = rd[1] === 'story' ? 'The whole story' : isCase ? `Case: ${r?.title}` : `Ch. ${+rd[2]}, reading`;
     return { label: `${name}${sec ? `: ${sec.title.replace(/<[^>]+>/g, '')}` : rd[3] === 'further' ? ': read further' : ''}`, href: sec ? `${base}/${sec.id}` : base };
   }
   const g = where.match(/^glossary\/([\w-]+)/);

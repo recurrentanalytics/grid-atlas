@@ -273,7 +273,6 @@ for (const file of fs.existsSync(READ_DIR) ? fs.readdirSync(READ_DIR).filter((f)
   const front = fm ? yaml.load(fm[1]) : {};
   const body = fm ? rawAll.slice(fm[0].length) : rawAll;
   if (!front.title) err(where, 'missing title');
-  const presets = SECTION_CHAPTERS[key] || null;
   const html = [];
   const toc = [];
   let words = 0;
@@ -313,12 +312,29 @@ for (const file of fs.existsSync(READ_DIR) ? fs.readdirSync(READ_DIR).filter((f)
       html.push(`<aside class="rbox rbox-${kind}"><div class="rbox-h">${head}</div>${compile(`${where}#${section}`, inner.join('\n'))}</aside>`);
       continue;
     }
-    const ex = line.match(/^::explore\s+([\w-]+)\s*\|\s*(.+)$/);
+    if (line.trim() === '::timeline') {
+      flush();
+      const items = [];
+      for (i++; i < lines.length && lines[i].trim() !== '::'; i++) {
+        if (!lines[i].trim()) continue;
+        const m = lines[i].match(/^\s*([^|]+?)\s*\|\s*(.+)$/);
+        if (!m) { err(where, `bad timeline line: ${lines[i]}`); continue; }
+        words += m[2].split(/\s+/).length;
+        items.push(`<li><span class="tl-when">${m[1]}</span><div class="tl-what">${compile(`${where}#${section}`, m[2], { inline: true })}</div></li>`);
+      }
+      if (i >= lines.length) err(where, 'unclosed timeline');
+      html.push(`<ol class="timeline">${items.join('')}</ol>`);
+      continue;
+    }
+    const ex = line.match(/^::explore\s+(?:(ch\d\d):)?([\w-]+)\s*\|\s*(.+)$/);
     if (ex) {
       flush();
-      if (!presets) err(where, 'this chapter has no explorer presets');
-      else if (!presets.includes(ex[1])) err(where, `unknown explorer preset ${ex[1]}`);
-      html.push(`<figure class="rfig" data-preset="${ex[1]}"><div class="rfig-host"></div><figcaption><button class="btn rfig-open" type="button">Open the explorer here</button><span class="rfig-cap">${compile(`${where}#${section}`, ex[2], { inline: true })}</span></figcaption></figure>`);
+      const [, chKey, preset, caption] = ex;
+      const stageKey = chKey || key;
+      const pre = SECTION_CHAPTERS[stageKey];
+      if (!pre) err(where, `no explorer presets for ${stageKey}`);
+      else if (!pre.includes(preset)) err(where, `unknown explorer preset ${stageKey}:${preset}`);
+      html.push(`<figure class="rfig" data-stage="${stageKey}" data-preset="${preset}"><div class="rfig-host"></div><figcaption><button class="btn rfig-open" type="button">Open the explorer here</button><span class="rfig-cap">${compile(`${where}#${section}`, caption, { inline: true })}</span></figcaption></figure>`);
       continue;
     }
     chunk.push(line);
@@ -335,6 +351,7 @@ for (const file of fs.existsSync(READ_DIR) ? fs.readdirSync(READ_DIR).filter((f)
     title: front.title, subtitle: front.subtitle || '',
     needs: (front.needs || []).map((x, i) => compile(`${where}.needs[${i}]`, x, { inline: true })),
     html: html.join('\n'), toc, minutes: Math.max(1, Math.round(words / 200)), further,
+    ...(key.startsWith('case-') ? { meta: { when: front.when || '', where: front.where || '', kind: front.kind || '', order: front.order ?? 99, chapters: front.chapters || [], hook: compile(`${where}.hook`, front.hook || '', { inline: true }) } } : {}),
   };
 }
 

@@ -830,7 +830,7 @@
   publisher: ENTSO-E, Brussels
   url: https://www.entsoe.eu/publications/blackout/28-april-2025-iberian-blackout/
   status: excerpt
-  supports: "Blackout of Spain and Portugal on 28 April 2025; inability to control overvoltage a key factor among several; shunt reactor capacity available but not activated; protection tripped plants; recommendations on voltage control, protection and monitoring. Restoration up to 16 hours in some regions (heise summary). Confirmed via search excerpts (ENTSO-E, pv magazine, heise, Euronews)."
+  supports: "Blackout of Spain and Portugal on 28 April 2025; inability to control overvoltage a key factor among several; shunt reactor capacity available but not activated; protection tripped plants; recommendations on voltage control, protection and monitoring. Restoration up to 16 hours in some regions (heise summary). Collapse at 12:33 CEST; the factual report of October 2025 dates the start of the incident to 12:32:00, when the 400 kV voltage was below 420 kV; voltage fluctuations and oscillations preceded widespread disconnections and a cascade of overvoltage disconnections that the defence plan was not designed to stop; ENTSO-E stated that renewables did not initiate the blackout, the weakness was voltage control; a 49-member expert panel; restoration began within the hour using black-start capable plants and the interconnections that were still running. Confirmed via search excerpts (ENTSO-E, pv magazine, heise, Euronews)."
 
 - id: nc-er2017
   type: law
@@ -850,7 +850,7 @@
   publisher: Union for the Co-ordination of Transmission of Electricity, Brussels
   url: https://www.entsoe.eu/fileadmin/user_upload/_library/publications/ce/otherreports/Final-Report-20070130.pdf
   status: excerpt
-  supports: "On 4 November 2006 the UCTE system split into three areas (West, North-East, South-East) after the disconnection of a 380 kV line in northern Germany; more than 15 million households were disconnected; the main causes were non-fulfilment of the N-1 criterion and insufficient inter-TSO coordination; recommendations on N-1 assessment and TSO coordination. Confirmed from search excerpts of the final and interim reports."
+  supports: "On 4 November 2006 the UCTE system split into three areas (West, North-East, South-East) after the disconnection of a 380 kV line in northern Germany; more than 15 million households were disconnected; the main causes were non-fulfilment of the N-1 criterion and insufficient inter-TSO coordination; recommendations on N-1 assessment and TSO coordination. Trigger: the switching-off of the 380 kV double-circuit line Conneforde-Diele in the E.ON Netz area to let a ship pass, requested by a shipyard and brought forward at short notice; staff assumed N-1 would hold without calculation; first circuit switched off at 21:38, the cascade around 22:10. In the Western area, short of generation, the frequency fell to about 49 Hz and automatic load shedding acted; in the under-frequency areas normal frequency was restored within about 20 minutes. The Western area lacked generation because German wind power from the north belonged to the North-Eastern island. UCTE called it the most severe disturbance in its history by number of TSOs involved and frequency deviation. Line passages for ships at this crossing were routine, planned with the neighbouring TSOs. Confirmed from search excerpts of the final and interim reports."
 
 - id: techdata2025
   type: data
@@ -1182,3 +1182,136 @@
   url: https://vde.com/resource/blob/2346110/70ceee2211ab9bcb493c8e12ca1576d5/fnn-hinweis--regelbarer-ortsnetztransformator--ront----2016--data.pdf
   status: excerpt
   supports: "A regulated local transformer changes its tap under load and so shifts the low-voltage level within limits; this decouples the voltage bands of medium and low voltage, so the low-voltage grid can use more of the band. Seen in search excerpts of the FNN note and of TU Graz and FAU Erlangen papers."
+
+# ---------------------------------------------------------------- case studies
+
+- id: bialek2007
+  type: report
+  authors: Janusz Bialek
+  year: 2007
+  title: "Critical interrelations between ICT and electricity system security: the UCTE blackout of 4 November 2006"
+  publisher: Electricity Policy Research Group, University of Cambridge (presentation)
+  url: https://jbs.cam.ac.uk/wp-content/uploads/2024/01/eprg-original-bialek-web.pdf
+  status: excerpt
+  supports: "In the 2006 split, the Western area had a generation deficit of about 8.9 GW; the frequency drop caused about 10.7 GW of generation to trip. Seen in search excerpts."
+
+- id: carbonbrief2025
+  type: web
+  authors: Carbon Brief
+  year: 2025
+  title: "Q&A: What we do and do not know about the blackout in Spain and Portugal"
+  publisher: Carbon Brief, London
+  url: https://www.carbonbrief.org/qa-what-we-do-and-do-not-know-about-the-blackout-in-spain-and-portugal/
+  status: excerpt
+  supports: "ENTSO-E's timeline of 9 May 2025: presumably a series of generation trips removed about 2.2 GW in southern Spain over 20 seconds from 12:32:57, and the frequency dropped. Seen in search excerpts."
+
+- id: heise2025
+  type: web
+  authors: heise online
+  year: 2025
+  title: "Report: Blackout in Spain and Portugal followed unusual fluctuations"
+  publisher: heise online, Hannover
+  url: https://heise.de/-10725919
+  status: excerpt
+  supports: "At the time of the Iberian blackout about 69 % of Spain's generation was renewable, about 59 % solar and 10 % wind; reporting on the ENTSO-E factual report of October 2025. Seen in search excerpts."
+
+- id: pvmag2026
+  type: web
+  authors: pv magazine
+  year: 2026
+  title: "Entso-E report finds systemic failures behind 2025 Iberian blackout"
+  publisher: pv magazine, Berlin
+  url: https://www.pv-magazine.com/2026/03/23/entso-e-report-finds-systemic-failures-behind-2025-iberian-blackout/
+  status: excerpt
+  supports: "Final report of March 2026: systemic failures in voltage control, reactive power management and regulation; by 12:33:16 disconnections in the Badajoz region removed 727 MW of PV and solar thermal, a further 928 MW in five provinces within two seconds; distribution operators had no access to actual output of generators below 1 MW. Seen in search excerpts."
+
+- id: wetteronline2005
+  type: web
+  authors: WetterOnline
+  year: 2015
+  title: "Schneechaos in Westdeutschland: Hunderttausende ohne Strom (25.11.2005)"
+  publisher: WetterOnline, Bonn
+  url: https://www.wetteronline.de/extremwetter/schneechaos-in-westdeutschland-hunderttausende-ohne-strom-2005-11-25-ms
+  status: excerpt
+  supports: "The heavy wet snow and storm of 25 November 2005 cut power to more than 250,000 people, especially in the Münsterland; described as the largest blackout in the history of the Federal Republic; some residents without power for days. Seen in search excerpts."
+
+- id: tagesspiegel2005
+  type: web
+  authors: Der Tagesspiegel
+  year: 2005
+  title: "Millionen ohne Strom / Netzagentur überprüft Ursachen"
+  publisher: Der Tagesspiegel, Berlin
+  url: https://www.tagesspiegel.de/wirtschaft/millionen-ohne-strom-1403338.html
+  status: excerpt
+  supports: "More than 80 RWE pylons collapsed in the Münsterland under snow and ice; the Bundesnetzagentur examined the causes; operators said a large part of the steel pylons dated from before 1940. Seen in search excerpts."
+
+- id: bz-thomasstahl
+  type: web
+  authors: Berliner Zeitung
+  year: 2006
+  title: "Materialmängel bei Strommasten"
+  publisher: Berliner Zeitung, Berlin
+  url: https://www.berliner-zeitung.de/article/materialmaengel-bei-strommasten-6890
+  status: excerpt
+  supports: "Embrittlement of Thomas steel, used for pylons until the 1970s, contributed substantially to the Münsterland outage; after one member failed, further members broke and the pylon toppled under one-sided tension and torsion from the ice load; the cause analysis ruled out culpable misconduct. Seen in search excerpts."
+
+- id: tepco-faxai2019
+  type: report
+  authors: TEPCO Power Grid
+  year: 2020
+  title: "令和元年台風をこえて (Beyond the typhoons of 2019)"
+  publisher: TEPCO Power Grid, Tokyo
+  url: https://www.tepco.co.jp/toudenhou/pg/1535176_9043.html
+  status: excerpt
+  supports: "Typhoon Faxai (No. 15, September 2019): two 66 kV transmission towers collapsed in the Chiba area; at most about 930,000 customers without power; about 2,000 distribution poles broken. Seen in search excerpts."
+
+- id: enecho-typhoon2020
+  type: web
+  authors: Agency for Natural Resources and Energy (METI)
+  year: 2020
+  title: "「台風」と「電力」: 長期停電から考える電力のレジリエンス"
+  publisher: Ministry of Economy, Trade and Industry, Tokyo
+  url: https://www.enecho.meti.go.jp/about/special/johoteikyo/typhoon.html
+  status: excerpt
+  supports: "Typhoon Faxai: maximum gust of 57.5 m/s observed in Chiba city, a record at many stations; restoration took about 280 hours, far longer than other recent outages, mainly because of damage to distribution lines from fallen trees and poles. Seen in search excerpts."
+
+- id: afp-faxai2019
+  type: web
+  authors: AFP
+  year: 2019
+  title: "Almost 80,000 homes still without power a week after Japan typhoon"
+  publisher: Agence France-Presse, via Arab News
+  url: https://arabnews.com/node/1555086
+  status: excerpt
+  supports: "About a week after Typhoon Faxai, about 78,700 households in Chiba were still without power; TEPCO had admitted its first damage estimate was too optimistic. Seen in search excerpts."
+
+- id: ferc-nerc2021
+  type: report
+  authors: FERC, NERC and Regional Entity staff
+  year: 2021
+  title: "The February 2021 Cold Weather Outages in Texas and the South Central United States"
+  publisher: Federal Energy Regulatory Commission and North American Electric Reliability Corporation, Washington
+  url: https://www.ferc.gov/media/february-2021-cold-weather-outages-texas-and-south-central-united-states-ferc-nerc-and
+  status: excerpt
+  supports: "More than 4.5 million people in Texas lost power, some for as long as four days; 1,045 generating units had 4,124 outages, derates or failures to start; natural gas units were 58 % of them; 81 % of freeze-related outages occurred at temperatures above the units' stated design temperature; ERCOT's manual firm load shed peaked at about 20,000 MW; ERCOT lost on average about 34,000 MW of generation over two days; 28 recommendations. Seen in search excerpts of the report and FERC news release."
+
+- id: spglobal-ercot2021
+  type: web
+  authors: S&P Global
+  year: 2021
+  title: "ERCOT lost almost half of generation capacity in storm, causing 20 GW load shed"
+  publisher: S&P Global Commodity Insights, New York
+  url: https://www.spglobal.com/commodity-insights/en/news-research/latest-news/electric-power/022421-ercot-lost-almost-half-of-generation-capacity-in-storm-causing-20-gw-load-shed
+  status: excerpt
+  supports: "ERCOT runs at a nominal 60 Hz. On 15 February 2021 its frequency fell to a low of 59.302 Hz and stayed below 59.4 Hz for 4 minutes 23 seconds; below 59.4 Hz for 9 minutes generators trip automatically; ERCOT's peak generation outage was about 52,277 MW, about 48.6 % of its capacity. Seen in search excerpts."
+
+- id: bnetza-peaks2025
+  type: report
+  authors: Bundesnetzagentur and Bundeskartellamt
+  year: 2025
+  title: "Study of electricity price peaks during dunkelflaute periods in 2024"
+  publisher: Bundesnetzagentur, Bonn
+  url: https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/EN/2025/20251021_Preisspitzen.html
+  status: excerpt
+  supports: "Day-ahead price peaked at 936 EUR/MWh for the hour 17:00 to 18:00 on 12 December 2024; of 1,464 delivery hours examined, 35 exceeded 300 EUR/MWh, 34 of them on 5 to 7 November and 11 and 12 December 2024; the 2024 average was about 79 EUR/MWh; available lignite and hard coal plants were fully used in the expensive hours; about 3.4 GW of market capacity remained in the most expensive hour; no evidence of anti-competitive behaviour. Seen in search excerpts and SMARD."
+

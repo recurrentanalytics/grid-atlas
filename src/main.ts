@@ -3,6 +3,7 @@ import { renderHome } from './views/home';
 import { renderChapter1 } from './views/chapter1';
 import { renderSectionChapter, lazyStage, type SectionChapterConfig } from './views/sectionChapter';
 import { renderReading } from './views/reading';
+import { renderCases } from './views/cases';
 import { STAGES } from './stages';
 import { renderGlossary } from './views/glossary';
 import { renderSources } from './views/sources';
@@ -25,11 +26,12 @@ function route() {
   const reading = isCh && (n === 0 || parts[2] === 'read');
   // a chapter's reading text is its own view; the explorer, journey and check tabs share another
   const key = reading ? `read${n}` : isCh ? `ch${n}` : parts[0] || 'home';
-  const nav = isCh ? `ch${n}` : ['glossary', 'sources', 'about', 'story'].includes(key) ? key : 'home';
+  const nav = isCh ? `ch${n}` : key === 'case' ? 'cases' : ['glossary', 'sources', 'about', 'story', 'cases'].includes(key) ? key : 'home';
   document.querySelectorAll<HTMLAnchorElement>('#mainnav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === nav));
 
-  const sub = reading ? parts.slice(n === 0 ? 2 : 3) : isCh ? parts.slice(2) : parts.slice(1);
-  if (current && current.key === key && current.handle.update) { current.handle.update(sub); return; }
+  const sub = reading ? parts.slice(n === 0 ? 2 : 3) : isCh ? parts.slice(2) : key === 'case' ? parts.slice(2) : parts.slice(1);
+  const viewKey = key === 'case' ? `case/${parts[1]}` : key;
+  if (current && current.key === viewKey && current.handle.update) { current.handle.update(sub); return; }
   current?.handle.destroy?.();
   view.className = '';
   view.innerHTML = '';
@@ -38,13 +40,15 @@ function route() {
   const ck = `ch${String(n).padStart(2, '0')}`;
   if (reading) handle = renderReading(view, ck, sub);
   else if (key === 'story') handle = renderReading(view, 'story', sub);
+  else if (key === 'case') handle = renderReading(view, `case-${parts[1]}`, sub);
+  else if (key === 'cases') renderCases(view);
   else if (n === 1) handle = renderChapter1(view, sub);
   else if (isCh && STAGES[ck]) handle = renderSectionChapter(view, sub, { key: ck as SectionChapterConfig['key'], stageLabel: STAGES[ck].label, createStage: lazyStage(STAGES[ck].load) });
   else if (key === 'glossary') handle = renderGlossary(view, parts[1]);
   else if (key === 'sources') handle = renderSources(view, parts[1]);
   else if (key === 'about') renderAbout(view);
   else renderHome(view);
-  current = { key, handle };
+  current = { key: viewKey, handle };
 }
 
 window.addEventListener('hashchange', route);

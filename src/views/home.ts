@@ -1,7 +1,7 @@
 // Home: the learning path laid out on two scales, space (house to continent) and time (milliseconds to years).
 import { content } from '../content';
 import { store } from '../ui/store';
-import { LAST_KEY, readHref, readTitle } from './reading';
+import { LAST_KEY, readHref, readTitle, CASE_ORDER } from './reading';
 
 const SPACE = ['House', 'Street', 'Town', 'Region', 'Country', 'Synchronous area'];
 const TIME = ['Milliseconds', 'Seconds', 'Minutes', 'Hours', 'Years'];
@@ -74,6 +74,11 @@ export function renderHome(root: HTMLElement) {
             <div class="card-foot">${c.status === 'built' ? `${content.reads[`ch${String(c.n).padStart(2, '0')}`] ? `<a class="btn primary" href="#/ch/${c.n}/read">Read</a> ` : ''}<a class="btn" href="#/ch/${c.n}">${c.n === 1 ? 'Journey' : 'Explorer'}</a>` : '<span class="soon">Planned</span>'}</div>
           </article>`).join('')}
       </div>
+    </section>
+    <section class="chapters home-cases">
+      <h2>Anatomy of an event</h2>
+      <p class="muted">Real events told step by step, from an ice storm and a typhoon to a continental blackout, each tying several chapters together. <a href="#/cases">All case studies</a></p>
+      <div class="case-strip">${CASE_ORDER().map((k) => { const r = content.reads[k]; return `<a class="case-chip" href="${readHref(k)}"><span class="case-when">${r.meta!.when}</span><strong>${r.title}</strong><span class="case-where">${r.meta!.where}</span></a>`; }).join('')}</div>
     </section>`;
 
   // link hover between chart and cards

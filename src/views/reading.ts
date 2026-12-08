@@ -1,6 +1,6 @@
 // Reading view: the long-form text of a chapter (content/read/<key>.md), with a table of contents,
 // sidenotes, a depth control and explorers embedded as figures.
-// Routes: #/ch/<n>/read[/<heading>], #/ch/0[/<heading>], #/story[/<heading>]
+// Routes: #/ch/<n>/read[/<heading>], #/ch/0[/<heading>], #/story[/<heading>], #/case/<id>[/<heading>]
 import { content, sourceById, formatSource } from '../content';
 import { store } from '../ui/store';
 import { STAGES } from '../stages';
@@ -19,8 +19,10 @@ const getDepth = (): Depth => { const d = store.get(DEPTH_KEY); return d === 'st
 
 /** The reading order: the whole story, then chapters 0 to 13. */
 export const READ_ORDER = ['story', ...Array.from({ length: 14 }, (_, i) => `ch${String(i).padStart(2, '0')}`)];
+/** Case studies, in their own order. */
+export const CASE_ORDER = () => Object.keys(content.reads).filter((k) => k.startsWith('case-')).sort((a, b) => content.reads[a].meta!.order - content.reads[b].meta!.order);
 export const readHref = (key: string, anchor?: string) => {
-  const base = key === 'story' ? '#/story' : key === 'ch00' ? '#/ch/0' : `#/ch/${+key.slice(2)}/read`;
+  const base = key === 'story' ? '#/story' : key.startsWith('case-') ? `#/case/${key.slice(5)}` : key === 'ch00' ? '#/ch/0' : `#/ch/${+key.slice(2)}/read`;
   return anchor ? `${base}/${anchor}` : base;
 };
 export const readTitle = (key: string) => content.reads[key]?.title ?? '';
@@ -36,15 +38,18 @@ export function renderReading(root: HTMLElement, key: string, parts: string[]) {
   const r = content.reads[key];
   root.className = 'reading';
   if (!r) { root.innerHTML = '<p class="loading">This reading text is not written yet.</p>'; return {}; }
-  const n = key === 'story' ? null : +key.slice(2);
-  const idx = READ_ORDER.indexOf(key);
-  const prev = READ_ORDER[idx - 1], next = READ_ORDER[idx + 1];
-  const kicker = key === 'story' ? 'Overview' : `Chapter ${n}`;
+  const isCase = key.startsWith('case-');
+  const n = key === 'story' || isCase ? null : +key.slice(2);
+  const order = isCase ? CASE_ORDER() : READ_ORDER;
+  const idx = order.indexOf(key);
+  const prev = order[idx - 1], next = order[idx + 1];
+  const kicker = key === 'story' ? 'Overview' : isCase ? `Case study · ${r.meta!.when}` : `Chapter ${n}`;
+  const caseHead = isCase ? `<div class="case-meta"><span>${r.meta!.where}</span><span class="case-kind">${r.meta!.kind}</span><span class="case-chs">Chapters involved: ${r.meta!.chapters.map((c) => `<a href="${readHref(`ch${String(c).padStart(2, '0')}`)}">${c}</a>`).join(' ')}</span></div>` : '';
   store.set(LAST_KEY, key);
 
   root.innerHTML = `
     <div class="ch-head read-head">
-      <div class="ch-title"><span class="ch-num">${kicker} · reading, about ${r.minutes} min</span><h1>${r.title}</h1>${r.subtitle ? `<p class="ch-sub">${r.subtitle}</p>` : ''}</div>
+      <div class="ch-title"><span class="ch-num">${kicker} · reading, about ${r.minutes} min</span><h1>${r.title}</h1>${r.subtitle ? `<p class="ch-sub">${r.subtitle}</p>` : ''}${caseHead}</div>
       ${n && n > 0 ? `<div class="tabs" role="tablist">${tabsFor(n)}</div>` : ''}
     </div>
     <div class="read-grid">
@@ -63,7 +68,7 @@ export function renderReading(root: HTMLElement, key: string, parts: string[]) {
         ${r.further.length ? `<h2 id="r-read-further" tabindex="-1">Read further</h2><ul class="further">${r.further.map((f) => { const s = sourceById.get(f.src)!; return `<li><div class="further-ref"><a href="#/sources/${s.id}">[${s.n}]</a> ${formatSource(s)}${s.url ? ` <a class="ext" href="${s.url}" target="_blank" rel="noopener">link</a>` : ''}</div><div class="further-note">${f.note}</div></li>`; }).join('')}</ul>` : ''}
         <nav class="read-next" aria-label="Reading order">
           ${prev ? `<a class="btn" href="${readHref(prev)}">&#8592; ${readTitle(prev)}</a>` : '<span></span>'}
-          ${next ? `<a class="btn primary" href="${readHref(next)}">${readTitle(next)} &#8594;</a>` : '<a class="btn" href="#/">Back to the atlas</a>'}
+          ${next ? `<a class="btn primary" href="${readHref(next)}">${readTitle(next)} &#8594;</a>` : isCase ? '<a class="btn" href="#/cases">All case studies</a>' : '<a class="btn" href="#/">Back to the atlas</a>'}
         </nav>
       </article>
     </div>`;
@@ -99,9 +104,10 @@ export function renderReading(root: HTMLElement, key: string, parts: string[]) {
       if (live?.fig === fig) { close(); return; }
       close();
       const host = fig.querySelector('.rfig-host') as HTMLElement;
-      host.className = `rfig-host sec-chapter ch${n}`;
+      const sk = fig.dataset.stage || key;
+      host.className = `rfig-host sec-chapter ch${+sk.slice(2)}`;
       host.innerHTML = '<section class="stage"></section>';
-      const stage = lazyStage(STAGES[key].load)(host.firstElementChild as HTMLElement);
+      const stage = lazyStage(STAGES[sk].load)(host.firstElementChild as HTMLElement);
       stage.applyPreset(fig.dataset.preset!);
       fig.classList.add('live');
       btn.textContent = 'Close the explorer';
