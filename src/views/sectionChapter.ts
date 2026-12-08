@@ -7,7 +7,7 @@ import { renderQuiz } from './quiz';
 
 /** The interactive part of a chapter: it must accept the scenario presets named in the chapter's sections. */
 export interface Stage { applyPreset(name: string, play?: boolean): void; destroy(): void }
-export interface SectionChapterConfig { key: 'ch02' | 'ch03' | 'ch04' | 'ch05' | 'ch06' | 'ch07' | 'ch08' | 'ch09'; stageLabel: string; createStage: (host: HTMLElement) => Stage }
+export interface SectionChapterConfig { key: 'ch02' | 'ch03' | 'ch04' | 'ch05' | 'ch06' | 'ch07' | 'ch08' | 'ch09' | 'ch10'; stageLabel: string; createStage: (host: HTMLElement) => Stage }
 
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 

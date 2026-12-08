@@ -1,0 +1,184 @@
+id: transition
+n: 10
+title: The transition
+subtitle: What changes when wind, sun, heat pumps and electric cars arrive, and why storage, flexibility and long north-south corridors are the answers
+
+intro: |
+  The previous chapters described the grid as it works today. This one looks at what is changing. Demand moves from oil and gas to electricity, through heat pumps and electric cars. Supply moves from a few large power stations to wind and sun that come and go with the weather. And the two move apart in space: the wind blows in the north, many of the large consumers sit in the south.
+
+  The explorer has three views. **New loads** stacks heat pumps and electric cars on a winter day. **Storage week** runs a whole week of a system with the 2030 wind and solar targets, with a battery and flexible demand you can size [@eeg-4]. **North to south** splits that week into two regions joined by a limited grid, and lets you add HVDC links like SuedLink.
+
+  **The explorer is a teaching model.** Weather profiles, load, the split between north and south, and most sizes are assumed. The heat pump efficiency and the charging parameters follow PyPSA-Eur.
+
+why: |
+  **Why does it matter?** Every one of these changes moves the hours and places in which the grid is stressed. A future system is not short of energy on average; it is short of power in particular hours and of transport capacity along particular corridors. That is exactly what a capacity-expansion model like PyPSA-Eur is built to find, and what a hazard model must know before it asks which assets matter most.
+
+modelSummary: |
+  PyPSA-Eur's sector-coupled configuration adds heat pumps with a temperature-dependent COP [@pypsaeur-cop], electric cars that can shift their charging and feed back to the grid [@pypsaeur-config], batteries with up to six hours and hydrogen stores with up to a week of storage at full power [@pypsaeur-config], and lets the optimiser expand transmission lines [@pypsaeur-config]. It then decides how much of each to build, for every region and hour, at least total cost.
+
+sections:
+  - id: changes
+    title: Four changes at once
+    lede: More demand, different supply, in different places, through power electronics.
+    scenario: { label: Today's winter day, preset: today }
+    layers:
+      simple: |
+        Germany aims for 215 GW of solar and 115 GW of onshore wind by 2030 [@eeg-4]. At the end of 2025 there were about 117 GW of solar and 68 GW of onshore wind [@bnetza-eeg2025]. At the same time, heating and transport are moving to electricity.
+
+        That changes the grid in four ways. **Demand grows**, and grows most in cold hours. **Supply follows the weather**, so the gap between them, the [[residual-load|residual load]], swings hour by hour. **Generation moves**: wind to the coasts and the sea, solar onto millions of roofs. And **power electronics replace spinning machines**, which changes how the system holds its frequency (chapter 3).
+
+        The **New loads** view starts with today's winter day. Add heat pumps and cars with the sliders.
+      engineer: |
+        Offshore wind is targeted at 30 GW by 2030 under the offshore wind act [@windseeg]. The default capacities of the **Storage week** view, 215 GW of solar and 145 GW of wind, follow these targets [@eeg-4] [@windseeg].
+
+        The fourth change, from synchronous machines to inverters, is mostly a question of control rather than capacity: grid-forming inverters, synthetic inertia and fast frequency response can provide what the turbines did, but they have to be specified and paid for (chapter 3).
+      model: |
+        PyPSA-Eur represents the targets either as fixed capacities or lets the optimiser choose capacities under a CO₂ cap [@pypsaeur-config]. Inertia and voltage control are outside its linear model, so the fourth change does not appear in its results [@pypsa-optvars].
+
+  - id: heatpumps
+    title: Heat pumps and the cold
+    lede: The colder it is, the more heat a home needs and the less efficiently the heat pump makes it.
+    scenario: { label: A cold snap, preset: cold }
+    layers:
+      simple: |
+        A [[heat-pump|heat pump]] moves heat from the outside air into the house. It delivers more heat than the electricity it uses: the ratio is its [[cop|coefficient of performance]], the COP.
+
+        Two things go wrong at the same time in a cold snap. The house loses more heat, so it needs more. And the heat pump has to lift the heat over a larger temperature gap, so its COP falls. Electricity demand rises much faster than the cold. Drag the temperature down and watch the orange band.
+      engineer: |
+        PyPSA-Eur computes the COP of an air-source heat pump from a regression on the temperature lift ΔT between sink and source [@pypsaeur-cop] [@staffell2012]:
+
+        $$\text{COP} = 6.81 - 0.121\,\Delta T + 0.000630\,\Delta T^2$$
+
+        With a supply temperature of 55 °C, the COP falls from about 2.6 at +10 °C to about 2.1 at 0 °C and 1.6 at -10 °C [@pypsaeur-config] [@derived]. In the explorer each home loses an assumed 0.2 kW of heat per kelvin below 15 °C [@assume]. With 6 million heat pumps their peak rises from about 17 GW at -5 °C to about 28 GW at -12 °C [@derived].
+
+        Lower supply temperatures, from larger radiators or floor heating, raise the COP in every hour, which is why renovation and heat pumps belong together.
+      model: |
+        PyPSA-Eur builds hourly COP profiles from the same weather data as its wind and solar profiles, so cold, still hours appear together in the model as they do in reality [@pypsaeur-config] [@pypsaeur-cop]. Heat demand is also weather-driven, so a model year chosen without a cold spell underestimates the peak.
+
+  - id: cars
+    title: Electric cars in the evening
+    lede: When everyone plugs in after work, the evening peak grows.
+    scenario: { label: Heat pumps and cars, preset: newloads }
+    layers:
+      simple: |
+        An electric car needs a few kilowatt hours a day for an ordinary commute, which a home charger delivers in less than an hour. That is little energy. The problem is timing: if every car starts charging when its owner gets home, the charging lands on the evening peak.
+
+        In the default case, heat pumps and 15 million cars raise the day's energy by under a third, but the peak by almost half [@derived]. Peaks, not energy, size the grid.
+      engineer: |
+        The explorer assumes 6 kWh per car and day and 11 kW chargers, the charging rate PyPSA-Eur uses [@assume] [@pypsaeur-config]. Unmanaged, the charging follows the arrival times, which peak in the early evening; at -5 °C the national peak rises from 67 GW to about 99 GW [@derived].
+
+        In a low-voltage street the effect is sharper. A street of homes is designed for a diversified peak of a few kilowatts per home; a single wallbox draws more than that on its own, and neighbours come home at the same time [@assume].
+      model: |
+        PyPSA-Eur splits electric cars into a part that charges as it plugs in and a part that can shift its charging, by default half of the fleet, with every flexible car at least 80 % full at seven in the morning [@pypsaeur-config]. Cars can also feed back to the grid if vehicle-to-grid is switched on, which it is by default [@pypsaeur-config].
+
+  - id: smart
+    title: Shifting the peak away
+    lede: The same energy at a different time needs much less grid.
+    scenario: { label: Smart charging, preset: smart }
+    layers:
+      simple: |
+        Most cars stand still for twelve hours overnight. With **[[smart-charging|smart charging]]** they charge in the hours when demand is lowest, and a well-insulated house can be heated a little earlier and coast through the peak.
+
+        Switch both on. The energy is the same, but the peak falls from about 99 GW to about 80 GW [@derived]. Flexibility does not save energy; it saves grid and power-station capacity.
+      engineer: |
+        Germany made this a rule for the distribution grid. Since 2024, new heat pumps, private wallboxes and batteries above 4.2 kW are **[[controllable-device|controllable consumption devices]]**: the distribution operator may dim them to a guaranteed 4.2 kW when the local grid is at risk, and their owners pay lower grid fees in return [@bnetza-14a].
+
+        Smart charging and dimming answer two different questions. The first follows a price or a national signal; the second protects one transformer. Both need a smart meter or a control box at the home (chapter 7).
+      model: |
+        In PyPSA-Eur the flexible part of the fleet is a store attached to the grid by a charger link, so the optimiser decides when to charge [@pypsaeur-config]. Like all its flexibility, this is perfect: no forecast errors, no comfort constraints beyond the morning state of charge.
+
+  - id: residual
+    title: Residual load
+    lede: Demand minus wind and sun is what the rest of the system must cover.
+    scenario: { label: A sunny summer week, preset: summer }
+    layers:
+      simple: |
+        Switch to the **Storage week** view. Green is wind and solar that is used, white is demand. On a sunny summer week the midday solar output is far larger than demand, and the yellow surplus has nowhere to go: it is [[curtailment|curtailed]]. At night the red band appears: firm plants have to run.
+
+        Demand minus wind and solar is the **[[residual-load|residual load]]**. It can be strongly negative at noon and strongly positive a few hours later. Everything else in the system, storage, flexible demand, imports and power plants, exists to fill that gap.
+      engineer: |
+        The week is a copper plate: no grid limits, no trade with neighbours [@assume]. Without storage, the summer week curtails about 4.4 TWh and still needs about 1.9 TWh from firm plants, at a peak of about 43 GW [@derived].
+
+        Real systems also export and import. Weather systems are hundreds of kilometres wide, so neighbours help each other most when their weather differs, which is one reason the European grid is being strengthened.
+      model: |
+        A capacity-expansion model evaluates exactly this curve, region by region and hour by hour, and builds storage, transmission or firm plants until filling it is cheapest [@pypsaeur-solve].
+
+  - id: battery
+    title: Batteries move hours
+    lede: A battery turns the noon surplus into evening supply.
+    scenario: { label: Batteries in summer, preset: battery }
+    layers:
+      simple: |
+        Add a battery and watch the purple bands. It charges from the noon surplus and discharges in the evening and at night. In the summer week, a battery of 40 GW for four hours cuts the energy from firm plants by more than half [@derived].
+
+        A battery has two sizes: its **power**, how fast it can charge and discharge, and its **energy**. Their ratio is its **[[storage-duration|duration]]**. Four hours is enough to move solar from noon to the evening, because the cycle repeats every day.
+      engineer: |
+        The battery in the explorer has an assumed round-trip efficiency of 90 % and starts the week half full [@assume]. It is operated greedily: charge whenever there is surplus, discharge whenever there is a deficit, which is what a price-following battery does on a day with one clear solar trough.
+
+        Batteries also provide the fast services of chapter 8, frequency containment and restoration reserves, and they do so faster than any thermal plant.
+      model: |
+        PyPSA-Eur models a battery as an energy store with separate charger and discharger links, so power and energy are sized independently [@pypsaeur-config]. The electricity-only default limits batteries to six hours at full power [@pypsaeur-config].
+
+  - id: dunkelflaute
+    title: The dark doldrums
+    lede: Some weeks have neither wind nor sun, and batteries run empty on the first evening.
+    scenario: { label: A winter week, preset: dunkel }
+    layers:
+      simple: |
+        In winter there are weeks when a high-pressure system parks over Europe: little wind, little sun, cold weather. Germans call it **[[dunkelflaute|Dunkelflaute]]**, the dark doldrums. In the winter week of the explorer it lasts three days.
+
+        The same battery that helped so much in summer barely changes anything: it is empty after the first evening and there is no surplus to refill it. The peak need for firm plants stays the same [@derived]. Drag the battery duration to its maximum of three days: even then it covers only part of the gap [@derived].
+      engineer: |
+        Bridging days needs a different kind of store, **[[long-duration-storage|long-duration storage]]**. Hydrogen made by electrolysis in sunny or windy hours, kept in salt caverns and burnt in turbines, can store energy for weeks, but less than half of the electricity comes back [@assume].
+
+        The alternative is **[[firm-capacity|firm capacity]]**: plants that can run whatever the weather, used only a few hundred hours a year. Hydro reservoirs, biomass and gas turbines that later burn hydrogen are the candidates. In the explorer the winter week needs about 78 GW of firm backup at its peak, whatever the battery [@derived].
+      model: |
+        PyPSA-Eur allows hydrogen stores of up to 168 hours at full power, and iron-air batteries of up to 100 hours in its storage options [@pypsaeur-config]. Which one it builds depends on the weather years it is run with: a single mild year can hide the need for long storage, which is why studies use several weather years [@assume].
+
+  - id: flexibility
+    title: Kinds of flexibility
+    lede: Shift in time, shift in space, or keep a plant in reserve.
+    scenario: { label: Flexible demand, preset: flex }
+    layers:
+      simple: |
+        **[[flexibility|Flexibility]]** is anything that helps match supply and demand when the weather does not. There are four kinds. **Storage** shifts energy in time. **Flexible demand** shifts consumption in time: cars, heat pumps, industry. **Grids** shift energy in space, to where it is needed. **Dispatchable plants** produce when nothing else does.
+
+        Try the flexible demand slider in the summer week. Moving a share of each day's demand towards the hours with most sun does much of what a battery does, without building one [@derived].
+      engineer: |
+        Each kind works on a different time scale. Batteries and smart charging cover hours. Heat stores and flexible industry cover hours to a day. Long-duration stores and interconnection with different weather cover days to weeks. Seasonal gaps, between a sunny summer and a dark winter, can only be closed by firm plants, seasonal stores or overbuilding [@assume].
+
+        The market of chapter 9 is how they are coordinated: low and negative prices at noon are the signal to charge and consume, scarcity prices on still evenings the signal to discharge.
+      model: |
+        A cost-minimising model compares all four kinds on one scale, cost per unit of residual load covered, and its nodal prices tell each flexible asset when to act [@pypsa-duals].
+
+  - id: corridor
+    title: The north and the south
+    lede: Wind blows where few people live; industry sits where little wind blows.
+    scenario: { label: North and south, preset: corridor }
+    layers:
+      simple: |
+        In Germany most wind turbines stand in the north and at sea, while much of the demand, and the large industrial sites, are in the south and west. On a windy day, power has to travel hundreds of kilometres.
+
+        The **North to south** view splits the winter week. When the wind blows, the north has a surplus and the south a deficit. The grid between them can carry only so much: once it is full, the north curtails wind and the south starts gas plants at the same time. In the default case that happens in about half the hours of the week [@derived].
+      engineer: |
+        Within one bidding zone this shows up as congestion and redispatch (chapter 8), with costs of several billion euros a year in Germany [@smard-cm2023]. Strengthening existing lines comes first under the NOVA principle: monitor and upgrade before you build [@bnetza-nep-nova].
+
+        The transfer limit of 8 GW and the shares of wind, solar and load in the north are assumptions [@assume].
+      model: |
+        In PyPSA-Eur the grid can be expanded in the optimisation; the default setting lets the total line volume grow as far as it pays [@pypsaeur-config]. With a coarse clustering, the north-south bottleneck may sit inside one region and stay invisible (chapter 7) [@pypsaeur-cluster].
+
+  - id: suedlink
+    title: Why build HVDC
+    lede: A controllable, buried highway straight through the country.
+    scenario: { label: Add SuedLink, preset: suedlink }
+    layers:
+      simple: |
+        **SuedLink** consists of two [[hvdc|high-voltage direct current]] links of 2 GW each, from Schleswig-Holstein to Baden-Württemberg and Bavaria [@suedlink]. Add the same HVDC capacity in the explorer and watch the blue band: the link runs at full power through most windy hours, and both curtailment and backup fall [@derived].
+
+        Why direct current? Over long distances an AC cable would use up its capacity charging itself (chapter 6), so long buried lines must be DC. And a DC link carries exactly the power it is told to, instead of spreading like AC power over every parallel path, so it relieves the overloaded AC lines directly.
+      engineer: |
+        SuedLink runs at 525 kV, entirely as underground cable, under the legal priority for buried DC lines [@suedlink] [@bbplg]. Operation is planned for the end of 2028 [@suedlink]. In the winter week of the explorer, 4 GW of HVDC carries about 340 GWh, which is about 84 full-load hours in one week [@derived].
+
+        The [[converter-station|converter stations]] at each end are the expensive part. They can also hold the voltage at their terminals and help restart the grid, services that a plain AC line cannot offer.
+      model: |
+        PyPSA-Eur represents HVDC as links with a fixed power limit in both directions and a loss per 1000 km, and can expand them in the optimisation like lines [@pypsaeur-config] [@pypsaeur-addelec]. In model results, the full-load hours of a link are a direct reading of its value to the system.

@@ -784,3 +784,63 @@
   de: Engpasserlöse
   short: The price difference between two ends of a full line times the flow; collected by the grid operators.
   see: [nodal-price, congestion]
+
+- id: residual-load
+  en: Residual load
+  de: Residuallast
+  short: Demand minus wind and solar output; what storage, flexibility, imports and firm plants must cover.
+  see: [curtailment, firm-capacity]
+
+- id: dunkelflaute
+  en: Dark doldrums
+  de: Dunkelflaute
+  short: A period of several days with little wind and little sun, usually in winter.
+  see: [residual-load, firm-capacity]
+
+- id: firm-capacity
+  en: Firm capacity
+  de: Gesicherte Leistung
+  short: Capacity that can be relied on whatever the weather, for as long as needed, such as gas or hydrogen turbines or hydro reservoirs.
+  see: [dunkelflaute]
+
+- id: heat-pump
+  en: Heat pump
+  de: Wärmepumpe
+  short: A machine that moves heat from outside air or the ground into a building, delivering two to four times more heat than the electricity it uses.
+  see: [cop]
+
+- id: cop
+  en: Coefficient of performance (COP)
+  de: Leistungszahl
+  short: Heat delivered divided by electricity used by a heat pump; it falls as the gap between outdoor and supply temperature grows.
+  see: [heat-pump]
+
+- id: smart-charging
+  en: Smart charging
+  de: Gesteuertes Laden
+  short: Charging electric cars when the grid has room or power is cheap, instead of as soon as they are plugged in.
+  see: [flexibility, controllable-device]
+
+- id: controllable-device
+  en: Controllable consumption device
+  de: Steuerbare Verbrauchseinrichtung
+  short: A heat pump, wallbox or battery that the local grid operator may dim to a guaranteed minimum when the grid is at risk, in return for lower grid fees.
+  see: [smart-charging, dso]
+
+- id: flexibility
+  en: Flexibility
+  de: Flexibilität
+  short: The ability to shift production or consumption in time or space, from storage, flexible demand, grids or dispatchable plants.
+  see: [residual-load, storage-duration]
+
+- id: storage-duration
+  en: Storage duration
+  de: Speicherdauer
+  short: Energy capacity divided by power; how many hours a store can discharge at full power.
+  see: [flexibility, long-duration-storage]
+
+- id: long-duration-storage
+  en: Long-duration storage
+  de: Langzeitspeicher
+  short: Storage that can bridge days or weeks, for example hydrogen in salt caverns, at the price of low round-trip efficiency.
+  see: [storage-duration, dunkelflaute]

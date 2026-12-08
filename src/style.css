@@ -38,6 +38,7 @@ h3 { font-size: 1.02rem; margin-top: 1.4em; color: #c4d0de; }
 #mainnav a { color: var(--muted); padding: 6px 8px; border-radius: 8px; font-size: 0.93rem; white-space: nowrap; }
 #mainnav a:hover { color: var(--text); background: var(--bg2); text-decoration: none; }
 #mainnav a.active { color: var(--text); background: #1b2533; }
+@media (max-width: 1800px) { #mainnav a:not(.active) .nn { display: none; } #mainnav a { padding: 6px 9px; } }
 
 /* ---------------------------------------------------------------- buttons, chips, switches */
 .btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: #172130; color: var(--text); font: inherit; font-size: 0.9rem; cursor: pointer; }
@@ -648,3 +649,9 @@ svg.xs { display: block; flex: none; user-select: none; }
   .mx-controls .ox-wind { flex-basis: 100%; }
 }
 .mx .lx-table td:last-child, .mx .lx-table th { white-space: nowrap; }
+
+/* chapter 10: transition */
+.tx-one.ox-main { display: grid; grid-template-rows: minmax(0, 1fr); }
+.tx-one .fs-chart { min-height: 0; }
+.tx-hl { font-size: 11px; text-anchor: end; paint-order: stroke; stroke: #111821; stroke-width: 3px; }
+@media (max-width: 900px) { .tx-one.ox-main { grid-template-rows: 340px; } }

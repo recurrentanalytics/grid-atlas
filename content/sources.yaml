@@ -29,7 +29,7 @@
   url: https://github.com/PyPSA/pypsa-eur/blob/master/config/config.default.yaml
   accessed: 2026-12-08
   status: checked
-  supports: "Default voltages 220, 300, 330, 380, 400, 500 and 750 kV; standard line types (380 kV: Al/St 240/40 4-bundle); s_max_pu = 0.7 to approximate N-1 security; hourly snapshots of 2013 by default; connection lengths 1.25 times the straight-line distance.; solving.options.transmission_losses set to mode secants by default, so line losses are approximated in the optimisation; renewable: onshore turbine Vestas_V112_3MW, offshore NREL reference turbines of 5.5 MW (AC, DC) and 5 MW (floating), smoothing off, offshore correction_factor 0.8855, capacity_per_sqkm 3 (onwind), 2 (offshore), 5.1 (solar), CORINE inclusion codes with a 1000 m buffer around built-up classes, Natura 2000 exclusion, clip_p_max_pu 0.01, solar slope 35 and azimuth 180 with dc_ac_ratio 1.25; conventional unit_commitment false; 34 default countries (AL, AT, BA, BE, BG, CH, CZ, DE, DK, EE, ES, FI, FR, GB, GR, HR, HU, IE, IT, LT, LU, LV, ME, MK, NL, NO, PL, PT, RO, RS, SE, SI, SK, XK); sector option transmission_efficiency: electricity distribution grid efficiency_static 0.97, DC efficiency_static 0.98 and efficiency_per_1000km 0.977; costs.emission_prices disabled with a CO2 price of 0 by default; co2_budget relative to 1990 with upper values 0.72 (2020), 0.45 (2030), 0.1 (2040), 0.05 (2045)"
+  supports: "Default voltages 220, 300, 330, 380, 400, 500 and 750 kV; standard line types (380 kV: Al/St 240/40 4-bundle); s_max_pu = 0.7 to approximate N-1 security; hourly snapshots of 2013 by default; connection lengths 1.25 times the straight-line distance.; solving.options.transmission_losses set to mode secants by default, so line losses are approximated in the optimisation; renewable: onshore turbine Vestas_V112_3MW, offshore NREL reference turbines of 5.5 MW (AC, DC) and 5 MW (floating), smoothing off, offshore correction_factor 0.8855, capacity_per_sqkm 3 (onwind), 2 (offshore), 5.1 (solar), CORINE inclusion codes with a 1000 m buffer around built-up classes, Natura 2000 exclusion, clip_p_max_pu 0.01, solar slope 35 and azimuth 180 with dc_ac_ratio 1.25; conventional unit_commitment false; 34 default countries (AL, AT, BA, BE, BG, CH, CZ, DE, DK, EE, ES, FI, FR, GB, GR, HR, HU, IE, IT, LT, LU, LV, ME, MK, NL, NO, PL, PT, RO, RS, SE, SI, SK, XK); sector option transmission_efficiency: electricity distribution grid efficiency_static 0.97, DC efficiency_static 0.98 and efficiency_per_1000km 0.977; costs.emission_prices disabled with a CO2 price of 0 by default; electricity.max_hours battery 6 and H2 168, battery and H2 stores extendable; electricity.transmission_limit vopt (line volume optimised without limit); sector: bev_charge_rate 0.011 MW, bev_energy 0.05 MWh, bev_charge_efficiency 0.9, bev_dsm true with bev_dsm_availability 0.5, bev_dsm_restriction_value 0.8 at hour 7, v2g true, land_transport_electric_share 0.2 (2030) to 1 (2050), time_dep_hp_cop true, heat_pump_sink_T_individual_heating 55; co2_budget relative to 1990 with upper values 0.72 (2020), 0.45 (2030), 0.1 (2040), 0.05 (2045)"
 
 - id: xiong2024osm
   type: dataset
@@ -636,7 +636,7 @@
   publisher: Bundesnetzagentur, Bonn
   url: https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/EN/2025/20251010_SL.html
   status: excerpt
-  supports: "SuedLink: underground HVDC links of 2 GW each at 525 kV between northern and southern Germany. Confirmed via search excerpts (Bundesnetzagentur, Prysmian, NKT); the Bundesnetzagentur site was not reachable from the build environment."
+  supports: "SuedLink: two underground HVDC links of 2 GW each, 4 GW in total, at 525 kV, Brunsbüttel to Großgartach and Wilster to Bergrheinfeld; fully approved October 2025; operation planned for the end of 2028 (TransnetBW via zfk). Confirmed via search excerpts (Bundesnetzagentur, Prysmian, NKT); the Bundesnetzagentur site was not reachable from the build environment."
 
 - id: bbplg
   type: law
@@ -926,3 +926,66 @@
   url: https://climate.ec.europa.eu/eu-action/carbon-markets/eu-emissions-trading-system-eu-ets_en
   status: to-check
   supports: "Power plants in the EU must surrender one allowance per tonne of CO2 emitted; the number of allowances is capped and they are traded, so their price enters every fossil plant's marginal cost."
+
+- id: eeg-4
+  type: law
+  authors: Bundestag
+  year: 2023
+  title: "Gesetz für den Ausbau erneuerbarer Energien (EEG 2023), § 4: Ausbaupfad"
+  publisher: gesetze-im-internet.de
+  url: https://www.gesetze-im-internet.de/eeg_2014/__4.html
+  status: excerpt
+  supports: "Installed capacity targets: onshore wind 115 GW in 2030 (69 GW in 2024, 84 GW in 2026, 99 GW in 2028); solar 215 GW in 2030 (172 GW in 2028, 309 GW in 2035); offshore wind by reference to the WindSeeG. Confirmed from search excerpts of the statute and Umweltbundesamt."
+
+- id: windseeg
+  type: law
+  authors: Bundestag
+  year: 2023
+  title: "Gesetz zur Entwicklung und Förderung der Windenergie auf See (WindSeeG), § 1"
+  publisher: gesetze-im-internet.de
+  url: https://www.gesetze-im-internet.de/windseeg/__1.html
+  status: to-check
+  supports: "Target of at least 30 GW of offshore wind capacity in 2030 (not yet confirmed from the statute)."
+
+- id: bnetza-eeg2025
+  type: press
+  authors: Bundesnetzagentur
+  year: 2026
+  title: "Growth in renewable energy in 2025"
+  publisher: Bundesnetzagentur, press release of 8 January 2026
+  url: https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/EN/2026/20260108_EEG.html
+  status: excerpt
+  supports: "End of 2025: about 117 GW solar (16.4 GW added in 2025) and 68.1 GW onshore wind (4.6 GW added), against 115 GW onshore targeted for 2030; total renewable capacity just under 210 GW. Confirmed from search excerpts (Bundesnetzagentur, Clean Energy Wire, Fraunhofer ISE)."
+
+- id: staffell2012
+  type: paper
+  authors: Staffell, I.; Brett, D.; Brandon, N.; Hawkes, A.
+  year: 2012
+  title: "A review of domestic heat pumps"
+  publisher: Energy & Environmental Science 5(11), 9291-9306
+  doi: 10.1039/C2EE22653G
+  url: https://doi.org/10.1039/C2EE22653G
+  status: to-check
+  supports: "Empirical regressions of heat pump COP against the temperature difference between sink and source, for air-source and ground-source heat pumps."
+
+- id: pypsaeur-cop
+  type: code
+  authors: Contributors to PyPSA-Eur
+  year: 2026
+  title: "PyPSA-Eur build_cop_profiles: decentral_heating_cop_approximator.py"
+  publisher: GitHub, PyPSA/pypsa-eur
+  edition: v2026.11.1 (commit b9f1ef4)
+  url: https://github.com/PyPSA/pypsa-eur/blob/master/scripts/build_cop_profiles/decentral_heating_cop_approximator.py
+  accessed: 2026-12-08
+  status: checked
+  supports: "Decentral heat pump COP from Staffell et al. (2012): air source COP = 6.81 - 0.121 dT + 0.000630 dT^2, ground source COP = 8.77 - 0.150 dT + 0.000734 dT^2, with dT the difference between sink outlet and source inlet temperature."
+
+- id: bnetza-14a
+  type: web
+  authors: Bundesnetzagentur
+  year: 2024
+  title: "Integration von steuerbaren Verbrauchseinrichtungen (§ 14a EnWG)"
+  publisher: Bundesnetzagentur, Bonn
+  url: https://www.bundesnetzagentur.de/DE/Vportal/Energie/SteuerbareVBE/start.html
+  status: excerpt
+  supports: "Since 1 January 2024, new heat pumps, private wallboxes and storage with a grid connection above 4.2 kW are controllable consumption devices; the distribution system operator may temporarily dim them when the local grid is at risk, with a guaranteed minimum of 4.2 kW per device, in return for reduced grid fees. Confirmed from search excerpts of the Bundesnetzagentur pages and a dena factsheet."

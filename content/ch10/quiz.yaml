@@ -1,0 +1,79 @@
+- q: Why does heat pump demand rise faster than the drop in outdoor temperature?
+  options:
+    - Because heat pumps switch to resistance heating at night.
+    - Because the house needs more heat and the COP falls at the same time.
+    - Because the grid voltage drops in the cold.
+    - It does not; heat pump demand is constant.
+  answer: 1
+  explain: |
+    Heat loss grows with the temperature difference, and the COP falls as the temperature lift grows [@pypsaeur-cop].
+
+- q: Heat pumps and electric cars raise a day's energy by under a third but its peak by almost half. Why does the peak matter more for the grid?
+  options:
+    - Because grid tariffs are only paid at the peak.
+    - Because lines, transformers and firm plants are sized by the highest power they must carry.
+    - Because energy is free.
+    - Because cars only charge at the peak.
+  answer: 1
+  explain: |
+    Grid equipment and generation capacity are rated in power. Shifting the same energy to other hours needs less of both.
+
+- q: What may a German distribution operator do with a controllable heat pump or wallbox?
+  options:
+    - Switch it off for a whole day without notice.
+    - Dim it temporarily to a guaranteed minimum when the local grid is at risk, in return for lower grid fees.
+    - Sell its electricity on the market.
+    - Nothing; consumers are never controlled.
+  answer: 1
+  explain: |
+    New devices above 4.2 kW must accept dimming to 4.2 kW in exchange for reduced grid fees [@bnetza-14a].
+
+- q: A large four-hour battery halves the backup energy in a sunny summer week. Why does it hardly help in a winter dark doldrums?
+  options:
+    - Batteries do not work in the cold.
+    - It empties on the first evening and there is no surplus to refill it for days.
+    - Its power is too high.
+    - Winter prices are too low.
+  answer: 1
+  explain: |
+    A four-hour store moves energy within a day. Bridging several days without wind or sun needs long-duration storage or firm capacity.
+
+- q: What is the residual load?
+  options:
+    - The load that is left after a blackout.
+    - Demand minus wind and solar output.
+    - The load of the grid's own equipment.
+    - The reserve capacity held by the TSO.
+  answer: 1
+  explain: |
+    Residual load is what storage, flexibility, imports and dispatchable plants must cover in each hour.
+
+- q: Why are SuedLink's lines direct current rather than alternating current?
+  options:
+    - Because DC power is cheaper to generate.
+    - Because a long buried AC cable would use up its capacity on charging current, and a DC link's flow can be set directly.
+    - Because southern Germany uses DC appliances.
+    - Because AC cannot cross rivers.
+  answer: 1
+  explain: |
+    Cable charging limits AC cables to short lengths, and converter control fixes the DC power flow [@suedlink] [@bbplg].
+
+- q: In PyPSA-Eur, how long can a hydrogen store discharge at full power at most by default?
+  options:
+    - Six hours.
+    - One week.
+    - One hour.
+    - One year.
+  answer: 1
+  explain: |
+    The electricity configuration sets max_hours of 168 for hydrogen and 6 for batteries [@pypsaeur-config].
+
+- q: When the north-south transfer limit is reached on a windy day, what happens on each side?
+  options:
+    - Both sides curtail wind.
+    - The north curtails wind while the south starts firm plants, both at the same time.
+    - The south exports to the north.
+    - Nothing; the grid always has room.
+  answer: 1
+  explain: |
+    Within one bidding zone this is congestion, resolved by redispatch at a cost [@smard-cm2023].
