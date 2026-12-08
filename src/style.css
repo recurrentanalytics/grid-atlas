@@ -535,3 +535,47 @@ svg.xs { display: block; flex: none; user-select: none; }
   .lx-table { font-size: 0.76rem; }
   .lx-controls { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
+
+/* ---------------------------------------------------------------- chapter 7: who does what */
+.wx { display: flex; flex-direction: column; height: 100%; min-height: 0; min-width: 0; padding: 10px 14px 8px; gap: 8px; }
+.wx > * { min-width: 0; }
+.wx-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 10px; }
+.wx-canvas { background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 6px; }
+.wx-canvas svg { width: 100%; height: 100%; max-height: 100%; }
+.wx-controls { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 0.85rem; min-height: 0; }
+.wx-controls:empty { display: none; }
+.wx-flows button i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.wx-node { cursor: pointer; }
+.wx-node rect { fill: #172130; stroke: #3a4758; stroke-width: 1.5; }
+.wx-node.grid rect { stroke: #6b7a8e; }
+.wx-node.market rect { fill: #14201b; }
+.wx-node.rules rect { fill: #1a1a28; }
+.wx-node:hover rect { stroke: var(--text); }
+.wx-node.sel rect { stroke: var(--accent); stroke-width: 2.5; }
+.wx-node.dim { opacity: 0.35; }
+.wx-name { fill: var(--text); font-size: 16px; font-weight: 600; text-anchor: middle; pointer-events: none; }
+.wx-de { fill: #8b9aad; font-size: 12.5px; font-style: italic; text-anchor: middle; pointer-events: none; }
+.wx-band { fill: #5a6a7e; font-size: 12px; letter-spacing: 0.12em; font-weight: 700; }
+.wx-edge path { fill: none; stroke-width: 2.2; }
+.wx-edge.dim { opacity: 0.22; }
+.wx-elabel { fill: #b7c3d1; font-size: 13px; text-anchor: middle; paint-order: stroke; stroke: #111821; stroke-width: 4px; stroke-linejoin: round; }
+.wx-tile { cursor: pointer; }
+.wx-tile rect:first-child { stroke: #0b0f14; stroke-width: 1; }
+.wx-tile:hover rect:first-child { stroke: var(--text); stroke-width: 2; }
+.wx-tile.sel rect:first-child { stroke: #fff; stroke-width: 3; }
+.wx-tile.dim { opacity: 0.45; }
+.wx-tid { fill: #0b0f14; font-size: 17px; font-weight: 700; pointer-events: none; }
+.wx-tname { fill: #0b0f14; font-size: 11px; pointer-events: none; opacity: 0.8; }
+.wx-changed { fill: #0b0f14; }
+.wx-dc line { stroke: #e8eef5; stroke-width: 2.2; stroke-dasharray: 6 4; pointer-events: none; }
+.wx-dc.dim { opacity: 0.15; }
+.wx-dclabel { fill: #fff; font-size: 12px; font-weight: 600; text-anchor: middle; paint-order: stroke; stroke: #0b0f14; stroke-width: 4px; pointer-events: none; }
+.wx-key { font-size: 0.85rem; margin: 3px 0; }
+.wx-key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
+@media (max-width: 980px) {
+  .wx { height: auto; }
+  .wx-main { grid-template-columns: minmax(0, 1fr); }
+  .wx-canvas { height: 360px; }
+  .wx-canvas.tall { height: auto; aspect-ratio: 560 / 850; }
+  .wx-eras button { font-size: 0.74rem; padding: 5px 7px; }
+}

@@ -29,7 +29,7 @@
   url: https://github.com/PyPSA/pypsa-eur/blob/master/config/config.default.yaml
   accessed: 2026-12-08
   status: checked
-  supports: "Default voltages 220, 300, 330, 380, 400, 500 and 750 kV; standard line types (380 kV: Al/St 240/40 4-bundle); s_max_pu = 0.7 to approximate N-1 security; hourly snapshots of 2013 by default; connection lengths 1.25 times the straight-line distance.; solving.options.transmission_losses set to mode secants by default, so line losses are approximated in the optimisation; renewable: onshore turbine Vestas_V112_3MW, offshore NREL reference turbines of 5.5 MW (AC, DC) and 5 MW (floating), smoothing off, offshore correction_factor 0.8855, capacity_per_sqkm 3 (onwind), 2 (offshore), 5.1 (solar), CORINE inclusion codes with a 1000 m buffer around built-up classes, Natura 2000 exclusion, clip_p_max_pu 0.01, solar slope 35 and azimuth 180 with dc_ac_ratio 1.25; conventional unit_commitment false"
+  supports: "Default voltages 220, 300, 330, 380, 400, 500 and 750 kV; standard line types (380 kV: Al/St 240/40 4-bundle); s_max_pu = 0.7 to approximate N-1 security; hourly snapshots of 2013 by default; connection lengths 1.25 times the straight-line distance.; solving.options.transmission_losses set to mode secants by default, so line losses are approximated in the optimisation; renewable: onshore turbine Vestas_V112_3MW, offshore NREL reference turbines of 5.5 MW (AC, DC) and 5 MW (floating), smoothing off, offshore correction_factor 0.8855, capacity_per_sqkm 3 (onwind), 2 (offshore), 5.1 (solar), CORINE inclusion codes with a 1000 m buffer around built-up classes, Natura 2000 exclusion, clip_p_max_pu 0.01, solar slope 35 and azimuth 180 with dc_ac_ratio 1.25; conventional unit_commitment false; 34 default countries (AL, AT, BA, BE, BG, CH, CZ, DE, DK, EE, ES, FI, FR, GB, GR, HR, HU, IE, IT, LT, LU, LV, ME, MK, NL, NO, PL, PT, RO, RS, SE, SI, SK, XK); sector option transmission_efficiency: electricity distribution grid efficiency_static 0.97, DC efficiency_static 0.98 and efficiency_per_1000km 0.977"
 
 - id: xiong2024osm
   type: dataset
@@ -63,7 +63,7 @@
   doi: 10.5334/jors.188
   url: https://doi.org/10.5334/jors.188
   status: to-check
-  supports: "PyPSA's component model: Bus, Line, Link, Transformer, Generator, Load, StorageUnit; units MW and MWh; line r and x in ohm; linear power flow with flows set by voltage angle differences over reactance and voltage magnitudes fixed at 1 per unit; full non-linear power flow computing p and q; HVDC as controllable links; application to continental models over a year of hourly snapshots."
+  supports: "PyPSA's component model: Bus, Line, Link, Transformer, Generator, Load, StorageUnit; units MW and MWh; line r and x in ohm; linear power flow with flows set by voltage angle differences over reactance and voltage magnitudes fixed at 1 per unit; full non-linear power flow computing p and q; HVDC as controllable links; application to continental models over a year of hourly snapshots.; linear optimal power flow minimising total system cost; sub-networks: AC networks connected only via links are treated separately in the power flow"
 
 - id: bnetza-mb2024
   type: report
@@ -340,7 +340,7 @@
   url: https://github.com/PyPSA/pypsa-eur/blob/master/scripts/solve_network.py
   accessed: 2026-12-08
   status: checked
-  supports: "Optional operating reserve constraint, off by default: total reserve headroom of all generators in every snapshot at least 2 % of load plus 2 % of renewable output plus a fixed 4000 MW. No inertia or RoCoF constraint in the configuration or solver scripts."
+  supports: "Optional operating reserve constraint, off by default: total reserve headroom of all generators in every snapshot at least 2 % of load plus 2 % of renewable output plus a fixed 4000 MW. No inertia or RoCoF constraint in the configuration or solver scripts.; all snapshots of the year are optimised together with known demand and weather (perfect foresight)"
 
 - id: milano2018
   type: paper
@@ -447,7 +447,7 @@
   url: https://github.com/PyPSA/pypsa-eur/blob/master/scripts/add_electricity.py
   accessed: 2026-12-08
   status: checked
-  supports: "Existing conventional plants from powerplantmatching; efficiencies from the database or estimated by technology and commissioning year; marginal cost = VOM + fuel cost / efficiency; renewable generators with p_max_pu from atlite profiles averaged over each region weighted by available capacity, p_nom_max = capacity density times available area; costs from the technology-data project."
+  supports: "Existing conventional plants from powerplantmatching; efficiencies from the database or estimated by technology and commissioning year; marginal cost = VOM + fuel cost / efficiency; renewable generators with p_max_pu from atlite profiles averaged over each region weighted by available capacity, p_nom_max = capacity density times available area; costs from the technology-data project.; capital costs annualised from investment, lifetime and discount rate"
 
 - id: burton2011
   type: book
@@ -657,3 +657,115 @@
   url: https://www.netzentwicklungsplan.de/
   status: to-check
   supports: "NOVA principle (Netzoptimierung vor Verstärkung vor Ausbau); weather-dependent operation of overhead lines (Freileitungsmonitoring) as an optimisation measure."
+
+- id: pypsaeur-cluster
+  type: code
+  authors: Contributors to PyPSA-Eur
+  year: 2026
+  title: "PyPSA-Eur scripts/cluster_network.py and scripts/build_electricity_demand.py"
+  publisher: GitHub, PyPSA/pypsa-eur
+  edition: v2026.11.1 (commit b9f1ef4)
+  url: https://github.com/PyPSA/pypsa-eur/blob/master/scripts/cluster_network.py
+  accessed: 2026-12-08
+  status: checked
+  supports: "Clusters are distributed to countries and sub-networks (groupby country and sub_network), so buses are never merged across countries or separate AC networks; national demand time series from ENTSO-E combined with OPSD and NESO data to fill gaps."
+
+- id: smard-controlareas
+  type: web
+  authors: Bundesnetzagentur (SMARD)
+  year: 2024
+  title: "SMARD glossary: Control area (Regelzone) and transmission system operators"
+  publisher: Bundesnetzagentur, Bonn
+  url: https://www.smard.de/page/en/wiki-article/5884/205642/control-area
+  status: excerpt
+  supports: "Four control areas, each run by one TSO: 50Hertz (north and east), Amprion (west and southwest, across seven states from Lower Saxony to the Swiss and Austrian borders), TenneT (from the Danish border to the Alps), TransnetBW (most of Baden-Württemberg); grid control cooperation of the four areas; Amprion coordinates load-frequency control for Germany. Confirmed via search excerpts (SMARD, Amprion, Federal Ministry for Economic Affairs)."
+
+- id: bmwe-tennet2026
+  type: web
+  authors: Bundesministerium für Wirtschaft und Energie
+  year: 2026
+  title: "Contract signing for the federal government's entry into TenneT Germany (press release, 3 February 2026)"
+  publisher: BMWE, Berlin
+  url: https://www.bundeswirtschaftsministerium.de/Redaktion/EN/Pressemitteilungen/2026/02/20260203-contract-signing-for-the-federal-government-s-entry-into-tenne-t-germany.html
+  status: excerpt
+  supports: "KfW to acquire 25.1 % of TenneT Germany from TenneT Holding; existing federal stakes via KfW in 50Hertz (20 %) and TransnetBW (24.95 %); in September 2025 TenneT sold 46 % of TenneT Germany to a consortium of APG, GIC and NBIM. Confirmed via search excerpts (BMWE, KfW, Dutch government)."
+
+- id: entsoe-members
+  type: web
+  authors: ENTSO-E
+  year: 2026
+  title: "ENTSO-E member companies; ENTSO-E Annual Report 2025"
+  publisher: ENTSO-E, Brussels
+  url: https://www.entsoe.eu/about/inside-entsoe/members/
+  status: excerpt
+  supports: "40 member TSOs from 36 countries; ENTSO-E drafts network codes, publishes the ten-year network development plan and runs the transparency platform. Confirmed via search excerpts; entsoe.eu was not reachable from the build environment."
+
+- id: entsoe-ukraine2022
+  type: web
+  authors: ENTSO-E
+  year: 2022
+  title: "Continental Europe successful synchronisation with Ukraine and Moldova power systems (press release, 16 March 2022)"
+  publisher: ENTSO-E, Brussels
+  url: https://www.entsoe.eu/news/2022/03/16/continental-europe-successful-synchronisation-with-ukraine-and-moldova-power-systems/
+  status: excerpt
+  supports: "Emergency trial synchronisation of Ukraine and Moldova with Continental Europe on 16 March 2022, following an urgent request; preparation since 2017 with synchronisation originally planned for 2023 (Swissgrid); additional measures by the continental TSOs. Confirmed via search excerpts."
+
+- id: epex-split2018
+  type: web
+  authors: EPEX SPOT
+  year: 2018
+  title: "Press release: split of the German-Austrian bidding zone (1 October 2018)"
+  publisher: EPEX SPOT, Paris
+  url: https://www.epexspot.com/sites/default/files/download_center_files/181001_EPEXSPOT_Press_Release_Split-DE-AT.pdf
+  status: excerpt
+  supports: "The common Germany-Austria-Luxembourg bidding zone was split on 1 October 2018 into Germany-Luxembourg and Austria, with congestion management on the border, at the request of the German and Austrian regulators. Confirmed via search excerpts (EPEX SPOT, JAO, SMARD)."
+
+- id: bdew2025
+  type: report
+  authors: BDEW
+  year: 2025
+  title: "BDEW-Strompreisanalyse Oktober 2025"
+  publisher: Bundesverband der Energie- und Wasserwirtschaft, Berlin
+  url: https://www.bdew.de/media/documents/BDEW_Strompreisanalyse_102025.pdf
+  status: excerpt
+  supports: "Average household electricity price 2025 and its components; network charges including metering about 10.9 ct/kWh, about 28 % of the price. Confirmed via search excerpts (BDEW press material, derived comparison sites)."
+
+- id: eu-dir2019-944
+  type: law
+  authors: European Parliament and Council
+  year: 2019
+  title: "Directive (EU) 2019/944 on common rules for the internal market for electricity"
+  publisher: Official Journal of the European Union
+  url: https://www.legislation.gov.uk/eudr/2019/944/contents
+  status: excerpt
+  supports: "Chapter VI: unbundling of transmission system operators with three models, ownership unbundling (Article 43), independent system operator (Article 44) and independent transmission operator (Articles 46 ff.); certification by the regulator; third-party access; legal and functional unbundling of distribution system operators. Confirmed via search excerpts of the legislation.gov.uk copy; EUR-Lex was not reachable."
+
+- id: aregv
+  type: law
+  authors: Bundesregierung
+  year: 2007
+  title: "Anreizregulierungsverordnung (ARegV) and Bundesnetzagentur information on incentive regulation"
+  publisher: Bundesgesetzblatt; Bundesnetzagentur
+  url: https://www.gesetze-im-internet.de/aregv/
+  status: excerpt
+  supports: "Revenue caps set before each regulation period for every calendar year; regulation periods of five years (section 3) up to the fourth period (electricity from 2024); efficiency benchmarking; decoupling of costs and revenues within a period; the Bundesnetzagentur intends to shorten the period to three years from the fifth period; network charges passed from upper to lower voltage levels. Confirmed via search excerpts; bundesnetzagentur.de was not reachable."
+
+- id: bkv-contract
+  type: report
+  authors: German TSOs; Bundesnetzagentur
+  year: 2024
+  title: "Standard balancing group contract (Standardbilanzkreisvertrag) and MaBiS settlement rules"
+  publisher: 50Hertz, Amprion, TenneT, TransnetBW; Bundesnetzagentur
+  url: https://www.netztransparenz.de/
+  status: excerpt
+  supports: "Every feed-in and withdrawal point belongs to a balancing group in a control area with a balance responsible party (BKV), who must keep it balanced for every quarter hour and submit schedules; deviations are settled as balancing energy at the reBAP imbalance price; settlement rules MaBiS set by the Bundesnetzagentur. Confirmed via search excerpts."
+
+- id: enwg-46
+  type: law
+  authors: Bundestag
+  year: 2005
+  title: "Energiewirtschaftsgesetz (EnWG), section 46: Wegenutzungsverträge"
+  publisher: Bundesgesetzblatt
+  url: https://www.gesetze-im-internet.de/enwg_2005/__46.html
+  status: to-check
+  supports: "Municipal concession contracts for the use of public roads by distribution grids, awarded in a competitive procedure for at most 20 years; transfer of the grid to the new concession holder."

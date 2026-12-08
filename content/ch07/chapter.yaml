@@ -1,0 +1,180 @@
+id: who-does-what
+n: 7
+title: Who does what
+subtitle: Who owns the wires, who sells the electricity, who keeps the balance, and who watches over all of them
+
+intro: |
+  The previous chapters followed electricity through machines. This one follows the organisations behind them. Every piece of the grid has an owner, every kilowatt-hour has a seller and a buyer, and every quarter hour someone is responsible for keeping supply and demand in balance.
+
+  The explorer has three views. **Roles** shows the market roles in Germany and three kinds of flow between them: power, money, and data and rules. **Germany** is a tile map of the federal states, coloured by transmission operator. **Europe** shows the synchronous areas and how they have changed since 2022 [@entsoe-ukraine2022] [@entsoe-baltic2025].
+
+  **The explorer is a simplification.** Real companies often hold several roles at once, and control areas follow networks, not state borders.
+
+why: |
+  **Why does it matter?** The physics of the earlier chapters is the same everywhere. What differs between countries, and changes over time, is who decides. Grid expansion is planned by transmission operators and approved by regulators; the price you pay is split between a competitive market and regulated monopolies; and the boundaries of the synchronous areas are political as much as technical. A grid model encodes some of these choices, such as the bidding zones and the country boundaries, and silently ignores others.
+
+modelSummary: |
+  PyPSA-Eur has no actors. It solves for the cheapest operation and expansion of the whole system as if one planner owned everything, which a perfectly competitive market would also achieve under ideal conditions [@brown2018pypsa]. Countries matter in the model: buses carry a country, clustering never merges buses across countries or across separate AC networks, and demand comes from national ENTSO-E time series [@pypsaeur-cluster].
+
+sections:
+  - id: roles
+    title: Grid, market and rules
+    lede: A regulated monopoly in the middle, a competitive market above, oversight below.
+    scenario: { label: Roles and power flows, preset: roles }
+    layers:
+      simple: |
+        Look at the **Roles** view. The middle row is the grid: power flows from generators through the transmission grid to the distribution grid and on to you. Building a second set of wires next to the first would make no sense, so each grid is a **natural monopoly**, and the state regulates what it may charge.
+
+        The top row is the market. Generators, traders and suppliers compete: you can choose who sells you electricity, but not whose cable it arrives through. The bottom row sets and enforces the rules.
+
+        Switch the flow to **Money** and to **Data and rules**: the three networks look quite different from the power network.
+      engineer: |
+        The separation follows from EU law. Since the internal electricity market directives, network operation is a regulated activity open to all users on equal terms, while generation and supply are open to competition [@eu-dir2019-944]. Third-party access means any supplier may use any grid to reach any customer, paying regulated network charges.
+
+        The key German statute is the Energy Industry Act (Energiewirtschaftsgesetz, EnWG), with ordinances on network access, network charges and incentive regulation below it [@aregv].
+      model: |
+        PyPSA-Eur's cost-minimising optimisation corresponds to a perfectly coordinated system with no market power, no network charges and no separation of roles [@brown2018pypsa]. Its shadow prices at each bus can be read as nodal prices, which is a market design that Germany does not use.
+
+  - id: unbundling
+    title: Unbundling
+    lede: Whoever runs the motorway may not own the lorries.
+    scenario: { label: The transmission operator, preset: unbundling }
+    layers:
+      simple: |
+        Until the liberalisation of the market at the end of the last century, a few large utilities in Germany owned power plants, transmission lines, local grids and customer contracts all at once. A company that owns both the grid and power plants has a reason to keep competitors' plants off its wires.
+
+        [[unbundling|Unbundling]] (Entflechtung) separates the grid from generation and supply. Click the **transmission operator** in the explorer: it carries power but may not produce or sell it.
+      engineer: |
+        EU law offers three models for transmission operators: full ownership unbundling, an independent system operator that runs a grid still owned by an integrated company, and an independent transmission operator, a subsidiary with strict rules on its independence [@eu-dir2019-944]. The regulator certifies which model each operator follows.
+
+        Distribution operators with more than a threshold number of connected customers must be legally and operationally separated from supply, but may remain in the same group, which is why many Stadtwerke have a separate grid company (Netzgesellschaft) [@eu-dir2019-944].
+      model: |
+        Unbundling has no counterpart in PyPSA-Eur, because the model has only one decision-maker. It matters indirectly through data: the transmission operators publish load, generation and grid data on the ENTSO-E platform, which the model uses [@pypsaeur-cluster].
+
+  - id: tso
+    title: The four German transmission operators
+    lede: 50Hertz, Amprion, TenneT and TransnetBW, each with its own control area.
+    scenario: { label: Control areas, preset: germany }
+    layers:
+      simple: |
+        Germany's extra-high-voltage grid is run by four transmission operators, each responsible for one [[control-area|control area]] (Regelzone) [@bnetza-mb2025] [@smard-controlareas]. Open the **Germany** view and click a state.
+
+        **50Hertz** runs the north-east, including Berlin and Hamburg. **TenneT** runs a band from the Danish border to the Alps. **Amprion** runs the west, and **TransnetBW** most of Baden-Württemberg [@smard-controlareas]. Their borders follow the networks of the old regional utilities, not state borders, so several states are shared.
+      engineer: |
+        Each operator keeps the balance in its control area, but since the German grid control cooperation (Netzregelverbund) the four areas are balanced jointly, so that imbalances in opposite directions cancel before any reserve is activated; Amprion coordinates this load-frequency control for Germany [@smard-controlareas].
+
+        Ownership has shifted towards the state. The federal government holds stakes through the development bank KfW: 20 % of 50Hertz, 24.95 % of TransnetBW, and in 2026 it agreed to buy 25.1 % of TenneT Germany [@bmwe-tennet2026].
+      model: |
+        PyPSA-Eur has no control areas; within Germany all buses are part of one AC network and one country [@pypsaeur-cluster]. Since Germany and Luxembourg form a single bidding zone, a model with one price for Germany is closer to the real market than one with four control areas would be [@epex-split2018].
+
+  - id: dso
+    title: Distribution operators and Stadtwerke
+    lede: Several hundred local grid companies, from big-city utilities to village cooperatives.
+    scenario: { label: The distribution operator, preset: dso }
+    layers:
+      simple: |
+        Below the transmission grid, Germany has 851 distribution operators [@bnetza-mb2025]. Some serve millions of customers, many serve a single town. A large share are owned by municipalities, through their [[stadtwerk|Stadtwerke]].
+
+        Your distribution operator is whoever owns the grid in your street. Even if you buy electricity from a supplier in another city, the network charges for your connection go to that local operator. Click the **distribution operator** with the **Money** flow selected.
+      engineer: |
+        The distribution grids are far longer than the transmission grid: about 1.9 million km of circuits against about 37,700 km at transmission level [@bnetza-mb2024]. Municipalities grant the right to lay cables in public roads through concession contracts (Konzessionsverträge), which they put out to competition, typically for up to twenty years; when a concession changes hands, the grid is sold to the new operator [@enwg-46].
+
+        Distribution operators increasingly do what used to be the transmission operators' job: connecting wind and solar, managing congestion and controlling flexible loads such as heat pumps and wallboxes (chapter 9).
+      model: |
+        PyPSA-Eur starts at 220 kV, so distribution grids are absent [@pypsaeur-config]. In the sector-coupled version, a single distribution grid link per bus represents them, with a fixed efficiency of 97 % [@pypsaeur-config].
+
+  - id: balance
+    title: Balancing groups
+    lede: Every kilowatt-hour belongs to someone who must forecast it.
+    scenario: { label: Balance responsibility, preset: balance }
+    layers:
+      simple: |
+        Chapter 3 showed that the grid as a whole must be balanced every second. The market breaks this task into pieces. Every point where power is fed in or taken out belongs to a [[balancing-group|balancing group]] (Bilanzkreis), and each group has a **balance responsible party** that must keep it in balance for every quarter hour [@bkv-contract].
+
+        A supplier forecasts what its customers will use and buys exactly that much. If it gets it wrong, the transmission operator fills the gap with reserves and charges the difference as [[balancing-energy|balancing energy]] (Ausgleichsenergie), which can be expensive [@bkv-contract].
+      engineer: |
+        Balance responsible parties submit schedules (Fahrpläne) for each quarter hour to the transmission operator. After the fact, metered values are compared with the schedules, and deviations are priced with a single imbalance price for all of Germany, the reBAP [@bkv-contract]. The rules for this settlement are set by the Bundesnetzagentur [@bkv-contract].
+
+        The physical reserves of chapter 3 cover the sum of all deviations; the imbalance price passes their cost on to those who caused them.
+      model: |
+        PyPSA-Eur optimises all hours of the year at once with demand and weather known in advance: there are no forecast errors, so there are no imbalances and no balancing energy [@pypsaeur-solve]. Reserve requirements can be added as an optional constraint (chapter 3).
+
+  - id: money
+    title: Where your money goes
+    lede: One bill, three kinds of cost.
+    scenario: { label: Money flows, preset: money }
+    layers:
+      simple: |
+        You pay one bill to your supplier. Click the **customer** with the **Money** flow. The supplier keeps a share for energy and sales, passes the [[network-charges|network charges]] to the distribution operator, and pays taxes and levies to the state.
+
+        For a German household in 2025, network charges including metering were on average about 11 cents per kWh, roughly 28 % of the price [@bdew2025]. Every kilometre of cable and every transformer of the previous chapters is paid for through this item.
+      engineer: |
+        Network charges are cascaded: each voltage level pays the charges of the level above it, so a household connected at low voltage pays a share of all levels down from the transmission grid [@aregv]. Large industrial users connected at high voltage pay much less per kWh, which is one reason their electricity prices are lower.
+
+        Because grid expansion for renewables falls unevenly on regions, network charges differ strongly between areas; Germany has introduced measures to share these costs more widely.
+      model: |
+        PyPSA-Eur includes the annualised investment cost of the lines it builds, but not network charges or taxes, which are transfers rather than costs from the system's point of view [@pypsaeur-addelec].
+
+  - id: regulator
+    title: The regulator
+    lede: Allowed revenue, set years in advance.
+    scenario: { label: The regulator, preset: regulator }
+    layers:
+      simple: |
+        A monopoly could charge whatever it likes. The **Bundesnetzagentur** (Federal Network Agency) prevents that. Click it in the explorer with the **Data and rules** flow. It sets how much revenue each network operator may earn, approves the plans for grid expansion and checks that the market rules are followed.
+
+        Smaller distribution operators active in only one state are regulated by that state's own authority.
+      engineer: |
+        Under incentive regulation, the regulator fixes a [[revenue-cap|revenue cap]] (Erlösobergrenze) for each operator for every year of a regulation period, lasting five years up to the current period [@aregv]. If an operator cuts its costs below the cap, it keeps the difference until the next period; an efficiency benchmark compares operators with each other [@aregv]. The Bundesnetzagentur intends to shorten future periods to three years [@aregv].
+
+        Grid expansion follows a fixed sequence: the transmission operators draft the network development plan, the regulator confirms the needed projects, and parliament adopts them into federal law [@bnetza-nep-nova].
+      model: |
+        A capacity-expansion model like PyPSA-Eur is in effect a tool for the same question the regulator asks: which lines are worth building? The regulated process uses its own market simulations with similar inputs [@bnetza-nep-nova].
+
+  - id: europe
+    title: ENTSO-E and ACER
+    lede: Transmission operators and regulators each have a European club.
+    scenario: { label: Europe today, preset: europe }
+    layers:
+      simple: |
+        Electricity does not stop at borders, so neither can its rules. The transmission operators of Europe cooperate in [[entso-e|ENTSO-E]], which has 40 members from 36 countries [@entsoe-members]. The national regulators cooperate in [[acer|ACER]], an EU agency.
+
+        Open the **Europe** view. Each tile is a country; DC links are drawn as lines. Click Germany to see its DC connections to the Nordic countries.
+      engineer: |
+        ENTSO-E drafts the network codes, which become EU regulations once adopted, such as the system operation guideline cited in chapter 3 [@sogl2017]. It also publishes the ten-year network development plan and runs the transparency platform with load, generation and cross-border flow data for each bidding zone [@entsoe-members].
+
+        Cross-border trade is coupled: a single algorithm clears the day-ahead markets of all coupled bidding zones together, using the available transfer capacities between them.
+      model: |
+        The default PyPSA-Eur configuration covers 34 countries, including the Western Balkans but not Ukraine, Moldova or Türkiye [@pypsaeur-config]. Demand time series come from ENTSO-E data, gap-filled with other sources [@pypsaeur-cluster].
+
+  - id: sync
+    title: Synchronous areas
+    lede: Within an area, every generator turns in step.
+    scenario: { label: Europe today, preset: europe }
+    layers:
+      simple: |
+        A synchronous area is a region where every generator turns at exactly the same frequency (chapter 3). Europe has several [@sogl2017]: **Continental Europe**, by far the largest; the **Nordic** area; **Great Britain**; and **Ireland together with Northern Ireland**. Iceland and Cyprus run on their own.
+
+        Between areas, power can flow only through DC links or converters, because the frequencies are not locked together. Denmark is split: the west belongs to Continental Europe, the east to the Nordic area.
+      engineer: |
+        The size of an area matters for stability. The reference incident that reserves must cover is set per area, 3,000 MW in Continental Europe [@sogl2017]. A larger area spreads any disturbance over more rotating mass (chapter 3).
+
+        Each area is divided into [[bidding-zone|bidding zones]], each with one wholesale price. Germany and Luxembourg share one; Austria was split off as a separate zone in 2018 to limit flows that the grid could not carry [@epex-split2018].
+      model: |
+        PyPSA treats AC networks connected only by DC links as separate sub-networks and computes the power flow in each separately [@brown2018pypsa]; PyPSA-Eur clusters each of them on its own [@pypsaeur-cluster]. That is the model's version of a synchronous area.
+
+  - id: moving
+    title: Borders that move
+    lede: Ukraine and Moldova joined Continental Europe during the war, the Baltic states followed later.
+    scenario: { label: Before 2022, preset: before }
+    layers:
+      simple: |
+        Synchronous areas are not fixed. Choose the first period in the **Europe** view: Ukraine, Moldova and the three Baltic states belonged to the IPS/UPS system together with Russia and Belarus.
+
+        On 16 March 2022, weeks after the Russian invasion, Ukraine and Moldova were synchronised with Continental Europe as an emergency measure [@entsoe-ukraine2022]. On 9 February 2025, Estonia, Latvia and Lithuania followed, after leaving the IPS/UPS system the day before [@entsoe-baltic2025]. Switch the periods to watch the map change.
+      engineer: |
+        The Ukrainian synchronisation had been prepared since 2017 and was planned for later; it was brought forward and carried out with additional safety measures on the continental side [@entsoe-ukraine2022]. For the Baltic states, the switch required new interconnections and the ability to run as an island in the meantime [@entsoe-baltic2025].
+
+        These changes show that synchronous areas are as much a geopolitical as a technical choice.
+      model: |
+        A model built on older data may still show the Baltic states without an AC connection to Poland, or treat them as part of another system. For any study of Eastern Europe, check the vintage of the network data [@xiong2024osm].

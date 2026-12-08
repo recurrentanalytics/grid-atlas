@@ -598,3 +598,69 @@
   de: Hochtemperaturleiterseil
   short: A conductor with a low-expansion core that can run hotter, and so carry more current, without sagging further.
   see: [sag, ampacity]
+
+- id: control-area
+  en: Control area
+  de: Regelzone
+  short: The area in which one transmission operator keeps supply and demand in balance; Germany has four.
+  see: [tso, synchronous-area]
+
+- id: unbundling
+  en: Unbundling
+  de: Entflechtung
+  short: The legal separation of grid operation from generation and supply, so that grid owners cannot favour their own plants or sales.
+  see: [tso, dso]
+
+- id: balancing-group
+  en: Balancing group
+  de: Bilanzkreis
+  short: An accounting unit of feed-ins and withdrawals that its responsible party must keep balanced for every quarter hour.
+  see: [balancing-energy]
+
+- id: balancing-energy
+  en: Balancing energy
+  de: Ausgleichsenergie
+  short: The energy the TSO supplies or absorbs to cover a balancing group's deviation from its schedule, charged at the imbalance price.
+  see: [balancing-group, fcr]
+
+- id: supplier
+  en: Supplier
+  de: Lieferant / Energieversorger
+  short: The company that sells electricity to customers and bills them; it owns no wires.
+  see: [dso]
+
+- id: stadtwerk
+  en: Stadtwerk
+  de: Stadtwerk
+  short: A municipally owned utility; often supplier, balance responsible party and, through a separate grid company, distribution operator.
+  see: [dso, unbundling]
+
+- id: network-charges
+  en: Network charges
+  de: Netzentgelte
+  short: The regulated fees for using the grid, paid via the supplier; they fund grid operation and expansion.
+  see: [revenue-cap]
+
+- id: revenue-cap
+  en: Revenue cap
+  de: Erlösobergrenze
+  short: The revenue a network operator may earn each year of a regulation period, set in advance by the regulator.
+  see: [network-charges]
+
+- id: bidding-zone
+  en: Bidding zone
+  de: Gebotszone
+  short: The area with one wholesale electricity price; Germany and Luxembourg form one.
+  see: [control-area]
+
+- id: entso-e
+  en: ENTSO-E
+  de: Verband Europäischer Übertragungsnetzbetreiber
+  short: The European association of transmission operators; drafts network codes and publishes grid plans and data.
+  see: [tso, acer]
+
+- id: acer
+  en: ACER
+  de: EU-Agentur für die Zusammenarbeit der Energieregulierungsbehörden
+  short: The EU agency coordinating national energy regulators.
+  see: [entso-e]

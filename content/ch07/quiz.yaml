@@ -1,0 +1,59 @@
+- q: You switch to a supplier in another city. Who owns the cable to your house afterwards?
+  options:
+    - The new supplier.
+    - The local distribution operator, as before.
+    - The transmission operator of your control area.
+    - The Bundesnetzagentur.
+  answer: 1
+  explain: |
+    Grids are natural monopolies separated from supply; any supplier uses the local grid and pays regulated charges for it [@eu-dir2019-944].
+
+- q: What does a balance responsible party have to do?
+  options:
+    - Keep the grid frequency at its target.
+    - Keep its balancing group's feed-in and withdrawal in balance for every quarter hour.
+    - Approve the network charges.
+    - Operate the meters of its customers.
+  answer: 1
+  explain: |
+    Deviations from its schedules are settled as balancing energy at the imbalance price [@bkv-contract].
+
+- q: How does the Bundesnetzagentur limit what network operators earn?
+  options:
+    - It sets the electricity price for households.
+    - It fixes a revenue cap for each year of a regulation period.
+    - It owns the grids and pays the operators a salary.
+    - It does not; network charges are set by competition.
+  answer: 1
+  explain: |
+    Under incentive regulation the allowed revenue is set in advance, so that operators gain from cutting costs [@aregv].
+
+- q: Which countries joined the Continental European synchronous area most recently, leaving the IPS/UPS system?
+  options:
+    - Ukraine and Moldova.
+    - Estonia, Latvia and Lithuania.
+    - Norway and Sweden.
+    - Great Britain.
+  answer: 1
+  explain: |
+    The Baltic states left the IPS/UPS system and synchronised with Continental Europe [@entsoe-baltic2025].
+
+- q: Why can power flow between Great Britain and France only through DC links?
+  options:
+    - Because they use different voltages.
+    - Because they are in different synchronous areas, whose frequencies are not locked together.
+    - Because AC cables under the sea are forbidden.
+    - Because the two countries are in different bidding zones.
+  answer: 1
+  explain: |
+    Separate synchronous areas can only be connected through DC links or converters [@sogl2017].
+
+- q: How does PyPSA-Eur represent the four German transmission operators?
+  options:
+    - As four separate networks.
+    - Not at all: it has one decision-maker and no control areas.
+    - As four bidding zones.
+    - As four large generators.
+  answer: 1
+  explain: |
+    The model optimises the whole system as one planner; countries matter, control areas do not [@pypsaeur-cluster].

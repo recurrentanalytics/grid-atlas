@@ -3,7 +3,7 @@ import { store } from '../ui/store';
 import { content } from '../content';
 
 
-export function renderQuiz(host: HTMLElement, chapter: 'ch01' | 'ch02' | 'ch03' | 'ch04' | 'ch05' | 'ch06' = 'ch01') {
+export function renderQuiz(host: HTMLElement, chapter: 'ch01' | 'ch02' | 'ch03' | 'ch04' | 'ch05' | 'ch06' | 'ch07' = 'ch01') {
   const items = content.quizzes[chapter];
   const KEY = `grid-atlas.quiz.${chapter}`;
   const back = chapter === 'ch01' ? '#/ch/1' : '#/ch/3';
