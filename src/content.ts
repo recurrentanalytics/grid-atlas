@@ -14,7 +14,7 @@ export interface QuizItem { q: string; options: string[]; answer: number; explai
 export interface Term { id: string; en: string; de: string; short: string; body?: string; see?: string[] }
 export interface Source {
   id: string; n: number; type: string; authors?: string; year: number; title: string; publisher?: string;
-  edition?: string; url?: string; doi?: string; accessed?: string; status: 'checked' | 'excerpt' | 'to-check';
+  edition?: string; url?: string; doi?: string; accessed?: string; status: 'checked' | 'excerpt' | 'corroborated' | 'to-check'; checkNote?: string;
   supports: string; used: boolean; citedIn: string[]; reading?: boolean;
 }
 export interface Section {
@@ -51,6 +51,7 @@ interface Content {
   ch12: SectionChapter;
   ch13: SectionChapter;
   quizzes: Record<string, QuizItem[]>;
+  concepts: { layers: { id: string; label: string }[]; nodes: { id: string; layer: string; ch: number; label?: string }[]; links: { from: string; label: string; to: string }[] };
   reads: Record<string, Reading>;
   glossary: Term[];
   sources: Source[];
@@ -87,6 +88,7 @@ export const MODEL_STATE = {
 export const STATUS_INFO: Record<Source['status'], { label: string; text: string }> = {
   checked: { label: 'Checked', text: 'The cited statement was confirmed against the source text itself.' },
   excerpt: { label: 'Excerpt', text: 'Confirmed against excerpts of the source, or against code or documents that quote it, not yet against the full original.' },
+  corroborated: { label: 'Corroborated', text: 'The original was not available here; the cited statement agrees with independent secondary sources, named in the note.' },
   'to-check': { label: 'To check', text: 'Mostly textbooks and standards cited from knowledge; page and wording still to be checked in a library copy.' },
 };
 

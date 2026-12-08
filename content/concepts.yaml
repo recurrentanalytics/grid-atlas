@@ -1,0 +1,118 @@
+# Concept map: the core ideas of the atlas and how they depend on each other.
+# Nodes are glossary terms (id) placed in a layer; ch is the chapter that explains them.
+# Each link reads as a sentence: "<from> <label> <to>".
+layers:
+  - id: physics
+    label: Physics
+  - id: equipment
+    label: Equipment
+  - id: operation
+    label: Operation
+  - id: markets
+    label: Markets, planning
+  - id: models
+    label: Models
+
+nodes:
+  # physics
+  - { id: voltage, layer: physics, ch: 2 }
+  - { id: current, layer: physics, ch: 2 }
+  - { id: active-power, layer: physics, ch: 2 }
+  - { id: reactive-power, layer: physics, ch: 2 }
+  - { id: impedance, layer: physics, ch: 2 }
+  - { id: phasor, layer: physics, ch: 2 }
+  - { id: frequency, layer: physics, ch: 3 }
+  - { id: inertia, layer: physics, ch: 3 }
+  - { id: kirchhoff-laws, layer: physics, ch: 0 }
+  # equipment
+  - { id: synchronous-generator, layer: equipment, ch: 4 }
+  - { id: inverter, layer: equipment, ch: 4 }
+  - { id: transformer, layer: equipment, ch: 1 }
+  - { id: circuit-breaker, layer: equipment, ch: 5 }
+  - { id: protection, layer: equipment, ch: 5 }
+  - { id: conductor, layer: equipment, ch: 6 }
+  - { id: ampacity, layer: equipment, ch: 6 }
+  - { id: hvdc, layer: equipment, ch: 6 }
+  - { id: feeder, layer: equipment, ch: 13 }
+  # operation
+  - { id: n-1, layer: operation, ch: 6 }
+  - { id: droop, layer: operation, ch: 3 }
+  - { id: fcr, layer: operation, ch: 3, label: FCR }
+  - { id: synchronous-area, layer: operation, ch: 7 }
+  - { id: tso, layer: operation, ch: 7, label: TSO }
+  - { id: congestion, layer: operation, ch: 8 }
+  - { id: redispatch, layer: operation, ch: 8 }
+  - { id: black-start, layer: operation, ch: 8 }
+  - { id: hosting-capacity, layer: operation, ch: 13 }
+  # markets and planning
+  - { id: merit-order, layer: markets, ch: 9 }
+  - { id: marginal-cost, layer: markets, ch: 9 }
+  - { id: bidding-zone, layer: markets, ch: 7 }
+  - { id: residual-load, layer: markets, ch: 10 }
+  - { id: dunkelflaute, layer: markets, ch: 10 }
+  - { id: flexibility, layer: markets, ch: 10 }
+  - { id: adequacy, layer: markets, ch: 12, label: Adequacy }
+  - { id: nep, layer: markets, ch: 12, label: NEP }
+  # models
+  - { id: linear-program, layer: models, ch: 0 }
+  - { id: linear-power-flow, layer: models, ch: 2 }
+  - { id: bus, layer: models, ch: 11 }
+  - { id: shadow-price, layer: models, ch: 9 }
+  - { id: nodal-price, layer: models, ch: 9 }
+  - { id: snapshot, layer: models, ch: 11 }
+  - { id: pypsa-eur, layer: models, ch: 11 }
+
+links:
+  # physics
+  - [voltage, "times", current]
+  - [current, "together with voltage gives", active-power]
+  - [impedance, "sets the current for a given", voltage]
+  - [phasor, "angle difference across a line drives", active-power]
+  - [voltage, "is held up locally by", reactive-power]
+  - [kirchhoff-laws, "split the flow between parallel paths by their", impedance]
+  - [active-power, "imbalance moves", frequency]
+  - [inertia, "slows the change of", frequency]
+  # equipment
+  - [synchronous-generator, "provides", inertia]
+  - [synchronous-generator, "turns in step with", frequency]
+  - [inverter, "connects wind, solar and batteries without natural", inertia]
+  - [transformer, "changes the level of", voltage]
+  - [protection, "tells the trip to", circuit-breaker]
+  - [circuit-breaker, "interrupts the fault", current]
+  - [conductor, "heats up with", current]
+  - [ampacity, "is the limit on", current]
+  - [hvdc, "carries power between separate", synchronous-area]
+  # operation
+  - [droop, "lets generators share a change in", frequency]
+  - [fcr, "stops the fall of", frequency]
+  - [n-1, "keeps a margin below", ampacity]
+  - [tso, "keeps the grid secure under", n-1]
+  - [congestion, "appears when a line reaches", ampacity]
+  - [redispatch, "relieves", congestion]
+  - [tso, "orders", redispatch]
+  - [black-start, "rebuilds the system with", synchronous-generator]
+  - [synchronous-area, "shares one", frequency]
+  - [feeder, "limits", hosting-capacity]
+  - [hosting-capacity, "is set by voltage rise and", ampacity]
+  # markets
+  - [merit-order, "is a ranking by", marginal-cost]
+  - [merit-order, "sets the price in each", bidding-zone]
+  - [bidding-zone, "ignores the congestion inside it, causing", redispatch]
+  - [residual-load, "is the demand left for the", merit-order]
+  - [dunkelflaute, "is a long period of high", residual-load]
+  - [flexibility, "moves energy out of hours of high", residual-load]
+  - [adequacy, "is tested hardest in a", dunkelflaute]
+  - [nep, "plans lines against future", congestion]
+  - [nep, "is drawn up by the four German", tso]
+  # models
+  - [linear-power-flow, "approximates", kirchhoff-laws]
+  - [linear-power-flow, "keeps only the angle of each voltage", phasor]
+  - [linear-program, "has a dual value for each constraint, the", shadow-price]
+  - [shadow-price, "of the energy balance at a bus is the", nodal-price]
+  - [nodal-price, "differs between buses only through", congestion]
+  - [nodal-price, "generalises the single price of a", bidding-zone]
+  - [bus, "merges many substations, hiding", congestion]
+  - [pypsa-eur, "builds a", linear-program]
+  - [pypsa-eur, "models the grid as clustered", bus]
+  - [pypsa-eur, "solves hour by hour over each", snapshot]
+  - [snapshot, "should cover at least one", dunkelflaute]

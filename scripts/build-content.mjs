@@ -59,7 +59,8 @@ sources.forEach((s, i) => {
   if (srcIndex.has(s.id)) err('sources', `duplicate id ${s.id}`);
   srcIndex.set(s.id, i + 1);
   for (const f of ['id', 'type', 'title', 'year', 'status', 'supports']) if (s[f] == null) err(`sources/${s.id}`, `missing ${f}`);
-  if (!['checked', 'excerpt', 'to-check'].includes(s.status)) err(`sources/${s.id}`, `bad status ${s.status}`);
+  if (s.status === 'corroborated' && !s.checkNote) err(`sources/${s.id}`, 'corroborated needs a checkNote saying what agreed and what was not seen');
+  if (!['checked', 'excerpt', 'corroborated', 'to-check'].includes(s.status)) err(`sources/${s.id}`, `bad status ${s.status}`);
   if (!s.url && !s.doi && !['book', 'standard'].includes(s.type)) err(`sources/${s.id}`, 'needs url or doi');
 });
 const glossIds = new Set();
@@ -355,6 +356,22 @@ for (const file of fs.existsSync(READ_DIR) ? fs.readdirSync(READ_DIR).filter((f)
   };
 }
 
+// ---------------------------------------------------------------- concept map (content/concepts.yaml)
+const conceptsRaw = load('concepts.yaml');
+const layerIds = new Set(conceptsRaw.layers.map((l) => l.id));
+const nodeIds = new Set();
+for (const n of conceptsRaw.nodes) {
+  if (!glossIds.has(n.id)) err('concepts', `node ${n.id} is not a glossary term`);
+  if (!layerIds.has(n.layer)) err('concepts', `node ${n.id}: unknown layer ${n.layer}`);
+  if (nodeIds.has(n.id)) err('concepts', `node ${n.id} twice`);
+  nodeIds.add(n.id);
+}
+for (const [f, label, t] of conceptsRaw.links) {
+  if (!nodeIds.has(f) || !nodeIds.has(t)) err('concepts', `link ${f} -> ${t}: unknown node`);
+  if (/\d/.test(label)) err('concepts', `link ${f} -> ${t}: numbers need a citation, keep them out of link labels`);
+}
+const outConcepts = { layers: conceptsRaw.layers, nodes: conceptsRaw.nodes, links: conceptsRaw.links.map(([from, label, to]) => ({ from, label, to })) };
+
 const outSources = sources.map((s, i) => ({ ...s, n: i + 1, used: usedSources.has(s.id), citedIn: [...(citedIn.get(s.id) || [])], supports: compile(`sources/${s.id}.supports`, s.supports, { inline: true, noCheck: true }) }));
 for (const s of sources) if (!usedSources.has(s.id) && !s.reading) warnings.push(`source ${s.id} is never cited (mark reading: true if it is further reading)`);
 const toCheck = sources.filter((s) => s.status === 'to-check').length;
@@ -379,7 +396,7 @@ if (!checkOnly) {
     readsIndex[k] = rest;
     fs.writeFileSync(path.join(readDir, `${k}.json`), JSON.stringify(html));
   }
-  const out = { chapters: outChapters, ch01: outCh01, ...outSections, transformer: outTransformer, quizzes: outQuizzes, reads: readsIndex, glossary: outGlossary, sources: outSources, meta: { built: new Date().toISOString().slice(0, 10), toCheck } };
+  const out = { chapters: outChapters, ch01: outCh01, ...outSections, transformer: outTransformer, quizzes: outQuizzes, concepts: outConcepts, reads: readsIndex, glossary: outGlossary, sources: outSources, meta: { built: new Date().toISOString().slice(0, 10), toCheck } };
   fs.mkdirSync(path.join(ROOT, 'src/generated'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'src/generated/content.json'), JSON.stringify(out));
 }

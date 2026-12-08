@@ -82,6 +82,8 @@ a.gl:hover { color: var(--link); text-decoration: none; }
 .status { font-size: 0.72rem; font-weight: 600; padding: 1px 7px; border-radius: 99px; letter-spacing: 0.02em; vertical-align: 1px; }
 .s-checked { background: rgba(76, 195, 138, 0.18); color: #74d9a6; }
 .s-excerpt { background: rgba(240, 201, 74, 0.16); color: #f0c94a; }
+.s-corroborated { background: rgba(140, 196, 255, 0.14); color: #8cc4ff; }
+.s-check { margin-top: 4px; font-size: 0.86em; }
 .s-to-check { background: rgba(255, 122, 107, 0.15); color: #ff9a8e; }
 .s-reading { background: rgba(140, 196, 255, 0.15); color: var(--link); margin-left: 4px; }
 
@@ -890,3 +892,33 @@ svg.xs { display: block; flex: none; user-select: none; }
   .map-side { order: 2; border-right: 0; }
   .map-stage { height: 62vh; }
 }
+
+/* ---------------------------------------------------------------- concept map */
+.page-inner.wide { max-width: 1500px; }
+.cmap-wrap { display: grid; grid-template-columns: 1fr 330px; gap: 20px; align-items: start; }
+.cmap-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg2); }
+.cmap { display: block; width: 100%; min-width: 900px; height: auto; }
+.cmap-layer rect { fill: rgba(255, 255, 255, 0.025); }
+.cmap-layer text { font: 600 13px var(--font); letter-spacing: 0.04em; text-transform: uppercase; }
+.cmap-links path { fill: none; stroke: #3a4a60; stroke-width: 1.2; transition: opacity 0.15s; }
+.cmap.has-sel .cmap-links path { opacity: 0.12; }
+.cmap.has-sel .cmap-links path.on { opacity: 1; stroke: var(--text); stroke-width: 1.8; }
+.cmap-node { cursor: pointer; outline: none; }
+.cmap-node rect { fill: #151e2a; stroke: var(--c); stroke-width: 1.4; }
+.cmap-node text { fill: var(--text); font: 13px var(--font); text-anchor: middle; pointer-events: none; }
+.cmap-node:hover rect, .cmap-node:focus-visible rect { fill: #1d2938; stroke-width: 2.4; }
+.cmap.has-sel .cmap-node { opacity: 0.3; }
+.cmap.has-sel .cmap-node.near { opacity: 1; }
+.cmap-node.sel rect { fill: var(--c); }
+.cmap-node.sel text { fill: #0b0f14; font-weight: 600; }
+.cmap-panel { position: sticky; top: 70px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; font-size: 0.93rem; }
+.cmap-panel h2 { margin: 0 0 6px; }
+.cmap-panel h3 { margin: 14px 0 4px; font-size: 0.9rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.cmap-panel ul { margin: 0; padding-left: 18px; }
+.cmap-panel li { margin: 4px 0; }
+.cmap-panel a:not(.btn) { text-decoration: underline; }
+.cmap-layer-tag { margin: 0 0 4px; color: var(--c); font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+.cmap-key { list-style: none; padding: 0 !important; }
+.cmap-key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 2px solid var(--c); margin-right: 8px; vertical-align: -1px; }
+.cmap-go { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 1000px) { .cmap-wrap { grid-template-columns: 1fr; } .cmap-panel { position: static; } }

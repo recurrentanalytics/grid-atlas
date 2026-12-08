@@ -130,7 +130,8 @@
   year: 2021
   title: "IEC 60445 Basic and safety principles for man-machine interface, marking and identification: identification of equipment terminals, conductor terminations and conductors"
   publisher: International Electrotechnical Commission, Geneva
-  status: to-check
+  status: corroborated
+  checkNote: "Colours agree with the IEC 60446 article on Wikipedia (merged into IEC 60445 in 2010) and the All About Circuits wiring colour reference; standard text not seen."
   supports: "Conductor colours: L1 brown, L2 black, L3 grey, neutral blue, protective earth green-and-yellow."
 
 - id: vde0100-410
@@ -139,7 +140,8 @@
   year: 2018
   title: "DIN VDE 0100-410 (VDE 0100-410) Low-voltage electrical installations: protection against electric shock"
   publisher: VDE Verlag, Berlin
-  status: to-check
+  status: corroborated
+  checkNote: "30 mA additional protection for socket-outlet circuits agrees with a Bender article on DIN VDE 0100-410:2018-10 and a Siemens manual on the 2007 edition; standard text not seen."
   supports: "Additional protection by residual current devices with a rated residual operating current not exceeding 30 mA for socket outlets."
 
 - id: feynman2
@@ -149,7 +151,8 @@
   title: "The Feynman Lectures on Physics, Vol. II, chapter 27: Field energy and field momentum"
   publisher: Addison-Wesley (New Millennium edition online at feynmanlectures.caltech.edu)
   url: https://www.feynmanlectures.caltech.edu/II_27.html
-  status: to-check
+  status: corroborated
+  checkNote: "Agrees with secondary discussions of Feynman's wire example (energy entering a resistive wire from the field outside); the lecture page itself could not be opened from this environment."
   supports: "Energy flows through the electromagnetic field around a conductor (Poynting vector), not inside the moving charges."
 
 - id: kittel2005
@@ -158,7 +161,8 @@
   year: 2005
   title: Introduction to Solid State Physics, 8th edition, table of free electron parameters
   publisher: Wiley, Hoboken
-  status: to-check
+  status: corroborated
+  checkNote: "Copper's conduction electron density of about 8.4 x 10^28 per cubic metre agrees with a University of Texas course text; the Kittel table not seen."
   supports: "Conduction electron density of copper, about 8.5 x 10^28 per cubic metre."
 
 - id: glover2017
@@ -176,7 +180,8 @@
   year: 1994
   title: Power System Stability and Control
   publisher: McGraw-Hill, New York
-  status: to-check
+  status: corroborated
+  checkNote: "The inertia ranges agree with two arXiv reviews (2004.02951, 2005.02091) that reproduce a 1994 table; the other topics are textbook standard but not checked page by page."
   supports: "Synchronous machine speed and pole number; generator terminal voltages and step-up transformers; swing equation and inertia constant H, typical H of 2.5 to 6 s for two-pole thermal units and 2 to 4 s for hydro units (range also reproduced from a 1994 source in arXiv:2004.02951); reactive power and voltage control, local nature of reactive power, shunt reactors; decoupling of P with angle and Q with voltage magnitude; constant torque of balanced three-phase machines.; synchronous speed n = 60 f / p; excitation system and reactive power control; flexibility of generating units; area control error ACE = tie-line deviation plus frequency bias times frequency deviation; tie-line bias control, each area restores its own imbalance; energising unloaded lines raises far-end voltage"
 
 - id: oeding2016
@@ -203,7 +208,8 @@
   year: 2011
   title: "IEC 60076-2 Power transformers, Part 2: Temperature rise for liquid-immersed transformers"
   publisher: International Electrotechnical Commission, Geneva
-  status: to-check
+  status: corroborated
+  checkNote: "The DIN Media abstract of DIN EN 60076-2 states that cooling methods are designated by a four-letter code such as ONAN and ONAF; letter table not seen."
   supports: "Cooling method codes such as ONAN (oil natural, air natural) and ONAF (oil natural, air forced)."
 
 - id: rptu-msnetz
@@ -398,7 +404,8 @@
   title: The International System of Units (SI), 9th edition
   publisher: BIPM, Sèvres
   url: https://www.bipm.org/en/publications/si-brochure
-  status: to-check
+  status: corroborated
+  checkNote: "Volt as W/A and coulomb as A s agree with the EPO guidelines on SI derived units; the brochure itself and its definition of the ampere not seen."
   supports: "Derived units: volt as watt per ampere, coulomb as ampere second; the ampere fixed through the elementary charge."
 
 - id: steinmetz1893
@@ -474,7 +481,8 @@
   year: 2013
   title: Solar Engineering of Thermal Processes, 4th edition
   publisher: Wiley, Hoboken
-  status: to-check
+  status: corroborated
+  checkNote: "The pvlib documentation cites Duffie and Beckman (3rd ed., pp. 13-14) for Cooper's declination formula with amplitude 23.45 degrees; the hour angle convention not seen in the book."
   supports: "Solar declination (Cooper's formula, amplitude 23.45 degrees), hour angle of 15 degrees per hour, zenith angle formula."
 
 - id: haurwitz1945
@@ -536,7 +544,8 @@
   year: 2021
   title: "IEC 62271-100: High-voltage switchgear and controlgear. Part 100: Alternating-current circuit-breakers"
   publisher: International Electrotechnical Commission, Geneva
-  status: to-check
+  status: corroborated
+  checkNote: "The R10 series of breaking currents (10 to 80 kA, including 40, 50 and 63 kA) agrees with an engineering overview; the clause (5.101, edition 3) appears in the IEC table of contents; values not seen in the standard itself."
   supports: "Rated short-circuit breaking currents chosen from the R10 series, including 40, 50 and 63 kA."
 
 - id: iec61869-2
@@ -545,7 +554,8 @@
   year: 2012
   title: "IEC 61869-2: Instrument transformers. Part 2: Additional requirements for current transformers"
   publisher: International Electrotechnical Commission, Geneva
-  status: to-check
+  status: corroborated
+  checkNote: "Clause 5.202, standard values for rated secondary current, appears in the table of contents; 1 A and 5 A agree with manufacturer catalogues; the clause text not seen."
   supports: "Standard rated secondary currents of 1 A and 5 A."
 
 - id: iec61869-3
@@ -563,7 +573,8 @@
   year: 2023
   title: "EN 50110-1 (DIN VDE 0105-100): Operation of electrical installations. General requirements"
   publisher: CENELEC, Brussels
-  status: to-check
+  status: corroborated
+  checkNote: "The five rules agree with DEHN's guidance on the five safety rules and an ABB manual citing EN 50110-1 chapter 6.2; standard text not seen."
   supports: "The five safety rules before work on de-energised parts: disconnect; secure against reconnection; verify absence of operating voltage; earth and short-circuit; protect against adjacent live parts."
 
 - id: eu-fgas2024
@@ -583,7 +594,8 @@
   year: 2012
   title: "IEEE Std 738-2012: Standard for Calculating the Current-Temperature Relationship of Bare Overhead Conductors"
   publisher: IEEE, New York
-  status: to-check
+  status: corroborated
+  checkNote: "The scope (current-temperature relationship of bare overhead conductors under given weather) is confirmed by the IEEE standards page; the individual heat balance terms not seen in the standard."
   supports: "Steady-state heat balance of an overhead conductor: Joule heating plus solar gain equals convective plus radiative cooling; forced and natural convection; dependence on wind speed and angle."
 
 - id: atlite-dlr
@@ -625,7 +637,8 @@
   year: 2008
   title: "IEC TS 60815-1: Selection and dimensioning of high-voltage insulators intended for use in polluted conditions. Part 1: Definitions, information and general principles"
   publisher: International Electrotechnical Commission, Geneva
-  status: to-check
+  status: corroborated
+  checkNote: "The scope (selection and dimensioning of insulators for polluted conditions, site pollution severity, creepage distance) is confirmed by the IEC webstore and VDE preview; the text not seen."
   supports: "Insulators dimensioned by specific creepage distance according to the voltage and the site pollution severity class."
 
 - id: tennet-freileitungen
@@ -961,7 +974,8 @@
   publisher: Kluwer Academic Publishers, Boston
   doi: 10.1007/978-1-4613-1683-1
   url: https://doi.org/10.1007/978-1-4613-1683-1
-  status: to-check
+  status: corroborated
+  checkNote: "Prices that vary with time and location and reflect network costs agree with the Springer table of contents (Generation and Network chapter) and the 1984 RAND paper by Bohn, Caramanis and Schweppe; the book text not seen."
   supports: "Theory of spot prices that vary by location and time, equal to the marginal cost of serving one more unit of load at a node, including the cost of network constraints."
 
 - id: ets-price

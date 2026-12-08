@@ -10,7 +10,7 @@ export function renderAbout(root: HTMLElement) {
     <h2>House rules</h2>
     <ul>
       <li>Every sentence that states a number carries a citation in the same sentence. Values computed in the text are marked <span class="cite-pseudo derived">calc</span>; values chosen for a worked example are marked <span class="cite-pseudo assume">assumption</span>.</li>
-      <li>Each source shows how far it has been verified: <span class="status s-checked">Checked</span>, <span class="status s-excerpt">Excerpt</span> or <span class="status s-to-check">To check</span>. ${content.meta.toCheck} sources are still to be checked against the original.</li>
+      <li>Each source shows how far it has been verified: <span class="status s-checked">Checked</span>, <span class="status s-excerpt">Excerpt</span>, <span class="status s-corroborated">Corroborated</span> or <span class="status s-to-check">To check</span>. ${content.meta.toCheck} sources are still to be checked against the original.</li>
       <li>These rules are enforced by the build: content that breaks them does not compile.</li>
     </ul>
     <h2>Visual conventions</h2>
