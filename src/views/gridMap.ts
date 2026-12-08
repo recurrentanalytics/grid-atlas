@@ -4,7 +4,7 @@
 // built by scripts/build-gridmap.py.
 // Route: #/map[/<mode>[/<clusters>]]  with mode voltage | areas | clusters | nep
 import gridUrl from '../data/gridmap.json?url';
-import { content } from '../content';
+import { content, loadReadHtml } from '../content';
 
 type Mode = 'voltage' | 'areas' | 'clusters' | 'nep';
 const MODES: { id: Mode; label: string }[] = [
@@ -90,8 +90,9 @@ export function renderGridMap(root: HTMLElement, parts: string[]) {
         <p class="map-credit">Grid: GridKit extract of the ENTSO-E map, March 2022, via PyPSA-Eur (CC-BY-4.0). Coastlines: Natural Earth.</p>
       </div>
     </div>
-    ${read ? `<article class="read-article prose map-article" data-depth="model">${read.html}</article>` : ''}`;
+    ${read ? '<article class="read-article prose map-article" data-depth="model"></article>' : ''}`;
 
+  if (read) loadReadHtml('map').then((h) => { const a = root.querySelector('.map-article'); if (a) a.innerHTML = h; }).catch(() => {});
   const canvas = root.querySelector('canvas') as HTMLCanvasElement;
   const ctx = canvas.getContext('2d')!;
   const stage = root.querySelector('.map-stage') as HTMLElement;

@@ -27,7 +27,7 @@ export interface Chapter {
 
 /** A long-form reading text (content/read/<key>.md). */
 export interface Reading {
-  title: string; subtitle: string; needs: string[]; html: string; minutes: number;
+  title: string; subtitle: string; needs: string[]; minutes: number;
   toc: { id: string; title: string }[]; further: { src: string; note: string }[];
   meta?: { when: string; where: string; kind: string; order: number; chapters: number[]; hook: string };
 }
@@ -117,15 +117,15 @@ export function describeLocation(where: string): { label: string; href: string }
   if (q) return { label: `Ch. ${+q[1]}, check question ${+q[2] + 1}`, href: `#/ch/${+q[1]}/check` };
   const intro = where.match(/^ch(0[2-9]|1\d)\./);
   if (intro) return { label: `Ch. ${+intro[1]}, introduction`, href: `#/ch/${+intro[1]}` };
-  if (where.startsWith('read/map')) return { label: 'Map: the grid on a map', href: '#/map' };
-  const rd = where.match(/^read\/(ch(\d\d)|story|case-[\w-]+)(?:#([\w-]+))?/);
+  const rd = where.match(/^read\/(ch(\d\d)|story|map|case-[\w-]+)(?:#([\w-]+))?/);
   if (rd) {
     const r = content.reads[rd[1]];
     const sec = rd[3] && rd[3] !== 'start' && rd[3] !== 'further' ? r?.toc.find((t) => t.id === rd[3]) : null;
     const isCase = rd[1].startsWith('case-');
-    const base = rd[1] === 'story' ? '#/story' : isCase ? `#/case/${rd[1].slice(5)}` : `#/ch/${+rd[2]}/read`;
-    const name = rd[1] === 'story' ? 'The whole story' : isCase ? `Case: ${r?.title}` : `Ch. ${+rd[2]}, reading`;
-    return { label: `${name}${sec ? `: ${sec.title.replace(/<[^>]+>/g, '')}` : rd[3] === 'further' ? ': read further' : ''}`, href: sec ? `${base}/${sec.id}` : base };
+    const isMap = rd[1] === 'map';
+    const base = isMap ? '#/map' : rd[1] === 'story' ? '#/story' : isCase ? `#/case/${rd[1].slice(5)}` : `#/ch/${+rd[2]}/read`;
+    const name = isMap ? 'Map' : rd[1] === 'story' ? 'The whole story' : isCase ? `Case: ${r?.title}` : `Ch. ${+rd[2]}, reading`;
+    return { label: `${name}${sec ? `: ${sec.title.replace(/<[^>]+>/g, '')}` : rd[3] === 'further' ? ': read further' : ''}`, href: sec && !isMap ? `${base}/${sec.id}` : base };
   }
   const g = where.match(/^glossary\/([\w-]+)/);
   if (g) return { label: `Glossary: ${glossaryById.get(g[1])?.en}`, href: `#/glossary/${g[1]}` };
@@ -136,4 +136,12 @@ export function describeLocation(where: string): { label: string; href: string }
 export function formatSource(s: Source): string {
   const bits = [s.authors, `(${s.year})`, `<em>${s.title}</em>`, s.edition, s.publisher].filter(Boolean);
   return bits.join('. ').replace(/\.\./g, '.');
+}
+
+// The HTML of each reading text is its own chunk (src/generated/reads/<key>.json), loaded when opened.
+const readLoaders = import.meta.glob<string>('./generated/reads/*.json', { import: 'default' });
+/** The compiled HTML of a reading text. */
+export function loadReadHtml(key: string): Promise<string> {
+  const f = readLoaders[`./generated/reads/${key}.json`];
+  return f ? f() : Promise.reject(new Error(`no reading text ${key}`));
 }

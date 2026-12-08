@@ -1,7 +1,7 @@
 // Reading view: the long-form text of a chapter (content/read/<key>.md), with a table of contents,
 // sidenotes, a depth control and explorers embedded as figures.
 // Routes: #/ch/<n>/read[/<heading>], #/ch/0[/<heading>], #/story[/<heading>], #/case/<id>[/<heading>]
-import { content, sourceById, formatSource } from '../content';
+import { content, sourceById, formatSource, loadReadHtml } from '../content';
 import { store } from '../ui/store';
 import { STAGES } from '../stages';
 import { lazyStage, type Stage } from './sectionChapter';
@@ -64,7 +64,7 @@ export function renderReading(root: HTMLElement, key: string, parts: string[]) {
       </nav>
       <article class="read-article prose">
         ${r.needs.length ? `<aside class="read-needs"><strong>Before you start.</strong> This text builds on:<ul>${r.needs.map((x) => `<li>${x}</li>`).join('')}</ul></aside>` : ''}
-        ${r.html}
+        <div class="read-body"><p class="loading">Loading the text&#8230;</p></div>
         ${r.further.length ? `<h2 id="r-read-further" tabindex="-1">Read further</h2><ul class="further">${r.further.map((f) => { const s = sourceById.get(f.src)!; return `<li><div class="further-ref"><a href="#/sources/${s.id}">[${s.n}]</a> ${formatSource(s)}${s.url ? ` <a class="ext" href="${s.url}" target="_blank" rel="noopener">link</a>` : ''}</div><div class="further-note">${f.note}</div></li>`; }).join('')}</ul>` : ''}
         <nav class="read-next" aria-label="Reading order">
           ${prev ? `<a class="btn" href="${readHref(prev)}">&#8592; ${readTitle(prev)}</a>` : '<span></span>'}
@@ -82,13 +82,7 @@ export function renderReading(root: HTMLElement, key: string, parts: string[]) {
   setDepth(getDepth());
   root.querySelectorAll<HTMLButtonElement>('.depth button').forEach((b) => b.addEventListener('click', () => setDepth(b.dataset.depth as Depth)));
 
-  // sidenotes: on narrow screens a tap opens the note below the line
-  article.querySelectorAll<HTMLButtonElement>('.sn-ref').forEach((b) => b.addEventListener('click', () => {
-    const open = b.parentElement!.classList.toggle('open');
-    b.setAttribute('aria-expanded', String(open));
-  }));
-
-  // explorer figures: one live explorer at a time
+  let gone = false;
   let live: { fig: HTMLElement; stage: Stage } | null = null;
   const close = () => {
     if (!live) return;
@@ -98,35 +92,46 @@ export function renderReading(root: HTMLElement, key: string, parts: string[]) {
     (live.fig.querySelector('.rfig-open') as HTMLButtonElement).textContent = 'Open the explorer here';
     live = null;
   };
-  article.querySelectorAll<HTMLElement>('.rfig').forEach((fig) => {
-    const btn = fig.querySelector('.rfig-open') as HTMLButtonElement;
-    btn.addEventListener('click', () => {
-      if (live?.fig === fig) { close(); return; }
-      close();
-      const host = fig.querySelector('.rfig-host') as HTMLElement;
-      const sk = fig.dataset.stage || key;
-      host.className = `rfig-host sec-chapter ch${+sk.slice(2)}`;
-      host.innerHTML = '<section class="stage"></section>';
-      const stage = lazyStage(STAGES[sk].load)(host.firstElementChild as HTMLElement);
-      stage.applyPreset(fig.dataset.preset!);
-      fig.classList.add('live');
-      btn.textContent = 'Close the explorer';
-      live = { fig, stage };
-    });
-  });
-
-  // contents: highlight the heading in view
   const links = new Map([...root.querySelectorAll<HTMLAnchorElement>('.read-toc a')].map((a) => [a.dataset.id!, a]));
-  const heads = [...article.querySelectorAll<HTMLElement>('h2[id^="r-"]')];
+  let heads: HTMLElement[] = [];
   const onScroll = () => {
     let cur = heads[0]?.id;
     for (const h of heads) if (h.getBoundingClientRect().top < 140) cur = h.id;
     links.forEach((a, id) => a.classList.toggle('active', `r-${id}` === cur));
-    store.set(POS_KEY + key, String(Math.round(window.scrollY)));
+    if (heads.length) store.set(POS_KEY + key, String(Math.round(window.scrollY)));
   };
   let ticking = false;
   const scrollListener = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; onScroll(); }); } };
   window.addEventListener('scroll', scrollListener, { passive: true });
+
+  function hydrate(html: string) {
+    const body = article.querySelector('.read-body') as HTMLElement;
+    body.outerHTML = html;
+    // sidenotes: on narrow screens a tap opens the note below the line
+    article.querySelectorAll<HTMLButtonElement>('.sn-ref').forEach((b) => b.addEventListener('click', () => {
+      const open = b.parentElement!.classList.toggle('open');
+      b.setAttribute('aria-expanded', String(open));
+    }));
+
+    // explorer figures: one live explorer at a time
+    article.querySelectorAll<HTMLElement>('.rfig').forEach((fig) => {
+      const btn = fig.querySelector('.rfig-open') as HTMLButtonElement;
+      btn.addEventListener('click', () => {
+        if (live?.fig === fig) { close(); return; }
+        close();
+        const host = fig.querySelector('.rfig-host') as HTMLElement;
+        const sk = fig.dataset.stage || key;
+        host.className = `rfig-host sec-chapter ch${+sk.slice(2)}`;
+        host.innerHTML = '<section class="stage"></section>';
+        const stage = lazyStage(STAGES[sk].load)(host.firstElementChild as HTMLElement);
+        stage.applyPreset(fig.dataset.preset!);
+        fig.classList.add('live');
+        btn.textContent = 'Close the explorer';
+        live = { fig, stage };
+      });
+    });
+    heads = [...article.querySelectorAll<HTMLElement>('h2[id^="r-"]')];
+  }
 
   function update(p: string[]) {
     const anchor = p[0];
@@ -138,6 +143,14 @@ export function renderReading(root: HTMLElement, key: string, parts: string[]) {
     }
     onScroll();
   }
-  requestAnimationFrame(() => update(parts));
-  return { update, destroy() { close(); window.removeEventListener('scroll', scrollListener); } };
+  let pending: string[] | null = parts;
+  loadReadHtml(key).then((html) => {
+    if (gone) return;
+    hydrate(html);
+    requestAnimationFrame(() => { if (!gone && pending) update(pending); pending = null; });
+  }).catch(() => { const b = article.querySelector('.read-body'); if (b) b.innerHTML = '<p class="loading">The text could not be loaded. Check the connection and reload.</p>'; });
+  return {
+    update(p: string[]) { if (pending) pending = p; else update(p); },
+    destroy() { gone = true; close(); window.removeEventListener('scroll', scrollListener); },
+  };
 }

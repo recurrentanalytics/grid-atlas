@@ -369,7 +369,17 @@ if (errors.length) {
 console.log(`content ok: ${outCh01.stops.length} stops, ${outTransformer.parts.length} transformer parts, ${Object.values(outSections).map((c) => c.sections.length).join(' + ')} chapter sections, ${outGlossary.length} glossary terms, ${Object.values(outQuizzes).flat().length} quiz items, ${Object.keys(outReads).length} reading texts (${Object.values(outReads).reduce((a, r) => a + r.minutes, 0)} min), ${sources.length} sources (${toCheck} still to check against the original)`);
 
 if (!checkOnly) {
-  const out = { chapters: outChapters, ch01: outCh01, ...outSections, transformer: outTransformer, quizzes: outQuizzes, reads: outReads, glossary: outGlossary, sources: outSources, meta: { built: new Date().toISOString().slice(0, 10), toCheck } };
+  // reading texts are the bulk of the content: their HTML goes into one file each, loaded when opened
+  const readDir = path.join(ROOT, 'src/generated/reads');
+  fs.rmSync(readDir, { recursive: true, force: true });
+  fs.mkdirSync(readDir, { recursive: true });
+  const readsIndex = {};
+  for (const [k, r] of Object.entries(outReads)) {
+    const { html, ...rest } = r;
+    readsIndex[k] = rest;
+    fs.writeFileSync(path.join(readDir, `${k}.json`), JSON.stringify(html));
+  }
+  const out = { chapters: outChapters, ch01: outCh01, ...outSections, transformer: outTransformer, quizzes: outQuizzes, reads: readsIndex, glossary: outGlossary, sources: outSources, meta: { built: new Date().toISOString().slice(0, 10), toCheck } };
   fs.mkdirSync(path.join(ROOT, 'src/generated'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'src/generated/content.json'), JSON.stringify(out));
 }
