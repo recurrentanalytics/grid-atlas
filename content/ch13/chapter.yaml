@@ -1,0 +1,206 @@
+id: the-grid-in-the-street
+n: 13
+title: The grid in the street
+subtitle: Where most of the transition plugs in, and where PyPSA-Eur stops looking.
+
+intro: |
+  Rooftop PV, heat pumps and wallboxes connect at the bottom of the grid, to a low-voltage cable that runs along a street. Chapter 1 followed a kilowatt-hour down to that cable; this chapter stays there and asks how much it can take.
+
+  The explorer uses a real benchmark grid: SimBench's rural low-voltage grid number 2, a 250 kVA transformer and four cables serving 92 houses and 7 small businesses [@simbench2020] [@lv-rural2]. Its household and PV profiles are measured-based profiles of a winter day and a summer day of 2016 [@lv-rural2]. The heat pumps, cars and grid measures are assumed [@assume].
+
+  The explorer has three views. **Street** is a map of the grid at one hour, with the voltage along each [[feeder|feeder]]. **One day** shows every hour of a day at the transformer. **How much fits** raises the share of houses with a technology step by step until the first limit is crossed.
+
+why: |
+  **Why does it matter?** Distribution grids are long: German DSOs operate about 1.9 million km of circuit, against about 37,700 km of transmission [@bnetza-mb2024]. Most new PV, heat pumps and cars connect there. If the street cannot take them, they wait for reinforcement, or they run under the control of the grid operator. Models of the whole system, including PyPSA-Eur, see the street only as one aggregate link per region, so it is worth knowing what that link hides.
+
+modelSummary: |
+  PyPSA-Eur represents distribution as a single link per region, from the transmission bus to a "low voltage" bus where demand, heat pumps, car chargers and rooftop PV connect [@pypsaeur-sector]. The link's capacity can be extended at a cost per kW from technology-data [@techdata2025]. Voltage limits, individual cables and transformers are not modelled; the explorer of this chapter shows what such a link stands for.
+
+sections:
+  - id: street
+    title: A street, not a mesh
+    lede: Low-voltage grids are trees. Each house hangs on one cable, fed from one transformer.
+    scenario: { label: The street on a winter evening, preset: street }
+    layers:
+      simple: |
+        The map shows a whole low-voltage grid: one transformer, marked T, and four cables running out along the streets. Every dot is a connection point; the coloured squares next to some of them are new devices.
+
+        Unlike the transmission grid, this grid is a [[radial-grid|radial grid]], a tree. Power reaches each house along exactly one path. If a cable fails, the houses beyond the fault are off until it is repaired.
+
+        On a winter evening, with only today's demand and a little PV, every cable is lightly loaded and the transformer runs at about a quarter of its rating [@assume].
+      engineer: |
+        The cables are NAYY 4×150, a four-core aluminium cable laid in the ground, with a resistance of 0.207 Ω/km, a reactance of 0.080 Ω/km and a rating of 270 A [@lv-rural2]. The ratio of resistance to reactance is more than two, the opposite of an overhead transmission line (chapter 6). That matters for voltage, as the next sections show.
+
+        The transformer steps down from 20 kV to 0.4 kV [@lv-rural2]. Local transformers in Germany range from 75 to 2000 kVA [@rptu-msnetz]; this one is 250 kVA [@lv-rural2].
+      model: |
+        The explorer solves a balanced power flow for every hour with a backward/forward sweep, the standard method for radial grids. On this grid it matches pandapower's AC power flow within 0.00002 per unit [@lv-rural2] [@pandapower].
+
+  - id: feeder
+    title: Voltage along a feeder
+    lede: Voltage falls along a cable that carries load, and the far end feels it most.
+    scenario: { label: The voltage profile on a winter evening, preset: feeder }
+    layers:
+      simple: |
+        The chart on the right plots the voltage of every connection point against its distance from the transformer. Each colour is one feeder. Along a cable that carries power out to the houses, voltage falls a little with every metre.
+
+        The European standard allows the supply voltage to deviate up to 10 % from nominal [@en50160]. Today's demand in this grid uses only a small part of that band.
+      engineer: |
+        For a short cable, the voltage drop is approximately ΔU/U ≈ (R·P + X·Q)/U², with R and X the resistance and reactance up to the point, and P and Q the power flowing through them [@derived]. Because R dominates in low-voltage cables, active power drives the voltage much more than reactive power does.
+
+        The farthest connection point of this grid is 565 m from the transformer [@lv-rural2]. Rural grids are long and lightly loaded; urban grids are short and heavily loaded. The same new device causes very different problems in each.
+      model: |
+        The medium-voltage side is held at 1.025 per unit, the value SimBench gives [@lv-rural2]. In reality it moves with the medium-voltage grid, which is one reason the band must be shared between the voltage levels.
+
+  - id: noon
+    title: When the street exports
+    lede: Rooftop PV turns the flow around, and voltage rises instead of falling.
+    scenario: { label: 60 % of houses with PV on a June noon, preset: noon }
+    layers:
+      simple: |
+        At noon on a sunny June day, with PV on 60 % of the houses, the street produces far more than it uses [@assume]. Power flows back up the cables to the transformer and on into the medium-voltage grid. Along the way, voltage rises instead of falling: [[voltage-rise|voltage rise]].
+
+        In the explorer, the highest voltage reaches about 108 % of nominal, and the transformer carries about 124 % of its rating in reverse [@assume].
+      engineer: |
+        The same formula applies with the sign of P reversed. A single 10 kWp system at the end of a 500 m cable lifts the voltage there by less than half a per cent; dozens of them along one feeder add up to several per cent [@derived].
+
+        Reverse flow is not a problem for the transformer as such, but its rating applies in both directions. The transformer limit is often hit before the voltage limit in grids like this one [@assume].
+      model: |
+        New PV in the explorer is 10 kWp per house, following the measured-based SimBench PV profiles of the day [@lv-rural2]. Its output peaks at a little under 60 % of the module rating, as is typical for real systems on a clear day [@assume].
+
+  - id: pv-hosting
+    title: How much PV fits
+    lede: The hosting capacity is set by the tightest limit, and for PV that is usually voltage rise.
+    scenario: { label: Hosting capacity for rooftop PV, preset: pvhost }
+    layers:
+      simple: |
+        The [[hosting-capacity|hosting capacity]] is how much new generation or demand a grid can take before a limit is crossed. The explorer raises the share of houses with PV in steps of 5 % and records the worst hour of the summer day at each step [@assume].
+
+        In this grid the first limit is crossed at 15 % of houses: the voltage rise from PV exceeds 3 % [@assume]. The transformer follows at about half of the houses, the absolute voltage limit only near 90 % [@assume].
+      engineer: |
+        Why only 3 %, when the standard allows 10 % [@en50160]? Because the band is shared. The medium-voltage grid, the transformer and the low-voltage cables each take part of it, and the planning rule for generators in low-voltage grids reserves 3 % for the rise they cause [@vde4105].
+
+        So the hosting capacity is not a property of the cables alone. It depends on how the operator divides the band, and that division is a planning convention.
+      model: |
+        The explorer checks four limits in every hour: the transformer rating, each cable's rating, the 90 to 110 % band [@en50160], and, for PV, the 3 % rise compared with the same hour without PV [@vde4105]. Real planning also checks unbalance between phases, which a balanced model cannot see.
+
+  - id: evening
+    title: A cold evening with heat pumps and cars
+    lede: New loads arrive at the same time as the old evening peak.
+    scenario: { label: 60 % heat pumps and cars at 17:00, preset: evening }
+    layers:
+      simple: |
+        Now the opposite case: a January evening, with heat pumps in 60 % of the houses and electric cars in 60 % [@assume]. The cars arrive home between 16:00 and 22:00 and charge at 11 kW until they have 10 kWh [@assume].
+
+        At 17:00 the transformer is overloaded, and the voltage at the far end of the longest feeder falls to about 96 % [@assume].
+      engineer: |
+        Household load is diverse: not everyone cooks at the same minute, so the peak of a street is much lower than the sum of the peaks of its houses. That ratio is the [[simultaneity|coincidence factor]]. Heat pumps on a cold evening, and cars plugged in after work, are much less diverse. Their peaks coincide.
+
+        The SimBench household profiles are already averaged over many homes, so they represent the street's diversified demand, not single houses [@simbench2020].
+      model: |
+        The heat pumps follow an assumed profile with about 36 kWh of electricity on the cold day, and the cars an assumed arrival spread [@assume]. A real study would use measured or simulated profiles per house, with random variation between them.
+
+  - id: hp-day
+    title: The day at the transformer
+    lede: Over a day, the transformer sees a summer export peak and a winter import peak.
+    scenario: { label: The winter day with heat pumps and cars, preset: hpday }
+    layers:
+      simple: |
+        The upper chart stacks what flows through the transformer in each hour: today's households and businesses, heat pumps, cars and, below the line, PV. The white line is the net flow. The dashed lines are the transformer's rating in each direction.
+
+        On this winter day the heat pumps raise the whole day, and the cars stack on top in the evening. The transformer is above its rating in two evening hours [@assume].
+      engineer: |
+        Switch to the summer day with the same settings. The heat pumps nearly disappear, apart from hot water, and PV dominates at noon. One street can be export-limited in June and import-limited in January.
+
+        The lower chart shows the highest and lowest voltage anywhere in the street in each hour. The band between them widens when power flows strongly in either direction.
+      model: |
+        PyPSA-Eur's distribution link carries the same daily pattern, summed over a whole region, so the evening and noon peaks of many streets add up there with their real diversity [@pypsaeur-sector].
+
+  - id: hp-hosting
+    title: How many heat pumps and cars fit
+    lede: For new loads, the transformer is usually the first limit.
+    scenario: { label: Hosting capacity for heat pumps and cars, preset: hphost }
+    layers:
+      simple: |
+        The same sweep for heat pumps and cars together, on the winter day. In this grid the transformer is the first limit, at about half of the houses [@assume]. The voltage stays inside the band almost to the end.
+
+        A grid that is long and thin reaches the voltage limit first; a short grid with many houses reaches the cable and transformer limits first.
+      engineer: |
+        Undervoltage from load and overvoltage from PV use opposite halves of the band. A street with both can be limited by PV in summer and by heat pumps in winter, and a measure that helps one, such as lowering the voltage at the transformer, can hurt the other.
+      model: |
+        The explorer gives every heat pump the same profile and every car the same energy need; only arrival times differ [@assume]. With realistic random variation the curves would be smoother and the hosting capacity a little higher.
+
+  - id: ront
+    title: The regulated transformer
+    lede: A tap changer at the transformer decouples the street from the medium-voltage grid.
+    scenario: { label: PV at noon with a regulated transformer, preset: ront }
+    layers:
+      simple: |
+        A [[ront|regulated distribution transformer]] changes its tap under load, hour by hour, to keep the street's voltage in range. At noon it lowers the voltage, so the rise from PV starts from a lower point.
+
+        In the explorer, the highest voltage of the June day falls from about 108 % to about 103 % [@assume]. The transformer is still overloaded: the tap changes voltage, not power.
+      engineer: |
+        Because the regulated transformer decouples the low-voltage band from the medium-voltage band, the street no longer needs a fixed 3 % rise budget and can use more of the band [@fnn-ront2016]. With that rule, the explorer's PV hosting capacity rises from 10 % to 40 % of houses, where the transformer rating becomes the limit [@assume].
+
+        The explorer's transformer has 4 steps of 2.5 % in each direction and picks the tap that keeps all voltages closest to nominal [@assume].
+      model: |
+        In the explorer, the regulated transformer removes the 3 % rise criterion and keeps only the 90 to 110 % band [@assume]. Real rules for how much band a regulated transformer frees vary between operators.
+
+  - id: reactive
+    title: Reactive power from inverters
+    lede: Inverters can absorb reactive power to pull the voltage down.
+    scenario: { label: PV at noon with reactive power control, preset: qp }
+    layers:
+      simple: |
+        A PV inverter can draw a little reactive power while it feeds in. That lowers the voltage along the cable, and so the voltage rise. The rules for generators in low-voltage grids name this among the ways inverters support the voltage [@vde4105].
+
+        In the explorer it reduces the rise at noon from about 6.7 % to about 4.9 % and lifts the PV hosting capacity from 10 % to 25 % of houses [@assume].
+      engineer: |
+        In ΔU ≈ (R·P + X·Q)/U², a negative Q offsets part of R·P. But in low-voltage cables R is more than twice X, so a lot of Q is needed for a small effect [@lv-rural2]. The reactive current also loads the cables and the transformer: in the explorer the transformer loading at noon rises slightly [@assume].
+
+        The standard offers a fixed cos φ, a cos φ(P) characteristic, the usual default for inverters, and a voltage-dependent Q(U) characteristic [@vde4105].
+      model: |
+        The explorer's inverters follow a cos φ(P) curve, from 1 at half their rating down to 0.95 at full rating, with an inverter rated at 70 % of the module power [@assume].
+
+  - id: dimming
+    title: Dimming heat pumps and cars
+    lede: The operator may now cap controllable devices when the street is at risk.
+    scenario: { label: The winter day with dimming, preset: dim }
+    layers:
+      simple: |
+        Since 1 January 2024, new heat pumps, private wallboxes and batteries count as [[controllable-device|controllable devices]] [@bnetza-14a]. When the local grid is at risk, the distribution operator may dim them, but never below 4.2 kW each, and their owners pay lower grid fees in return [@bnetza-14a].
+
+        In the explorer, dimming caps heat pumps and cars at 4.2 kW each in the hours when a limit would be crossed [@assume]. The cars still get their 10 kWh, just later [@assume].
+      engineer: |
+        Watch the evening in the upper chart. Dimming cuts the first peak, but the cars that charge more slowly are still charging an hour later, when more have arrived. The peak is spread, not removed, and in this case the transformer still touches its rating in one hour [@assume].
+
+        A smarter controller would plan charging over the whole night. The 4.2 kW floor, chosen to keep devices usable, also limits how far dimming can go [@bnetza-14a].
+      model: |
+        The heat pumps in the explorer rarely draw more than 4.2 kW, so dimming affects mainly the cars [@assume]. With dimming on, the hosting capacity for heat pumps and cars rises from 45 % to 55 % of houses [@assume].
+
+  - id: reinforce
+    title: Copper and iron
+    lede: The classic answer is a bigger transformer and another cable.
+    scenario: { label: PV at noon with a larger transformer and a parallel cable, preset: reinforce }
+    layers:
+      simple: |
+        The oldest measures are the simplest: a larger transformer, and a second cable laid next to the first on the longest feeder. Together they halve that feeder's resistance and raise the transformer rating from 250 to 400 kVA [@assume].
+
+        At the June noon with 60 % PV, the transformer now runs at about 78 % and the highest voltage stays below 106 % [@assume]. The PV hosting capacity rises to half of the houses [@assume].
+      engineer: |
+        Reinforcement is reliable but slow and costly: it needs civil works in the street. Distribution operators therefore combine it with the cheaper measures of the last sections. With all measures on, the explorer's PV hosting capacity is 70 % of houses, and for heat pumps and cars 95 % [@assume].
+
+        The larger transformer uses SimBench's 400 kVA type, with the same 6 % short-circuit voltage [@lv-rural2].
+      model: |
+        Which measure is cheapest depends on the grid, which is why distribution planning is done feeder by feeder, often with tools like pandapower and benchmark grids like SimBench [@pandapower] [@simbench2020].
+
+  - id: model
+    title: What PyPSA-Eur sees of this
+    lede: One link per region stands for every street.
+    scenario: { label: A street with a third of each technology, preset: model }
+    layers:
+      simple: |
+        Everything in this chapter happens below the level that a European model sees. In PyPSA-Eur, a whole region's distribution grids are one link between the transmission bus and a "low voltage" bus [@pypsaeur-sector].
+      engineer: |
+        Households, heat pumps, car chargers and rooftop PV all connect to that low-voltage bus [@pypsaeur-sector]. The link has no voltage, no cables and no transformers. Its capacity can grow at a cost of about 668 € per kW of investment, with a 40-year lifetime [@techdata2025]. Distribution losses are taken out of demand with a fixed 3 % [@pypsaeur-sector].
+      model: |
+        The link captures one thing well: the cost of carrying more peak power through distribution. It cannot capture voltage limits, the order in which limits bind, or the effect of measures like regulated transformers and dimming. When a study's result depends on rooftop PV or flexible heat pumps, check how its distribution link is sized and priced.

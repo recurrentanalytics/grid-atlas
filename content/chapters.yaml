@@ -135,3 +135,16 @@
   time: [3, 4]
   objectives:
     - Read a grid development plan and an adequacy report with understanding.
+
+- n: 13
+  id: the-grid-in-the-street
+  title: The grid in the street
+  question: How much PV, how many heat pumps and cars can my street take?
+  status: built
+  space: [0, 2]
+  time: [3, 4]
+  objectives:
+    - Explain why voltage falls under load and rises under PV along a low-voltage feeder.
+    - Find the hosting capacity of a real benchmark grid and name the limit that binds first.
+    - Compare regulated transformers, reactive power, dimming and reinforcement.
+    - Say what PyPSA-Eur's distribution link represents and what it leaves out.

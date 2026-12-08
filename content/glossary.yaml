@@ -958,3 +958,45 @@
   de: Zehnjahresnetzentwicklungsplan (TYNDP)
   short: ENTSO-E's Europe-wide plan of transmission projects, mainly cross-border, published every two years.
   see: [nep, entso-e]
+
+- id: feeder
+  en: Feeder
+  de: Abgang, Strang
+  short: One cable leaving a substation and running along a street, with houses connected along its length; low-voltage grids are mostly radial, so each house hangs on exactly one feeder.
+  see: [secondary-substation, radial-grid]
+
+- id: radial-grid
+  en: Radial grid
+  de: Strahlennetz
+  short: A grid shaped like a tree, in which power reaches each customer along one path only; typical of low-voltage grids, which are simple to protect but have no second route.
+  see: [feeder, n-1]
+
+- id: voltage-rise
+  en: Voltage rise
+  de: Spannungsanhebung
+  short: The increase in voltage along a cable when power flows back towards the transformer, as from rooftop PV at noon; the mirror image of the voltage drop under load.
+  see: [hosting-capacity, reactive-power-control]
+
+- id: hosting-capacity
+  en: Hosting capacity
+  de: Aufnahmefähigkeit
+  short: How much new generation or demand a given grid can take before a voltage, cable or transformer limit is crossed.
+  see: [voltage-rise, feeder]
+
+- id: ront
+  en: Regulated distribution transformer
+  de: Regelbarer Ortsnetztransformator (rONT)
+  short: A local substation transformer with an on-load tap changer that keeps the low-voltage level steady, decoupling it from medium-voltage swings.
+  see: [tap-changer, secondary-substation]
+
+- id: reactive-power-control
+  en: Reactive power control by inverters
+  de: Blindleistungsbereitstellung (cos φ(P), Q(U))
+  short: Inverters absorbing reactive power while they feed in, which lowers the voltage rise on resistive-inductive cables.
+  see: [reactive-power, voltage-rise]
+
+- id: simultaneity
+  en: Coincidence factor
+  de: Gleichzeitigkeitsfaktor
+  short: The ratio of the peak of many customers together to the sum of their individual peaks; well below one for households, but close to one for heat pumps on a cold evening or cars all charging after work.
+  see: [feeder, controllable-device]

@@ -719,3 +719,14 @@ svg.xs { display: block; flex: none; user-select: none; }
 .rx-read p { margin: 4px 0 0; }
 .rx-who { font-size: 0.85em; }
 @media (max-width: 760px) { .rx-plan { grid-template-columns: 1fr; } .rx-steps { flex-direction: row; flex-wrap: wrap; } .rx-steps li + li::before { display: none; } .rx-steps button { width: auto; } .rx-steps button { font-size: 0; gap: 0; padding: 6px; } .rx-n { font-size: 12px; } }
+
+/* chapter 13: street explorer */
+.sx-map { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; }
+.sx-svgwrap { position: relative; background: #0f1722; border: 1px solid var(--line); border-radius: 10px; min-height: 360px; display: flex; flex-direction: column; }
+.sx-svgwrap svg { flex: 1; width: 100%; min-height: 330px; }
+.sx-mlegend { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 6px 10px 8px; font-size: 0.75rem; color: var(--muted); }
+.sx-mlegend span { display: inline-flex; align-items: center; gap: 5px; }
+.sx-mlegend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.sx-cap { padding: 8px 10px 0; font-size: 0.8rem; color: var(--muted); }
+.sx-map .fs-chart { min-height: 360px; }
+@media (max-width: 900px) { .sx-map { grid-template-columns: 1fr; } .sx-svgwrap svg { min-height: 300px; } .sx-map .fs-chart { min-height: 300px; } }

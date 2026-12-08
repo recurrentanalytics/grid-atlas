@@ -1,0 +1,79 @@
+- q: A low-voltage grid is radial. What follows for a house at the end of a feeder?
+  options:
+    - It is fed from two transformers at once.
+    - Power reaches it along one path only, so a cable fault upstream cuts it off until repair.
+    - Its voltage is always the highest in the street.
+    - It is protected by the N-1 criterion.
+  answer: 1
+  explain: |
+    Radial grids are trees: there is no second route, unlike the meshed transmission grid.
+
+- q: Rooftop PV feeds back on a sunny noon. What happens to the voltage along the cable?
+  options:
+    - It falls towards the end, as under load.
+    - It rises towards the end, because power flows back to the transformer.
+    - It stays constant, because PV inverters regulate it exactly.
+    - It drops to zero during reverse flow.
+  answer: 1
+  explain: |
+    With the flow reversed, the voltage difference along the cable changes sign: voltage rises with distance.
+
+- q: The supply standard allows plus or minus ten per cent. Why does the planning rule for PV in low-voltage grids allow only three per cent of rise?
+  options:
+    - Because inverters cannot work above three per cent.
+    - Because the band is shared between the medium-voltage grid, the transformer and the low-voltage cables.
+    - Because cables melt above three per cent.
+    - Because the regulator sets prices that way.
+  answer: 1
+  explain: |
+    The planning rule reserves part of the band for the rise caused by generation [@vde4105].
+
+- q: In low-voltage cables, resistance is more than twice the reactance. What does that mean for reactive power control?
+  options:
+    - It has no effect at all.
+    - It helps, but much reactive power is needed for a small voltage effect, and it loads the cables more.
+    - It is more effective than in transmission lines.
+    - It removes the need for a transformer.
+  answer: 1
+  explain: |
+    In ΔU ≈ (R·P + X·Q)/U², the term with X is small when X is small compared with R [@lv-rural2].
+
+- q: Why do heat pumps and electric cars stress a street more than the same energy of ordinary household demand?
+  options:
+    - Because they use direct current.
+    - Because their peaks coincide on cold evenings and after work, while household peaks are spread out.
+    - Because they always run at night.
+    - Because they cannot be metered.
+  answer: 1
+  explain: |
+    The coincidence factor of households is low; heat pumps and cars are far less diverse.
+
+- q: What does a regulated distribution transformer change?
+  options:
+    - The power it can carry.
+    - The voltage level of the street, under load, which decouples it from the medium-voltage grid.
+    - The direction of power flow.
+    - The number of feeders.
+  answer: 1
+  explain: |
+    It changes its tap under load; it does not raise its rating [@fnn-ront2016].
+
+- q: Under the current German rules for controllable devices, what may a DSO do with a new wallbox when the local grid is at risk?
+  options:
+    - Switch it off completely for a day.
+    - Dim it temporarily, but not below 4.2 kW.
+    - Nothing without the owner's consent in each case.
+    - Move it to another feeder.
+  answer: 1
+  explain: |
+    Controllable devices can be dimmed to a guaranteed minimum of 4.2 kW, in return for lower grid fees [@bnetza-14a].
+
+- q: How does PyPSA-Eur represent the distribution grid of a region?
+  options:
+    - As a full set of low-voltage feeders with voltage limits.
+    - As one extendable link from the transmission bus to a low-voltage bus, where demand, heat pumps, chargers and rooftop PV connect.
+    - It ignores distribution entirely.
+    - As one transformer per town.
+  answer: 1
+  explain: |
+    One link per region, with a capacity cost but no voltage or cable limits [@pypsaeur-sector].

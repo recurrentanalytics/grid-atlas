@@ -852,7 +852,7 @@
   url: https://github.com/PyPSA/technology-data/blob/master/outputs/costs_2025.csv
   accessed: 2026-12-08
   status: checked
-  supports: "VOM 4.10 EUR/MWh_e for lignite and hard coal (Lazard), 5.74 for CCGT, 6.01 for OCGT, 1.90 for onshore wind (Danish Energy Agency); efficiency 0.33 lignite, 0.356 coal, 0.57 CCGT, 0.405 OCGT; fuel 7.94 EUR/MWh_th lignite, 7.82 coal (TYNDP 2024), 42.90 gas (World Bank 2025); CO2 intensity 0.4069 tCO2/MWh_th lignite, 0.3361 coal, 0.198 gas."
+  supports: "VOM 4.10 EUR/MWh_e for lignite and hard coal (Lazard), 5.74 for CCGT, 6.01 for OCGT, 1.90 for onshore wind (Danish Energy Agency); efficiency 0.33 lignite, 0.356 coal, 0.57 CCGT, 0.405 OCGT; fuel 7.94 EUR/MWh_th lignite, 7.82 coal (TYNDP 2024), 42.90 gas (World Bank 2025); CO2 intensity 0.4069 tCO2/MWh_th lignite, 0.3361 coal, 0.198 gas.; electricity distribution grid: investment 667.9 EUR/kW, lifetime 40 years, FOM 2 %/year (outputs/costs_2025.csv)"
 
 - id: pypsa-duals
   type: code
@@ -1057,7 +1057,7 @@
   url: https://github.com/PyPSA/pypsa-eur/blob/master/scripts/prepare_sector_network.py
   accessed: 2026-12-08
   status: checked
-  supports: "Multi-output links in the sector-coupled model, e.g. gas boilers with bus2 set to the co2 atmosphere bus."
+  supports: "Multi-output links in the sector-coupled model, e.g. gas boilers with bus2 set to the co2 atmosphere bus.; in insert_electricity_distribution_grid, each AC bus gets a low voltage bus joined by an extendable link with carrier electricity distribution grid (efficiency 1, p_min_pu -1, capital cost from technology-data); electricity loads, BEV chargers, heat pumps, resistive heaters and rooftop solar connect to the low voltage bus; distribution losses are deducted from demand using transmission_efficiency, electricity distribution grid, efficiency_static 0.97 in config.default.yaml"
 
 - id: bnetza-nep2024
   type: web
@@ -1118,3 +1118,57 @@
   url: https://www.acer.europa.eu/sites/default/files/events/documents/2024-05/Adequacy_metrics_implementation_landscape_2024.pdf
   status: excerpt
   supports: "Member states set a reliability standard as a LOLE in hours per year, derived from VOLL and CONE under ACER Decision 23/2020; examples: Belgium 3 h (since September 2022), Poland 3 h, Luxembourg 2.77 h, Sweden 0.99 h. Seen in search excerpts."
+
+- id: simbench2020
+  type: paper
+  authors: Meinecke, S.; Sarajlić, D.; Drauz, S. R.; Klettke, A.; Lauven, L.-P.; Rehtanz, C.; Moser, A.; Braun, M.
+  year: 2020
+  title: "SimBench: A Benchmark Dataset of Electric Power Systems to Compare Innovative Solutions Based on Power Flow Analysis"
+  publisher: Energies 13(12), 3290
+  doi: 10.3390/en13123290
+  url: https://doi.org/10.3390/en13123290
+  status: excerpt
+  supports: "SimBench provides benchmark grids from low to extra-high voltage, among them six low-voltage grids, with load, generation and storage profiles for a whole year at 15-minute resolution, derived from measurements in Germany; distributed as a Python package for pandapower. Seen in search excerpts of the paper and its Zenodo record."
+
+- id: lv-rural2
+  type: data
+  authors: Grid atlas, from SimBench 1.6.3
+  year: 2026
+  title: "The SimBench low-voltage grid 1-LV-rural2--0-sw with two days of profiles (scripts/lvgrid/export_lv.py)"
+  publisher: GitHub, recurrentanalytics/grid-atlas
+  url: https://github.com/recurrentanalytics/grid-atlas/tree/main/scripts/lvgrid
+  accessed: 2026-12-08
+  status: checked
+  supports: "Exported from the simbench Python package 1.6.3: 96 low-voltage buses, 95 cable sections of NAYY 4x150SE (0.2067 ohm/km, 0.0804 ohm/km, 270 A) totalling 1,467 m in 4 feeders, the farthest bus 565 m from the transformer; 99 loads, 92 of them households (H0 profiles) and 7 businesses; 8 existing PV systems; one 250 kVA 20/0.4 kV transformer (vk 6 %, vkr 1.32 %, taps of 2.5 % set off-load); medium-voltage set point 1.025 p.u.; profiles of 7 January 2016 (the January weekday with the highest household load) and 10 June 2016 (the sunniest June day), averaged to hours. The explorer's power flow matches a pandapower AC power flow of the same grid within 0.00002 p.u. of voltage."
+
+- id: pandapower
+  type: code
+  authors: Thurner, L.; Scheidler, A.; Schäfer, F.; Menke, J.-H.; Dollichon, J.; Meier, F.; Meinecke, S.; Braun, M.
+  year: 2018
+  title: "pandapower: an open-source Python tool for convenient modeling, analysis, and optimization of electric power systems"
+  publisher: IEEE Transactions on Power Systems 33(6), 6510-6521
+  edition: pandapower 3.5.6
+  doi: 10.1109/TPWRS.2018.2829021
+  url: https://github.com/e2nIEE/pandapower
+  status: checked
+  supports: "Newton-Raphson AC power flow used here to validate the explorer's backward/forward sweep on the SimBench grid."
+
+- id: vde4105
+  type: standard
+  authors: VDE FNN
+  year: 2018
+  title: "VDE-AR-N 4105: Generators connected to the low-voltage distribution network (2018-11; draft revision 2024-10)"
+  publisher: VDE Verlag, Berlin
+  url: https://vde.com/resource/blob/2351688/8178a059fccac4cf90b424bcf28e645b/vde-anwendungsregel-anschluss-und-betrieb-von-erzeugungsanlagen-am-niederspannungsnetz-e-vde-ar-n-4105-2024-10-data.pdf
+  status: excerpt
+  supports: "In low-voltage grids, 3 % of the voltage band is reserved for the voltage rise caused by generation; generators provide reactive power by a fixed cos phi, a cos phi(P) characteristic (the usual default for inverters) or a Q(U) characteristic. Seen in search excerpts of secondary sources (TU Munich and TU Graz papers); the standard itself was not opened."
+
+- id: fnn-ront2016
+  type: report
+  authors: VDE FNN
+  year: 2016
+  title: "FNN-Hinweis: Regelbarer Ortsnetztransformator (rONT), Einsatz in Netzplanung und Netzbetrieb"
+  publisher: VDE FNN, Berlin
+  url: https://vde.com/resource/blob/2346110/70ceee2211ab9bcb493c8e12ca1576d5/fnn-hinweis--regelbarer-ortsnetztransformator--ront----2016--data.pdf
+  status: excerpt
+  supports: "A regulated local transformer changes its tap under load and so shifts the low-voltage level within limits; this decouples the voltage bands of medium and low voltage, so the low-voltage grid can use more of the band. Seen in search excerpts of the FNN note and of TU Graz and FAU Erlangen papers."
