@@ -390,3 +390,45 @@ svg.xs { display: block; flex: none; user-select: none; }
 }
 #pe-tri { min-height: 130px; }
 #pe-tri svg { position: absolute; left: 8px; right: 8px; top: 24px; bottom: 6px; width: calc(100% - 16px); height: calc(100% - 30px); }
+
+/* ---------------------------------------------------------------- chapter 4: generation explorer */
+.ge { display: flex; flex-direction: column; height: 100%; min-height: 0; min-width: 0; padding: 10px 14px 8px; gap: 8px; }
+.ge > * { min-width: 0; }
+.ge-main { flex: 1; min-height: 0; }
+.ge-main.charts2 { display: grid; grid-template-rows: minmax(0, 3fr) minmax(0, 2fr); gap: 6px; }
+.ge-main.charts2 .fs-chart { min-height: 0; }
+.ge-main.chains { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+.fs-chart .ge-mean { stroke: #dbe4ee; stroke-opacity: 0.5; stroke-dasharray: 3 4; }
+.fs-chart .ge-mark { fill: #c4d0de; font-size: 11px; }
+.fs-chart .ge-mark.muted { fill: #7d8ca0; text-anchor: middle; }
+.ge-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 10px 16px; align-items: end; font-size: 0.85rem; }
+.ge-controls label { display: flex; flex-direction: column; gap: 3px; color: #c4d0de; }
+.ge-controls .fs-toggles label { flex-direction: row; }
+.ge-controls output { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ge-controls input[type="range"] { accent-color: var(--accent); width: 100%; }
+.ge-chains { display: flex; flex-direction: column; gap: 8px; }
+.ge-chain { display: flex; flex-direction: column; gap: 8px; text-align: left; background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; color: var(--text); font: inherit; cursor: pointer; }
+.ge-chain:hover { border-color: #3a4758; }
+.ge-chain.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.ge-chain-name { font-weight: 650; display: flex; gap: 10px; align-items: center; }
+.ge-chain-name small { font-weight: 600; font-size: 0.72rem; padding: 1px 8px; border-radius: 99px; }
+.ge-chain-name small.sync { background: rgba(76, 195, 138, 0.15); color: #6fd3a0; }
+.ge-chain-name small.conv { background: rgba(180, 140, 242, 0.15); color: #c9a9ff; }
+.ge-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ge-step { font-size: 0.8rem; padding: 4px 9px; border-radius: 6px; background: #151e2a; border: 1px solid var(--line); color: #c4d0de; }
+.ge-step.src { border-style: dashed; }
+.ge-step.sync { border-color: #4cc38a; color: #8fe0b6; background: rgba(76, 195, 138, 0.08); }
+.ge-step.conv { border-color: #b48cf2; color: #d3bcff; background: rgba(180, 140, 242, 0.08); }
+.ge-step.dc { border-color: #5b9dff; color: #a8c9ff; }
+.ge-step.grd { color: #ffb49f; }
+.ge-arrow { color: #64748a; }
+.ge-chain-note { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 0.92rem; color: #c4d0de; line-height: 1.5; }
+.ge-key { display: flex; gap: 18px; flex-wrap: wrap; grid-column: 1 / -1; color: #9aa8b9; font-size: 0.8rem; }
+.ge-key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.ge-key .k-sync { background: #4cc38a; }
+.ge-key .k-conv { background: #b48cf2; }
+@media (max-width: 980px) {
+  .ge { height: auto; }
+  .ge-main.charts2 { grid-template-rows: 250px 190px; }
+  .ge-controls { grid-template-columns: minmax(0, 1fr); }
+}

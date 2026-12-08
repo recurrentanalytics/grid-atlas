@@ -1,0 +1,200 @@
+id: generation
+n: 4
+title: "Anatomy I: generation and inverters"
+subtitle: How heat, water, wind and light become grid power, and why it matters whether a machine spins
+
+intro: |
+  Chapter 1 started at a generator and moved on quickly. This chapter stays there. It covers the two ways power enters the grid: through a spinning [[synchronous-generator|synchronous generator]], or through an [[inverter]] built from power electronics. It also covers the two numbers you need to read any statistic or model of wind and solar power: the power curve and the [[capacity-factor|capacity factor]].
+
+  On the left is a **generation explorer** with three views. **Wind** runs a real turbine power curve against a distribution of wind speeds. **Solar** follows the sun over a day at any latitude and season. **Chains** shows each technology as a chain of conversions, from fuel or weather to the grid connection.
+
+  **The explorer is a teaching model.** The wind view uses the power curve of the Vestas V112 3 MW turbine, the default onshore turbine in PyPSA-Eur [@pypsaeur-config; @atlite-turbines]. The solar view assumes a flat panel under a clear sky dimmed by an average cloudiness factor [@assume].
+
+why: |
+  **Why so many kinds of power station?** No single technology is cheap, clean, controllable and available everywhere at once. Thermal plants can be dispatched at will but burn fuel. Hydro is flexible but limited by geography. Wind and solar cost nothing to run but follow the weather. A power system is a portfolio, and the chapters on balancing, markets and the transition show how it is run and how it is changing. This chapter is about the machines themselves.
+
+modelSummary: |
+  In PyPSA-Eur every power plant is a `Generator` attached to a bus. Existing conventional plants come from the open database powerplantmatching, with their capacity, fuel and efficiency, and their running cost is the fuel price divided by the efficiency plus a variable operating cost [@pypsaeur-addelec]. Wind and solar plants get an hourly availability series `p_max_pu`, computed by the atlite library from weather data and a turbine power curve or panel model [@pypsaeur-addelec; @atlite-turbines]. Whether a plant is synchronous or connected through an inverter makes no difference to the model, which has no inertia (chapter 3).
+
+sections:
+  - id: generator
+    title: The synchronous generator
+    lede: A rotating magnet inside three sets of coils, turning in lockstep with the grid.
+    scenario: { label: Show the chain of a thermal plant, preset: chain-thermal }
+    layers:
+      simple: |
+        Almost all conventional power, whether from coal, gas, nuclear or water, comes from the same kind of machine. A rotor carrying an electromagnet turns inside a fixed housing, the stator, which holds three sets of copper coils. As the magnet sweeps past each set, it induces an alternating voltage in it, and the three sets are spaced so that the three voltages come a third of a cycle apart (chapter 2) [@kundur1994].
+
+        The machine is called synchronous because its rotor turns exactly in step with the grid's frequency (chapter 3). The turbine pushes the rotor forward, the grid holds it in step, and the push turns into electrical power.
+      engineer: |
+        A machine with $p$ pole pairs turns at [@kundur1994]
+
+        $$n = \frac{60\, f}{p}$$
+
+        revolutions per minute. Steam and gas turbines drive two-pole generators, which turn at 3,000 rpm at 50 Hz [@derived]. Hydro turbines turn slowly, so their generators have many poles: a machine with 24 pole pairs [@assume] turns at 125 rpm [@derived].
+
+        The rotor's field winding is fed with direct current by an exciter. Raising the excitation raises the internal voltage of the machine and with it the reactive power it supplies; the active power is set by the turbine's torque [@kundur1994]. A synchronous generator can therefore control both $P$ and $Q$ (chapter 2), and its rotating mass provides inertia for free (chapter 3).
+      model: |
+        A PyPSA `Generator` has a nominal power `p_nom` in MW and limits `p_min_pu` and `p_max_pu` on its output [@brown2018pypsa]. Rotation, excitation and reactive power do not appear in the optimisation [@pypsa-optvars].
+
+  - id: thermal
+    title: From fuel to steam to shaft
+    lede: Thermal plants turn heat into rotation, and physics caps how much of the heat they can use.
+    scenario: { label: Show the chain of a thermal plant, preset: chain-thermal }
+    layers:
+      simple: |
+        Coal, lignite, gas, biomass and nuclear plants all do the same thing at heart: they boil water, and the steam drives a turbine. A gas turbine works like a jet engine instead, driven directly by hot combustion gases. In a combined-cycle plant, the hot exhaust of a gas turbine then raises steam for a second, steam turbine.
+
+        No heat engine can turn all of its heat into work. Most of the heat leaves through the cooling tower or the chimney. This is not bad engineering but a law of physics: the larger the temperature difference between the hot steam and the cold surroundings, the larger the share that can be used.
+      engineer: |
+        The upper limit is the Carnot efficiency for heat taken in at temperature $T_h$ and released at $T_c$, in kelvin [@oeding2016]:
+
+        $$\eta_\text{max} = 1 - \frac{T_c}{T_h}$$
+
+        For steam at 600 °C and cooling at 30 °C [@assume], the limit is about 65 % [@derived]. Modern hard-coal plants reach net efficiencies around 45 %, combined-cycle gas plants around 60 % [@oeding2016]. Combined cycles do better because the gas turbine takes in heat at a much higher temperature.
+
+        Efficiency matters twice: it sets fuel use and therefore running cost, and it sets the emissions per kWh.
+      model: |
+        PyPSA-Eur takes each existing plant's efficiency from powerplantmatching where it is known, and otherwise estimates it from the plant's age and technology [@pypsaeur-addelec]. Its running cost is then [@pypsaeur-addelec]
+
+        $$c = c_\text{VOM} + \frac{c_\text{fuel}}{\eta}$$
+
+        so that a less efficient plant using the same fuel sits further back in the merit order (chapter 9).
+
+  - id: wind-physics
+    title: "Wind: power in moving air"
+    lede: The power in the wind grows with the cube of its speed, and no rotor can catch more than 59 % of it [@burton2011].
+    scenario: { label: Compare the turbine with the physical limit, preset: betz }
+    layers:
+      simple: |
+        Moving air carries kinetic energy. A wind turbine slows the air passing through its rotor and takes some of that energy. How much is available depends on three things: the area the rotor sweeps, the density of the air, and, above all, the wind speed, which enters cubed. Twice the wind speed means eight times the power [@derived].
+
+        A rotor cannot stop the air completely, because the air must flow away behind it. The best possible share is 16/27, about 59 % [@burton2011]. This is the Betz limit, and the dashed curve in the explorer shows it for the V112's rotor.
+      engineer: |
+        The power in the wind through a rotor of swept area $A$ and the power a turbine extracts with power coefficient $C_p$ are [@burton2011]
+
+        $$P_\text{wind} = \tfrac{1}{2}\,\rho A v^3, \qquad P = C_p\, P_\text{wind}, \qquad C_p \le \tfrac{16}{27}$$
+
+        With air density 1.225 kg/m³ [@burton2011] and a 112 m rotor [@vestas-v112], the V112 sweeps about 9,850 m² [@derived]. At 8 m/s the Betz limit allows 1.83 MW, and the power curve delivers 1.375 MW [@atlite-turbines; @derived]. That is a power coefficient of about 0.45 [@derived], typical of large modern rotors.
+
+        Wind speed rises with height above ground. A common description is the logarithmic profile $v(z) \propto \ln(z/z_0)$, with a roughness length $z_0$ that is small over sea and large over forest [@burton2011]. This is why hub heights keep growing.
+      model: |
+        atlite computes wind power from reanalysis weather data. It extrapolates the wind speed from the data's height to the turbine's hub height with the logarithmic profile and the local surface roughness, then reads the turbine's power curve [@atlite-turbines]. The V112 curve in atlite has a hub height of 80 m [@atlite-turbines].
+
+  - id: power-curve
+    title: Reading a power curve
+    lede: Nothing below cut-in, a steep cubic rise, a flat top at rated power, and a sudden stop in a storm.
+    scenario: { label: Show the power curve and a wind climate, preset: wind }
+    layers:
+      simple: |
+        A turbine's power curve says how much it produces at each wind speed. The V112 starts turning out power at 3 m/s, the cut-in speed [@atlite-turbines]. From there output rises steeply, roughly with the cube of the speed, until it reaches its rated power of about 3 MW at 12 to 13 m/s [@atlite-turbines]. Above that the blades are turned out of the wind (pitched) to hold the output constant: the generator and converter cannot take more.
+
+        At 25 m/s the turbine shuts down to protect itself [@atlite-turbines]. That cut-out matters for system planning: a storm front can take a whole region's wind output from full to zero.
+      engineer: |
+        Rated power and rotor size together define a turbine's character. The ratio of rated power to swept area, the specific power, is about 310 W/m² for the V112 [@derived]. A low specific power, a large rotor on a small generator, reaches rated power at lower wind speeds and runs at full output more often, which suits weak-wind sites [@burton2011].
+
+        A published power curve refers to standard air density and to the average over many ten-minute periods [@burton2011]. Turbulence, icing, wake losses from neighbouring turbines and downtime lower the actual output.
+      model: |
+        PyPSA-Eur uses the V112 for all onshore wind and NREL reference turbines of 5 to 5.5 MW offshore [@pypsaeur-config]. The configuration has an option to smooth the curve, which is off by default [@pypsaeur-config]. Offshore profiles are multiplied by a correction factor of 0.8855 for wake and other losses [@pypsaeur-config].
+
+  - id: capacity-factor
+    title: Capacity factor and full-load hours
+    lede: How much a plant produces over a year, compared with running flat out all the time.
+    scenario: { label: Try a weak-wind site, preset: windlow }
+    layers:
+      simple: |
+        The [[capacity-factor|capacity factor]] is the energy a plant actually produced over a period, divided by what it would have produced at full power the whole time. A capacity factor of 25 % [@assume] does not mean the turbine ran a quarter of the time: it ran most of the time at part load, sometimes at full power, sometimes not at all.
+
+        German statistics often use [[full-load-hours|full-load hours]] instead: the same quantity expressed as hours per year. A capacity factor of 25 % equals about 2,190 full-load hours [@derived].
+
+        The explorer combines the power curve with a typical distribution of wind speeds. Drag the mean wind speed and watch how strongly the capacity factor responds: the cube law at work. In 2024 Germany's onshore wind fleet produced 110.7 TWh with 63.2 GW installed at the end of the year [@ise2024], a capacity factor of about 20 % [@derived].
+      engineer: |
+        Over a year of 8,760 hours [@derived],
+
+        $$\text{CF} = \frac{E}{P_\text{rated} \cdot 8760\,\text{h}}, \qquad \text{CF} = \frac{1}{P_\text{rated}} \int_0^\infty P(v)\, f(v)\, dv$$
+
+        where $f(v)$ is the probability density of the hub-height wind speed [@burton2011]. Wind speeds are commonly described by a Weibull distribution with a shape parameter $k$ near 2, which is the Rayleigh distribution [@burton2011]. The explorer uses this.
+
+        A site with a mean of 7 m/s at hub height [@assume] gives the V112 a capacity factor of about 38 % in the explorer [@derived]. Real fleets come out lower, because they include older, smaller turbines, weaker sites, downtime, curtailment and wake losses.
+      model: |
+        In PyPSA-Eur, the hourly `p_max_pu` series of a wind or solar generator is exactly this: its power in each hour divided by its capacity [@pypsaeur-addelec]. Its average over the year is the capacity factor. Values below 0.01 are set to zero [@pypsaeur-config].
+
+        This series is what you change when you model weather extremes. A typhoon or a windless winter week enters the model as a different `p_max_pu`.
+
+  - id: solar
+    title: "Solar: light in, direct current out"
+    lede: A solar cell makes direct current from light, and its output follows the sun's height and the clouds.
+    scenario: { label: A clear midsummer day, preset: summer }
+    layers:
+      simple: |
+        A solar cell is a thin slice of silicon in which light frees electrons and makes them flow: it produces direct current, with no moving parts. Its output is roughly proportional to the light falling on it, so it follows the sun. It rises after dawn, peaks at noon and falls to zero at dusk.
+
+        Season and latitude change the picture strongly. Switch the explorer between summer and winter at the default latitude of 51° [@assume], roughly central Germany. The winter day is shorter and the sun lower, and a flat panel collects a small fraction of the summer energy. Clouds then cut the output further.
+
+        Panel ratings are given in kilowatt-peak (kWp), the output under standard test conditions of 1,000 W/m² of sunlight at 25 °C [@atlite-csi].
+      engineer: |
+        The sun's elevation follows from the latitude $\phi$, the declination $\delta$ (between minus and plus 23.45° over the year) and the hour angle $\omega$ (15° per hour from solar noon) [@duffie2013]:
+
+        $$\cos\theta_z = \sin\phi \sin\delta + \cos\phi \cos\delta \cos\omega$$
+
+        The explorer estimates clear-sky irradiance on a horizontal surface with the Haurwitz model [@haurwitz1945]
+
+        $$G = 1098\, \cos\theta_z\, e^{-0.057/\cos\theta_z}\ \text{W/m}^2$$
+
+        It then scales the result by a clear-sky index of 0.65 for average cloudiness and a performance ratio of 0.85 for losses [@assume]. That gives about 960 kWh per kWp per year at 51° N [@derived]. Panels tilted towards the equator collect more, especially in winter, because the light hits them more squarely.
+      model: |
+        PyPSA-Eur computes solar profiles with atlite from satellite irradiance data, for panels tilted at 35° and facing south [@pypsaeur-config]. The panel model is the crystalline silicon model of Huld and colleagues, which includes the drop in efficiency at high cell temperature [@atlite-csi]. The configuration assumes 1.25 kW of panels per kW of inverter [@pypsaeur-config], so on sunny days output is clipped at the inverter's limit.
+
+  - id: inverter
+    title: "The inverter: electronics instead of iron"
+    lede: Solar panels, batteries and most modern wind turbines reach the grid through power electronics, which behave very differently from a spinning machine.
+    scenario: { label: Show the chain of a solar plant, preset: chain-pv }
+    layers:
+      simple: |
+        Solar panels and batteries produce direct current, and the grid needs alternating current. An [[inverter]] does the conversion: fast electronic switches chop the direct current thousands of times per second into pulses that, after filtering, follow a sine wave. Modern wind turbines use the same technology: their generators run at whatever speed suits the wind, and a converter turns the result into grid-frequency AC.
+
+        This decouples the machine from the grid. That is flexible, because a wind rotor no longer has to turn at a fixed speed. But it also means that nothing heavy is spinning in step with the grid, so the plant adds no natural [[inertia]] (chapter 3).
+      engineer: |
+        Most of today's inverters are grid-following: they measure the grid voltage's phase with a phase-locked loop and inject a current in step with it, controlled to deliver the requested $P$ and $Q$ [@milano2018]. They rely on a voltage set by others. Because semiconductors overheat within milliseconds, inverters can deliver little more than their rated current in a fault, far less than a synchronous machine [@milano2018].
+
+        A [[grid-forming]] inverter instead behaves like a voltage source with its own internal frequency reference, as a synchronous machine does. It can provide synthetic inertia from its DC side, for example a battery [@milano2018].
+
+        Wind turbines come in two main grid-connection types: the doubly fed induction generator, with a converter carrying only part of the power, and the full converter, which carries all of it [@burton2011].
+      model: |
+        To PyPSA-Eur an inverter-connected generator is a `Generator` like any other [@brown2018pypsa]. The model does not distinguish grid-following from grid-forming, and it does not limit how much of the demand inverters may cover in an hour. Chapter 3 discussed what that leaves out.
+
+  - id: flexibility
+    title: Dispatchable, variable, inflexible
+    lede: What matters to the system is not only how much a plant can produce, but when and how fast.
+    scenario: { label: Show the chain of a wind turbine, preset: chain-wind }
+    layers:
+      simple: |
+        From the grid's point of view, plants differ in what they can promise. A gas turbine can start within minutes and follow demand: it is dispatchable. A wind farm produces what the weather allows: it is variable. It can always reduce its output, but it cannot raise it beyond what the wind offers. Some plants sit in between. Nuclear and lignite plants are slow to change their output and expensive to stop, so they prefer to run steadily. Hydro reservoirs are the most flexible of all, limited by the water stored behind the dam.
+
+        A power system needs enough flexible plants, storage and demand that can shift to fill the gaps the variable ones leave. Chapter 10 returns to this.
+      engineer: |
+        Flexibility has several dimensions: start-up time and cost, minimum stable output, the rate at which output can be changed, and how long the plant can sustain it [@kundur1994]. Thermal plants are limited by thermal stress in thick-walled boilers and turbines, which is why cold starts take hours [@oeding2016].
+
+        Variable renewables add uncertainty as well as variability: their output is known only through forecasts, which become more accurate as delivery approaches. That is one reason why electricity markets trade right up to real time (chapter 9).
+      model: |
+        PyPSA represents flexibility with ramp limits, minimum output and, with unit commitment, start-up costs and minimum up and down times [@brown2018pypsa]. Unit commitment is switched off in PyPSA-Eur's default electricity configuration, so a conventional plant may run anywhere between zero and full output in each hour [@pypsaeur-config]. Hydro reservoirs and pumped storage are `StorageUnit` components with inflow series [@brown2018pypsa].
+
+  - id: model
+    title: Generators in PyPSA-Eur
+    lede: A capacity, a cost and an availability series per hour; everything else in this chapter is folded into those three.
+    scenario: { label: Back to the wind turbine, preset: wind }
+    layers:
+      simple: |
+        In the model, every plant shrinks to three things: how much it can produce at most, what each MWh costs to produce, and what share of its capacity is available in each hour. For a gas plant the availability is close to one all the time. For a wind farm it is the wind in that hour run through a power curve, which is exactly what the explorer does with a whole year of wind.
+
+        That is also where your own work comes in: weather data, turned into hourly availability for each region, drives the whole model.
+      engineer: |
+        For a renewable generator, atlite turns each weather grid cell's time series into a capacity factor series, using the power curve or panel model. It then averages the cells within each bus's region, weighted by the capacity that land-use rules allow there [@pypsaeur-addelec]. The default land-use limits are 3 MW/km² for onshore wind, 2 MW/km² offshore and 5.1 MW/km² for solar on eligible land [@pypsaeur-config].
+
+        Onshore wind is allowed only on listed land cover classes of the CORINE inventory, kept 1,000 m away from built-up areas, and excluded from Natura 2000 protected areas [@pypsaeur-config]. These exclusions decide where the model may build new turbines.
+      model: |
+        Each renewable `Generator` carries `p_nom_max` from the land-use analysis, an hourly `p_max_pu` from atlite, and costs and efficiencies from the technology-data project [@pypsaeur-addelec]. In the optimisation, its output in each hour satisfies [@brown2018pypsa]
+
+        $$0 \le p_t \le \bar{p}_t \cdot p_\text{nom}, \qquad p_\text{nom} \le p_\text{nom,max}$$
+
+        where $\bar p_t$ is `p_max_pu`. The model may spill wind or sun when it cannot use it, so curtailment comes out of the optimisation rather than going into it.

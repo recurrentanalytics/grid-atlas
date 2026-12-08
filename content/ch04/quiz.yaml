@@ -1,0 +1,59 @@
+- q: The wind speed at a site doubles. Roughly how much more power does the wind carry through the rotor?
+  options:
+    - Twice as much
+    - Four times as much
+    - Eight times as much
+    - It depends only on the rotor size
+  answer: 2
+  explain: |
+    The power in the wind is $\tfrac{1}{2}\rho A v^3$ [@burton2011], so doubling $v$ multiplies it by $2^3 = 8$ [@derived].
+
+- q: A wind turbine has a capacity factor of 25 % [@assume]. What does that mean?
+  options:
+    - It runs at full power a quarter of the time and is idle otherwise.
+    - Over the year it produces a quarter of what it would at full power all the time.
+    - It converts a quarter of the wind's energy into electricity.
+    - It is available for operation a quarter of the year.
+  answer: 1
+  explain: |
+    The capacity factor compares actual energy with full output over the whole period [@burton2011]. Most of the time the turbine runs at part load, so the second option is the right reading.
+
+- q: Why does a turbine stop producing at very high wind speeds?
+  options:
+    - The generator overspeeds and loses synchronism with the grid.
+    - It shuts down at the cut-out speed to protect itself from excessive loads.
+    - The power curve falls slowly to zero above rated wind speed.
+    - The grid operator always curtails wind in storms.
+  answer: 1
+  explain: |
+    The V112 stops at its cut-out speed of 25 m/s [@atlite-turbines]. Below it, output is held at rated power by pitching the blades.
+
+- q: Which plant contributes natural inertia to the grid?
+  options:
+    - A solar farm with grid-following inverters
+    - A battery with a grid-following inverter
+    - A hydro power plant with a synchronous generator
+    - A full-converter wind turbine
+  answer: 2
+  explain: |
+    Only machines whose rotor turns in step with the grid release kinetic energy when the frequency falls (chapter 3). Converters decouple the rotating parts, or have none [@milano2018].
+
+- q: A gas plant has an efficiency of 0.5, gas costs 30 EUR per MWh of fuel and variable operation adds 3 EUR/MWh [@assume]. What running cost does PyPSA-Eur assign per MWh of electricity?
+  options:
+    - 33 EUR
+    - 63 EUR
+    - 18 EUR
+    - 60 EUR
+  answer: 1
+  explain: |
+    Running cost is $c_\text{VOM} + c_\text{fuel}/\eta$ [@pypsaeur-addelec]. Here $3 + 30/0.5 = 63$ EUR per MWh [@derived].
+
+- q: In PyPSA-Eur, how does a windless winter week enter the model?
+  options:
+    - As a lower p_nom for the wind generators in that week
+    - As a lower hourly p_max_pu series for the wind generators
+    - As a higher marginal cost for wind
+    - It does not; wind output is fixed to its annual average
+  answer: 1
+  explain: |
+    Weather enters through the hourly availability `p_max_pu`, computed by atlite from the weather data [@pypsaeur-addelec]. Capacity and cost stay the same.

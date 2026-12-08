@@ -44,7 +44,7 @@
   id: generation
   title: "Anatomy I: generation and inverters"
   question: How is electricity made, and how do inverters differ from spinning machines?
-  status: planned
+  status: built
   space: [1, 3]
   time: [0, 3]
   objectives:

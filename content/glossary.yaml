@@ -384,3 +384,77 @@
   body: |
     Despite its name, it has nothing to do with direct current. It is called DC because the equations look like those of a direct-current circuit.
   see: [per-unit, reactance, pypsa-eur]
+
+# ---------------------------------------------------------------- chapter 4
+
+- id: capacity-factor
+  en: Capacity factor
+  de: Kapazitätsfaktor, Auslastungsgrad
+  short: Energy actually produced over a period divided by what full output for the whole period would have given.
+  see: [full-load-hours, power-curve]
+
+- id: full-load-hours
+  en: Full-load hours
+  de: Volllaststunden
+  short: Annual energy divided by rated power; the capacity factor expressed in hours per year.
+  see: [capacity-factor]
+
+- id: power-curve
+  en: Power curve
+  de: Leistungskennlinie
+  short: A wind turbine's output as a function of wind speed at hub height, from cut-in through rated power to cut-out.
+  see: [capacity-factor, betz-limit]
+
+- id: betz-limit
+  en: Betz limit
+  de: Betz-Grenze
+  short: The largest share of the wind's power that any rotor can extract, 16/27 or about 59 % [@burton2011].
+  see: [power-curve]
+
+- id: pitch
+  en: Pitch control
+  de: Pitchregelung, Blattverstellung
+  short: Turning the blades about their long axis to limit power above rated wind speed and to stop the rotor in storms.
+  see: [power-curve]
+
+- id: kwp
+  en: Kilowatt-peak (kWp)
+  de: Kilowatt-Peak
+  short: The rated output of solar panels under standard test conditions; the usual unit of PV capacity.
+  see: [capacity-factor]
+
+- id: excitation
+  en: Excitation
+  de: Erregung
+  short: The direct current in a synchronous generator's rotor winding; it sets the machine's internal voltage and its reactive power.
+  see: [synchronous-generator, reactive-power]
+
+- id: combined-cycle
+  en: Combined-cycle plant (CCGT)
+  de: Gas-und-Dampf-Kraftwerk (GuD)
+  short: A gas turbine whose hot exhaust raises steam for a second turbine; the most efficient fossil plant type.
+  see: [synchronous-generator]
+
+- id: grid-following
+  en: Grid-following inverter
+  de: Netzfolgender Wechselrichter
+  short: An inverter that measures the grid voltage and injects a current in step with it; it needs a voltage set by others.
+  see: [inverter, grid-forming]
+
+- id: dispatchable
+  en: Dispatchable generation
+  de: Regelbare (steuerbare) Erzeugung
+  short: Plants whose output can be scheduled and changed on demand, such as gas, hydro reservoirs or biomass.
+  see: [variable-renewable]
+
+- id: variable-renewable
+  en: Variable renewable energy
+  de: Fluktuierende erneuerbare Energien
+  short: Wind and solar power, whose available output follows the weather; it can be reduced but not raised at will.
+  see: [dispatchable, curtailment]
+
+- id: curtailment
+  en: Curtailment
+  de: Abregelung
+  short: Reducing wind or solar output below what the weather would allow, because of grid limits or surplus.
+  see: [variable-renewable]

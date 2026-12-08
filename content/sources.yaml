@@ -29,7 +29,7 @@
   url: https://github.com/PyPSA/pypsa-eur/blob/master/config/config.default.yaml
   accessed: 2026-12-08
   status: checked
-  supports: "Default voltages 220, 300, 330, 380, 400, 500 and 750 kV; standard line types (380 kV: Al/St 240/40 4-bundle); s_max_pu = 0.7 to approximate N-1 security; hourly snapshots of 2013 by default; connection lengths 1.25 times the straight-line distance.; solving.options.transmission_losses set to mode secants by default, so line losses are approximated in the optimisation"
+  supports: "Default voltages 220, 300, 330, 380, 400, 500 and 750 kV; standard line types (380 kV: Al/St 240/40 4-bundle); s_max_pu = 0.7 to approximate N-1 security; hourly snapshots of 2013 by default; connection lengths 1.25 times the straight-line distance.; solving.options.transmission_losses set to mode secants by default, so line losses are approximated in the optimisation; renewable: onshore turbine Vestas_V112_3MW, offshore NREL reference turbines of 5.5 MW (AC, DC) and 5 MW (floating), smoothing off, offshore correction_factor 0.8855, capacity_per_sqkm 3 (onwind), 2 (offshore), 5.1 (solar), CORINE inclusion codes with a 1000 m buffer around built-up classes, Natura 2000 exclusion, clip_p_max_pu 0.01, solar slope 35 and azimuth 180 with dc_ac_ratio 1.25; conventional unit_commitment false"
 
 - id: xiong2024osm
   type: dataset
@@ -177,7 +177,7 @@
   title: Power System Stability and Control
   publisher: McGraw-Hill, New York
   status: to-check
-  supports: "Synchronous machine speed and pole number; generator terminal voltages and step-up transformers; swing equation and inertia constant H, typical H of 2.5 to 6 s for two-pole thermal units and 2 to 4 s for hydro units (range also reproduced from a 1994 source in arXiv:2004.02951); reactive power and voltage control, local nature of reactive power, shunt reactors; decoupling of P with angle and Q with voltage magnitude; constant torque of balanced three-phase machines."
+  supports: "Synchronous machine speed and pole number; generator terminal voltages and step-up transformers; swing equation and inertia constant H, typical H of 2.5 to 6 s for two-pole thermal units and 2 to 4 s for hydro units (range also reproduced from a 1994 source in arXiv:2004.02951); reactive power and voltage control, local nature of reactive power, shunt reactors; decoupling of P with angle and Q with voltage magnitude; constant torque of balanced three-phase machines.; synchronous speed n = 60 f / p; excitation system and reactive power control; flexibility of generating units"
 
 - id: oeding2016
   type: book
@@ -186,7 +186,7 @@
   title: Elektrische Kraftwerke und Netze, 8th edition
   publisher: Springer Vieweg, Berlin
   status: to-check
-  supports: "German voltage levels and network structure: 380/220 kV transmission, 110 kV high voltage, 10 to 30 kV medium voltage, 0.4 kV low voltage."
+  supports: "German voltage levels and network structure: 380/220 kV transmission, 110 kV high voltage, 10 to 30 kV medium voltage, 0.4 kV low voltage.; Carnot efficiency; typical net efficiencies of hard coal plants (about 45 %) and combined cycle gas plants (about 60 %); start-up limits of thermal plants"
 
 - id: kulkarni2013
   type: book
@@ -351,7 +351,7 @@
   doi: 10.23919/PSCC.2018.8450880
   url: https://doi.org/10.23919/PSCC.2018.8450880
   status: to-check
-  supports: "Inverter-based generation provides no inherent rotational inertia; grid-following versus grid-forming converters; consequences for RoCoF and frequency nadir."
+  supports: "Inverter-based generation provides no inherent rotational inertia; grid-following versus grid-forming converters; consequences for RoCoF and frequency nadir.; grid-following inverters with phase-locked loops; limited overcurrent capability of converters; grid-forming converters and synthetic inertia"
 
 # ---------------------------------------------------------------- chapter 2
 
@@ -410,4 +410,90 @@
   url: https://archive.org/download/theorycalculation00steirich/theorycalculation00steirich.pdf
   status: excerpt
   supports: "Introduction of complex quantities (the symbolic method) for alternating current calculations, read at the International Electrical Congress in Chicago in 1893; the archive.org link is Steinmetz's later book, whose preface names this paper."
+
+# ---------------------------------------------------------------- chapter 4
+
+- id: atlite-turbines
+  type: code
+  authors: Contributors to atlite
+  year: 2026
+  title: "atlite wind turbine library (atlite/resources/windturbine/Vestas_V112_3MW.yaml) and wind speed extrapolation (atlite/wind.py)"
+  publisher: GitHub, PyPSA/atlite
+  edition: master at commit 7b76a2c
+  url: https://github.com/PyPSA/atlite/blob/master/atlite/resources/windturbine/Vestas_V112_3MW.yaml
+  accessed: 2026-12-08
+  status: checked
+  supports: "V112 3 MW power curve: 0 MW below 3 m/s, 0.005 MW at 3 m/s, 1.375 MW at 8 m/s, 3.05 MW at 12 m/s, 3.06 MW from 13 to 25 m/s, zero above 25 m/s; hub height 80 m. Wind speed extrapolated to hub height with the logarithmic profile and surface roughness."
+
+- id: atlite-csi
+  type: code
+  authors: Contributors to atlite
+  year: 2026
+  title: "atlite solar panel model CSi (atlite/resources/solarpanel/CSi.yaml) and PV conversion (atlite/convert.py)"
+  publisher: GitHub, PyPSA/atlite
+  edition: master at commit 7b76a2c
+  url: https://github.com/PyPSA/atlite/blob/master/atlite/resources/solarpanel/CSi.yaml
+  accessed: 2026-12-08
+  status: checked
+  supports: "Crystalline silicon panel after Huld (2010), with temperature dependence; reference conditions 1000 W/m2 irradiance and 25 degC module temperature; inverter efficiency 0.9; output clipped at the inverter rating when a DC/AC ratio is given."
+
+- id: pypsaeur-addelec
+  type: code
+  authors: Contributors to PyPSA-Eur
+  year: 2026
+  title: "PyPSA-Eur add_electricity.py (attach_conventional_generators, attach_wind_and_solar) and build_renewable_profiles.py"
+  publisher: GitHub, PyPSA/pypsa-eur
+  edition: v2026.11.1 (commit b9f1ef4)
+  url: https://github.com/PyPSA/pypsa-eur/blob/master/scripts/add_electricity.py
+  accessed: 2026-12-08
+  status: checked
+  supports: "Existing conventional plants from powerplantmatching; efficiencies from the database or estimated by technology and commissioning year; marginal cost = VOM + fuel cost / efficiency; renewable generators with p_max_pu from atlite profiles averaged over each region weighted by available capacity, p_nom_max = capacity density times available area; costs from the technology-data project."
+
+- id: burton2011
+  type: book
+  authors: Burton, T.; Jenkins, N.; Sharpe, D.; Bossanyi, E.
+  year: 2011
+  title: Wind Energy Handbook, 2nd edition
+  publisher: Wiley, Chichester
+  status: to-check
+  supports: "Power in the wind one half rho A v cubed; Betz limit 16/27; standard air density 1.225 kg/m3; logarithmic wind profile with roughness length; Weibull and Rayleigh wind speed distributions; power curves, specific power, capacity factor; doubly fed and full converter turbines."
+
+- id: vestas-v112
+  type: report
+  authors: Vestas Wind Systems
+  year: 2013
+  title: V112-3.0 MW product brochure
+  publisher: Vestas Wind Systems A/S, Aarhus
+  url: http://nozebra.ipapercms.dk/Vestas/Communication/Productbrochure/V11230MW/V11230MWOffshoreUK/
+  status: to-check
+  supports: "Rotor diameter 112 m, rated power 3 MW (link as given in atlite's turbine file)."
+
+- id: duffie2013
+  type: book
+  authors: Duffie, J. A.; Beckman, W. A.
+  year: 2013
+  title: Solar Engineering of Thermal Processes, 4th edition
+  publisher: Wiley, Hoboken
+  status: to-check
+  supports: "Solar declination (Cooper's formula, amplitude 23.45 degrees), hour angle of 15 degrees per hour, zenith angle formula."
+
+- id: haurwitz1945
+  type: paper
+  authors: Haurwitz, B.
+  year: 1945
+  title: Insolation in relation to cloudiness and cloud density
+  publisher: Journal of Meteorology 2, 154-166
+  doi: 10.1175/1520-0469(1945)002<0154:IIRTCA>2.0.CO;2
+  status: to-check
+  supports: "Clear-sky global horizontal irradiance G = 1098 cos z exp(-0.057 / cos z) W/m2."
+
+- id: ise2024
+  type: report
+  authors: Fraunhofer ISE
+  year: 2025
+  title: "Public electricity generation 2024: renewable energies cover more than 60 percent of German electricity consumption for the first time"
+  publisher: Fraunhofer Institute for Solar Energy Systems, Freiburg
+  url: https://www.ise.fraunhofer.de/en/press-media/press-releases/2025/public-electricity-generation-2024-renewable-energies-cover-more-than-60-percent-of-german-electricity-consumption-for-the-first-time.html
+  status: excerpt
+  supports: "Onshore wind generation 110.7 TWh in 2024 (2023 115.3 TWh); installed onshore capacity 63.2 GW at the end of 2024 (from the accompanying slides). Confirmed via search excerpts; the site was not reachable from the build environment."
 
