@@ -1,0 +1,82 @@
+# Prediction questions: they ask you to reason, not to recall. Options are candidate answers and
+# are not checked for citations; the question stem and the explanation are.
+
+- q: An operator wants to move the same power over the same conductors, but at twice the voltage. What happens to the resistive losses?
+  options:
+    - They halve.
+    - They fall to a quarter.
+    - They stay the same, because the power is the same.
+    - They double, because the voltage is higher.
+  answer: 1
+  explain: |
+    At the same power, doubling the voltage halves the current. Losses go with the square of the current, $P_\text{loss} = 3I^2R$, so they fall to a quarter [@glover2017]. This is the whole reason for the voltage ladder.
+
+- q: You switch on the kettle. How fast do the electrons in the copper of its cable move on average?
+  options:
+    - Close to the speed of light.
+    - A few kilometres per second.
+    - A few metres per second.
+    - Less than a millimetre per second, and with AC they only oscillate.
+  answer: 3
+  explain: |
+    The drift speed is about $0.4\,\text{mm/s}$ for the kettle's current in a 1.5 mm² conductor [@derived]. With AC the electrons just jiggle in place. What arrives almost at once is the energy, carried by the electromagnetic field around the wires [@feynman2].
+
+- q: Why would a transformer not work on steady direct current?
+  options:
+    - The iron core would saturate and melt.
+    - A steady current makes a steady magnetic flux, and only a changing flux induces a voltage.
+    - Direct current cannot flow through copper coils.
+    - It would work, but with lower efficiency.
+  answer: 1
+  explain: |
+    Induction needs a changing flux. With DC the secondary sees a constant flux and no voltage [@glover2017]. That is why HVDC links need converter stations at both ends (chapter 6).
+
+- q: Your socket supplies 230 V between phase and neutral [@iec60038]. What is the voltage between two phases of the street cable?
+  options:
+    - 230 V
+    - 400 V
+    - 460 V
+    - 690 V
+  answer: 1
+  explain: |
+    The three phases are 120 degrees apart, so the voltage between two of them is $\sqrt{3}$ times the phase voltage: about 400 V [@iec60038].
+
+- q: A local substation transformer is rated 400 kVA [@assume]. How many 2 kW kettles [@assume] could it supply at the same time, at unity power factor?
+  options:
+    - 20
+    - 200
+    - 2,000
+    - It depends on the voltage.
+  answer: 1
+  explain: |
+    At unity power factor, 400 kVA corresponds to 400 kW, and 400 kW divided by 2 kW gives 200 [@derived]. The rating already includes the voltage, so the result does not depend on it.
+
+- q: In Germany, who mostly operates the 110 kV network?
+  options:
+    - The four transmission system operators.
+    - The distribution system operators.
+    - The Bundesnetzagentur.
+    - ENTSO-E.
+  answer: 1
+  explain: |
+    The 110 kV level is mostly distribution territory [@oeding2016]. The TSOs run 220 kV and 380 kV, which is also where the default PyPSA-Eur network begins [@pypsaeur-config].
+
+- q: A storm brings down a 20 kV feeder that supplies 5,000 households [@assume]. What changes in a standard PyPSA-Eur network?
+  options:
+    - The nearest transmission line loses capacity.
+    - The bus is removed from the network.
+    - The load at the bus drops by the households' share.
+    - Nothing. The feeder does not exist in the model.
+  answer: 3
+  explain: |
+    Medium voltage is not modelled. Demand is assigned to transmission buses with Voronoi cells [@pypsaeur-docs], so unless you change the load yourself, the outage is invisible. Representing it would mean editing the load time series of the bus by hand.
+
+- q: Roughly what share of Germany's electricity circuit length is in the default PyPSA-Eur network?
+  options:
+    - About 2 %
+    - About 20 %
+    - About 50 %
+    - Almost all of it
+  answer: 0
+  explain: |
+    About 37,700 km at transmission level against about 1.9 million km in distribution networks [@bnetza-mb2024], which gives roughly 2 % [@derived]. Small in length, but it carries the bulk power over long distances.

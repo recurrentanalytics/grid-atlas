@@ -1,0 +1,27 @@
+{
+  "name": "anatomy-of-a-grid",
+  "version": "0.1.0",
+  "description": "Anatomy of a Grid: an interactive atlas of how electricity grids work, from first principles to the European system.",
+  "scripts": {
+    "content": "node scripts/build-content.mjs",
+    "dev": "npm run content && vite",
+    "build": "npm run content && tsc --noEmit && vite build",
+    "check": "node scripts/build-content.mjs --check-only",
+    "preview": "vite preview"
+  },
+  "author": "Recurrent Analytics",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "js-yaml": "^5.5.1",
+    "marked": "^18.4.1",
+    "temml": "^0.14.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "private": true,
+  "type": "module"
+}

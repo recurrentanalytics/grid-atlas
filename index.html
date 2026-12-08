@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0f14" />
+  <meta name="description" content="An interactive atlas of how electricity grids work, from first principles to the European system." />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <title>Anatomy of a Grid</title>
+</head>
+<body>
+  <div id="app">
+    <header id="topbar">
+      <a class="brand" href="#/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="26" height="26"><path d="M16 2 L9 30 M16 2 L23 30 M11 22 H21 M12.6 15 H19.4 M6 9 H26 M6 9 v3 M26 9 v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        </span>
+        <span class="brand-title">Anatomy of a Grid</span>
+        <span class="brand-sub">From the switch to the European system</span>
+      </a>
+      <nav id="mainnav" aria-label="Main">
+        <a href="#/" data-nav="home">Atlas</a>
+        <a href="#/ch/1" data-nav="ch">Chapter 1</a>
+        <a href="#/glossary" data-nav="glossary">Glossary</a>
+        <a href="#/sources" data-nav="sources">Sources</a>
+        <a href="#/about" data-nav="about">About</a>
+      </nav>
+    </header>
+    <main id="view"></main>
+  </div>
+  <div id="popover" role="tooltip" hidden></div>
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>

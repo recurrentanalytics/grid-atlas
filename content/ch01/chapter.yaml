@@ -1,0 +1,306 @@
+id: follow-a-kwh
+n: 1
+title: Follow a kilowatt-hour
+subtitle: From the kettle back to the power station, one voltage level at a time
+
+intro: |
+  You press the switch on a kettle and it starts to heat within a fraction of a second. Somewhere, possibly hundreds of kilometres away, a machine now has to work slightly harder. Nothing in between stores your [[energy]] for later: the grid is a set of conductors that delivers it as it is used.
+
+  This chapter follows that energy backwards, from the socket to the generator. On the way you pass through four [[voltage]] levels, each joined to the next by a [[transformer]], and through the territory of several companies. The physics only shows up where the trip needs it.
+
+  **How to read it.** Click a stop in the cross-section, or use *Start at the kettle* to go along the path. Every stop has three layers:
+
+  - **Simple**: what it is and why it is there.
+  - **Engineer**: the numbers and equations, each with its source.
+  - **Model**: how [[pypsa-eur|PyPSA-Eur]] represents it, or why it does not.
+
+  The *Model view* switch in the cross-section greys out everything PyPSA-Eur leaves out. Most of the path goes grey.
+
+why: |
+  **Why is it like this?** The first public power stations, such as Edison's in New York, supplied [[dc|direct current]] at low voltage, so they could only serve customers within walking distance [@hughes1983]. [[ac|Alternating current]] won because a transformer can change its voltage with almost no loss, and direct current could not be stepped up or down economically at the time [@hughes1983]. In 1891 a three-phase line carried power about 175 km from Lauffen am Neckar to the electrical exhibition in Frankfurt, which showed that long-distance AC transmission worked [@hughes1983]. The layered grid you are about to walk through grew out of that idea.
+
+modelSummary: |
+  PyPSA-Eur's network consists of AC lines at and above 220 kV plus all HVDC lines [@pypsaeur-docs]. In Germany the transmission level had about 37,700 km of circuits in 2023 [@bnetza-mb2024], while distribution system operators ran about 1.9 million km [@bnetza-mb2024]. So the network in the model covers roughly 2 % of the German circuit length [@derived]. All the remaining demand, from 110 kV down to your kettle, is assigned to the nearest transmission bus with [[voronoi|Voronoi cells]] [@pypsaeur-docs].
+
+stops:
+  # Ordered from generation (left) to consumption (right), the usual direction of single-line diagrams.
+  - id: generator
+    n: 1
+    name: Power station generator
+    de: Generator im Kraftwerk
+    level: gen
+    owner: generator
+    inModel: yes
+    lede: The machine where mechanical rotation becomes electrical energy.
+    layers:
+      simple: |
+        Your kettle's energy starts as rotation. Steam, water or gas turns a shaft, and the shaft turns a large [[synchronous-generator|synchronous generator]]: a spinning electromagnet (the rotor) inside fixed coils of copper (the stator). As the magnet's field sweeps past the coils it pushes the charges in them back and forth, producing [[ac|alternating current]].
+
+        Each rotation of the magnet makes the voltage swing back and forth, so the speed of the machine sets the rhythm of the whole grid, its [[frequency]]. Every such generator in continental Europe turns in step with all the others. Chapter 3 explains why that matters.
+
+        Wind turbines and solar panels connect differently, through [[inverter|inverters]]. That story belongs to chapter 4.
+      engineer: |
+        For a synchronous machine with $p$ pole pairs turning at $n$ revolutions per minute, the electrical frequency is [@kundur1994]
+
+        $$f = \frac{p\,n}{60}$$
+
+        A two-pole steam turbine generator ($p = 1$) must therefore turn at $3000\,\text{rpm}$ to produce $50\,\text{Hz}$ [@derived]. Slow hydro turbines use many pole pairs instead [@kundur1994].
+
+        The stator winding has three sets of coils spaced a third of a turn apart, which produces [[three-phase]] voltage. Generator terminal voltages are usually in the range of roughly 10 to 27 kV [@kundur1994]. That is far too low for long-distance transport, which is why a transformer follows immediately (stop 2).
+      model: |
+        In PyPSA a power plant is a `Generator` attached to a `Bus`. It has a capacity `p_nom` in MW, a `carrier` (gas, hard coal, wind, ...), a `marginal_cost` and, for wind and solar, a time series `p_max_pu` giving the available fraction of capacity in each hour [@brown2018pypsa].
+
+        PyPSA-Eur takes conventional plants from an open power plant database [@pypsaeur-docs]. What survives of the spinning machine is only its capacity and its cost. Rotor, speed and frequency are not represented: the model sees one steady value per hour.
+
+        ```python
+        n.generators[["bus", "carrier", "p_nom", "marginal_cost"]].head()
+        ```
+
+  - id: step-up
+    n: 2
+    name: Generator step-up transformer
+    de: Maschinentransformator
+    level: ehv
+    owner: generator
+    inModel: no
+    lede: Raises the generator's voltage to transmission level.
+    layers:
+      simple: |
+        Right next to the generator stands a [[transformer]] that raises the voltage to the level of the transmission grid, 380 kV in Germany [@oeding2016]. Raising the voltage lowers the current needed for the same power, and lower current means far less energy lost as heat in the lines.
+
+        This is the first of four transformers on your kettle's path. The *Transformer* tab of this chapter takes one apart.
+      engineer: |
+        A power station connects to the transmission network through a dedicated generator step-up transformer, sized for the full output of its unit [@kundur1994]. An ideal transformer scales voltage and current inversely with its turns ratio, so power passes through almost unchanged [@glover2017]:
+
+        $$\frac{V_1}{V_2} = \frac{N_1}{N_2} = \frac{I_2}{I_1}$$
+
+        Stepping $20\,\text{kV}$ up to $380\,\text{kV}$ [@assume] divides the current by 19 [@derived]. Since heat losses in a conductor grow with the square of the current, the next stop explains why that matters so much.
+      model: |
+        PyPSA-Eur does not model generator step-up transformers. The plant is attached directly to a transmission bus [@pypsaeur-docs]. Transformer data in general are not openly available, as the PyPSA-Eur documentation itself states [@pypsaeur-docs].
+
+  - id: ehv-line
+    n: 3
+    name: 380 kV overhead line
+    de: Höchstspannungs-Freileitung
+    level: ehv
+    owner: tso
+    inModel: yes
+    lede: The motorways of the grid, operated by the four German TSOs.
+    layers:
+      simple: |
+        The tall lattice towers you see crossing the countryside carry the [[ehv|extra-high voltage]] network. In Germany it is run by four [[tso|transmission system operators]] [@bnetza-mb2025]: 50Hertz, Amprion, TenneT and TransnetBW.
+
+        Each circuit has three [[conductor|conductors]], one per phase. On 380 kV lines each phase is usually split into a bundle of four wires held apart by spacers [@oeding2016]. The wires are bare: the air around them is the insulation, and the long insulator strings keep them away from the steel tower.
+
+        This network is short compared with the rest. Its circuits added up to about 37,700 km in 2023 [@bnetza-mb2024].
+      engineer: |
+        For a three-phase line carrying active power $P$ at line-to-line voltage $V$ and power factor $\cos\varphi$, the current per phase and the resistive loss are [@glover2017]
+
+        $$I = \frac{P}{\sqrt{3}\,V\cos\varphi}, \qquad P_\text{loss} = 3 I^2 R$$
+
+        At fixed power and fixed conductor resistance, losses therefore scale with $1/V^2$ [@derived]. Carrying the same power at $380\,\text{kV}$ instead of $20\,\text{kV}$ cuts the resistive loss by a factor of $(380/20)^2 \approx 361$ [@derived].
+
+        Bundling four sub-conductors per phase lowers the electric field at the conductor surface, which reduces corona discharge, and lowers the line's reactance [@oeding2016]. Reactance, not resistance, mostly decides how power splits between parallel paths. Chapter 6 returns to that.
+      model: |
+        This is the first stop that PyPSA-Eur represents as it is. Each circuit becomes a `Line` between two buses with a length, a reactance `x`, a resistance `r` and a thermal rating `s_nom` [@brown2018pypsa]. The geometry and voltage come from OpenStreetMap [@xiong2024osm].
+
+        Because exact impedances are unknown, PyPSA-Eur assigns standard line types by voltage [@pypsaeur-docs]. Every 380 kV line gets the type *Al/St 240/40 4-bundle* [@pypsaeur-config]. Its usable capacity is then limited to 70 % of the thermal rating (`s_max_pu = 0.7`), a rough allowance for N-1 security and reactive power [@pypsaeur-config].
+
+        ```python
+        lines = n.lines[["bus0", "bus1", "v_nom", "length", "s_nom", "x", "type"]]
+        lines.groupby("v_nom").length.sum()   # km of circuit per voltage level
+        ```
+
+  - id: ehv-substation
+    n: 4
+    name: Transmission substation 380/110 kV
+    de: Umspannwerk (Höchstspannung/Hochspannung)
+    level: ehv
+    owner: tso
+    inModel: partly
+    lede: Where the motorway meets the regional roads, and where the model stops.
+    layers:
+      simple: |
+        A [[substation]] is a fenced yard full of switchgear. Incoming and outgoing lines meet on [[busbar|busbars]], thick conductors that act like a junction. [[circuit-breaker|Circuit breakers]] can connect or disconnect each line, and large transformers step the voltage down from 380 kV to 110 kV [@oeding2016].
+
+        This is usually the handover from the transmission grid to the regional networks of the [[dso|distribution system operators]]. Germany had 851 of them in 2024 [@bnetza-mb2025].
+
+        For a modeller it is the most important stop on the path. Seen from PyPSA-Eur, everything behind this point is folded into the bus.
+      engineer: |
+        Substations are arranged in standard layouts (single, double or ring busbar) that decide which outages can be survived by switching [@oeding2016]. A circuit breaker can interrupt fault currents; a [[disconnector]] can only open a circuit that is already without current, to provide a visible isolation gap [@oeding2016]. Chapter 5 reads a substation's single-line diagram piece by piece.
+
+        The 380/110 kV transformers usually have an on-load [[tap-changer]], which adjusts the turns ratio in small steps while carrying load to hold the 110 kV voltage steady [@kulkarni2013].
+      model: |
+        In PyPSA-Eur this whole yard becomes one `Bus`, a single point. Substations closer than 500 m to each other are merged into one bus [@pypsaeur-docs]. Busbar layouts, switches and transformers are not represented, because no open data exist on them [@pypsaeur-docs].
+
+        Demand is attached here. The model splits each country's demand across buses using [[voronoi|Voronoi cells]] around the substations, in proportion to population and GDP [@pypsaeur-docs]. Every node in a country gets the same load profile shape [@pypsaeur-docs]. The 110 kV lines, the towns and your kettle all sit inside that cell.
+
+        **What this means for an exposure model.** If a hazard knocks out a 20 kV line or a local substation, nothing in the model changes. Only damage to the transmission lines and buses themselves can be represented.
+
+  - id: hv-line
+    n: 5
+    name: 110 kV line
+    de: Hochspannungsleitung
+    level: hv
+    owner: dso
+    inModel: no
+    lede: Regional distribution, the first level run by distribution system operators.
+    layers:
+      simple: |
+        From the transmission substation, [[hv|high-voltage]] lines at 110 kV carry power across a region to towns and large industrial sites [@oeding2016]. The towers are smaller than the 380 kV ones, and in cities these circuits often run underground as cables.
+
+        In Germany this level belongs mostly to the distribution system operators, not the TSOs [@oeding2016]. Many wind farms and large solar parks also feed in here.
+      engineer: |
+        Regional 110 kV networks are usually operated meshed, so that every substation can be fed from more than one direction [@oeding2016]. This is the level where a model of a region would normally stop, because the networks below are operated radially (chapter 5).
+      model: |
+        Not in the default PyPSA-Eur network: the default voltage list starts at 220 kV [@pypsaeur-config]. The configuration's line-type table also contains types for 63 kV to 150 kV, so lower levels can be included when the data allow it [@pypsaeur-config].
+
+        Where two buses are connected in a clustered network, PyPSA-Eur estimates line length as 1.25 times the straight distance between them [@pypsaeur-config]. Real routes wind around terrain and settlements.
+
+  - id: hv-mv-substation
+    n: 6
+    name: Primary substation 110/20 kV
+    de: Umspannwerk (Hochspannung/Mittelspannung)
+    level: hv
+    owner: dso
+    inModel: no
+    lede: Steps regional voltage down to medium voltage for towns and villages.
+    layers:
+      simple: |
+        Another substation, smaller than the 380 kV one, steps 110 kV down to [[mv|medium voltage]]. In Germany medium voltage is usually 10 or 20 kV, sometimes 30 kV [@oeding2016]. Each such substation typically feeds a town or a group of villages.
+      engineer: |
+        As in the transmission substation, the transformers have on-load tap changers [@kulkarni2013]. Here they matter even more, because the medium- and low-voltage networks below have no other active voltage control. Rooftop solar feeding into the low-voltage network can raise the local voltage, which is one reason distribution grids need reinforcement in the energy transition (chapter 10).
+      model: |
+        Not represented. In a model of this level you would need distribution grid data, which are mostly not public. Openly available load data may also differ from the true load at the substation, as the PyPSA-Eur documentation notes [@pypsaeur-docs].
+
+  - id: mv-cable
+    n: 7
+    name: 20 kV medium-voltage cable
+    de: Mittelspannungskabel
+    level: mv
+    owner: dso
+    inModel: no
+    lede: Mostly underground, built as rings but run as open lines.
+    layers:
+      simple: |
+        Medium-voltage feeders run under the pavement as [[cable|cables]] in towns, and sometimes as short overhead lines on wooden or concrete poles in the countryside. Each feeder links many local substations in a chain.
+
+        A cable is a conductor wrapped in solid insulation, a metal screen and an outer sheath. Unlike the bare wire of an overhead line, it can be buried because the insulation is part of the cable.
+      engineer: |
+        Medium-voltage networks are typically built as rings but operated as open rings: a normally-open switch somewhere in the ring splits it into two radial feeders [@oeding2016]. If a section fails, the faulty piece is isolated and the open point is closed, so supply is restored from the other side. Chapter 5 shows this switching.
+      model: |
+        Not represented. If you used PyPSA-Eur buses as the exposure points of a hazard model, this is the layer of assets whose damage most often causes outages for households, and it is invisible to the model.
+
+  - id: secondary-substation
+    n: 8
+    name: Local substation 20/0.4 kV
+    de: Ortsnetzstation
+    level: mv
+    owner: dso
+    inModel: no
+    lede: The small box at the end of the street, with the last transformer.
+    layers:
+      simple: |
+        The small building or kiosk you walk past in residential streets is the [[secondary-substation|local substation]]. Inside is the last transformer on the path, stepping 20 kV down to the 400 V of the [[lv|low-voltage]] network [@iec60038]. One station supplies anything from a few houses to a few hundred, depending on its size.
+      engineer: |
+        Local substation transformers in German medium-voltage networks are rated between about 75 kVA and 2000 kVA [@rptu-msnetz]. Take one rated 400 kVA [@assume]. At unity power factor it could supply 200 kettles of 2 kW running at the same time [@derived]. It does not need to supply more, because not everyone boils water at the same moment: designers count on this diversity.
+
+        Ratings are given in kVA (apparent power), not kW, because the transformer must carry the current whatever the phase angle between voltage and current. Chapter 2 explains the difference.
+      model: |
+        Not represented. The transformer, its rating and the households behind it are all part of the aggregated load at the transmission bus [@pypsaeur-docs].
+
+  - id: lv-network
+    n: 9
+    name: Low-voltage street network
+    de: Niederspannungsnetz und Kabelverteilerschrank
+    level: lv
+    owner: dso
+    inModel: no
+    lede: Four-wire cables under the street, with grey cabinets as junctions.
+    layers:
+      simple: |
+        Low-voltage cables run from the local substation under the street. The grey or green cabinets on the pavement are cable distribution cabinets, where cables branch and where fuses protect each branch.
+
+        A low-voltage cable carries four conductors: three [[three-phase|phases]] and a neutral. Between any two phases there are 400 V; between one phase and the neutral there are 230 V [@iec60038]. Your sockets use one phase and the neutral.
+      engineer: |
+        The two voltages of the 230/400 V system are related by the geometry of three phases spaced 120 degrees apart [@glover2017]:
+
+        $$V_\text{line} = \sqrt{3}\,V_\text{phase}, \qquad \sqrt{3} \times 230\,\text{V} \approx 400\,\text{V}$$
+
+        The supply voltage at your connection may vary within plus or minus 10 % of the nominal value under normal conditions [@en50160]. Europe moved from the older 220/380 V and 240/415 V systems to 230/400 V by standard [@iec60038].
+      model: |
+        Not represented. One modelling consequence: PyPSA-Eur works with a single average load profile shape for each country [@pypsaeur-docs]. Local peaks, for example from many heat pumps on one street, cannot appear.
+
+  - id: house-connection
+    n: 10
+    name: House connection box
+    de: Hausanschlusskasten
+    level: lv
+    owner: dso
+    inModel: no
+    lede: Where the network operator's property ends and yours begins.
+    layers:
+      simple: |
+        The service cable from the street enters the building, usually in the basement, and ends in the [[house-connection|house connection box]]. It holds the main fuses, one per phase, and it is sealed by the network operator. Everything before it belongs to the grid; the installation after it belongs to the building owner.
+      engineer: |
+        The main fuses protect the service cable against overload and short circuit. They are the last protective device owned by the network operator. Their rating sets an upper limit on what the whole house can draw at once, which becomes relevant when heat pumps, wallboxes and induction hobs are added (chapter 10).
+      model: |
+        Not represented. The house is a fraction of one bus's load.
+
+  - id: meter
+    n: 11
+    name: Electricity meter
+    de: Stromzähler / intelligentes Messsystem
+    level: lv
+    owner: msb
+    inModel: no
+    lede: Counts the kilowatt-hours, and increasingly also when they were used.
+    layers:
+      simple: |
+        The [[meter]] counts the [[energy]] that flows into the house, in [[kwh|kilowatt-hours]]. It belongs to the metering point operator, who is often, but not always, the local network operator.
+
+        Germany is replacing older meters with digital ones and, for larger consumers, with [[smart-meter|smart meter systems]] that record and transmit consumption in short intervals. Installation is mandatory above 6,000 kWh of annual consumption and for controllable devices such as heat pumps and wallboxes [@bnetza-smartmeter]. The legal basis is the Messstellenbetriebsgesetz, in force since September 2016 [@msbg].
+      engineer: |
+        A meter integrates power over time. Energy is power multiplied by time [@glover2017]:
+
+        $$E = \int P\,\mathrm{d}t$$
+
+        A load of 2 kW running for half an hour uses 1 kWh [@derived]. A meter read once a year tells you only the total; a smart meter's interval readings tell you *when* energy was used, which is what time-varying tariffs and flexibility need (chapter 9).
+      model: |
+        Meter data are the raw material of the demand time series that models use. PyPSA-Eur works with hourly values: its default run covers the 8,760 hours of 2013 [@pypsaeur-config]. The national demand series are then shared out between buses [@pypsaeur-docs].
+
+  - id: consumer
+    n: 12
+    name: Consumer unit, socket and kettle
+    de: Stromkreisverteiler, Steckdose und Wasserkocher
+    level: lv
+    owner: customer
+    inModel: partly
+    lede: The end of the path, and the start of the story.
+    layers:
+      simple: |
+        Behind the meter, the [[consumer-unit|consumer unit]] splits the supply into circuits for rooms and appliances. Each circuit has a [[mcb|miniature circuit breaker]] that trips when its cable is overloaded. A [[rcd|residual current device]] trips when current leaks out of the circuit, for example through a person.
+
+        The colours of the wires follow a standard: brown, black and grey for the three phases, blue for neutral and green-and-yellow for the protective earth [@iec60445]. Your socket gets one of the three phases.
+
+        When you switch on the kettle, the circuit closes and current flows at once. You may expect the electrons to race from the power station to you. They do not, as the Engineer layer shows.
+      engineer: |
+        Assume a kettle of 2 kW [@assume]. At 230 V it draws [@derived]
+
+        $$I = \frac{P}{V} = \frac{2000\,\text{W}}{230\,\text{V}} \approx 8.7\,\text{A}$$
+
+        In a copper conductor with a cross-section of 1.5 mm² [@assume] and about $8.5 \times 10^{28}$ conduction electrons per cubic metre [@kittel2005], the electrons' average drift speed is [@derived]
+
+        $$v = \frac{I}{n\,e\,A} \approx 0.4\,\text{mm/s}$$
+
+        With alternating current at 50 Hz [@en50160] the electrons do not even travel: they oscillate over a few micrometres [@derived]. The energy does not ride on the electrons. It travels through the electromagnetic field around the conductors, guided by the wires [@feynman2]. That is why switching on is felt by the generator almost immediately.
+
+        Sockets in homes must be protected by an RCD with a rated residual current of at most 30 mA [@vde0100-410].
+      model: |
+        The kettle exists in PyPSA-Eur only as part of a `Load` at a transmission bus: a time series `p_set` in MW, one value per hour [@brown2018pypsa]. Two minutes of boiling water are averaged into that hour.
+
+        ```python
+        n.loads_t.p_set.sum(axis=1).plot()  # total demand, one value per snapshot
+        ```
+
+        You have now crossed the whole path. In the cross-section, switch on *Model view* to see how little of it survives in the model.

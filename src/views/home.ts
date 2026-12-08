@@ -1,0 +1,73 @@
+// Home: the learning path laid out on two scales, space (house to continent) and time (milliseconds to years).
+import { content } from '../content';
+
+const SPACE = ['House', 'Street', 'Town', 'Region', 'Country', 'Synchronous area'];
+const TIME = ['Milliseconds', 'Seconds', 'Minutes', 'Hours', 'Years'];
+const TIME_NOTE = ['protection', 'inertia, FCR', 'aFRR, mFRR', 'markets, PyPSA time step', 'grid expansion'];
+
+export function renderHome(root: HTMLElement) {
+  root.className = 'home';
+  const chapters = content.chapters;
+  const W = 760, H = 430, L = 130, T = 20, R = 20, B = 70;
+  const cw = (W - L - R) / TIME.length;
+  const rh = (H - T - B) / SPACE.length;
+  const xOf = (t: number) => L + (t + 0.5) * cw;
+  const yOf = (s: number) => H - B - (s + 0.5) * rh;
+
+  // offset chapters that share a cell so their markers do not overlap
+  const seen = new Map<string, number>();
+  const marks = chapters.map((c) => {
+    const t = (c.time[0] + c.time[1]) / 2;
+    const s = (c.space[0] + c.space[1]) / 2;
+    const key = `${t}|${s}`;
+    const k = seen.get(key) ?? 0;
+    seen.set(key, k + 1);
+    const x0 = xOf(c.time[0]) - cw * 0.42, x1 = xOf(c.time[1]) + cw * 0.42;
+    const y0 = yOf(c.space[1]) - rh * 0.42, y1 = yOf(c.space[0]) + rh * 0.42;
+    return { c, x: xOf(t) + (k % 3) * 26 - 26 * Math.min(1, k), y: yOf(s) + Math.floor(k / 3) * 26, box: [x0, y0, x1 - x0, y1 - y0] };
+  });
+
+  const chart = `<svg viewBox="0 0 ${W} ${H}" class="scales" role="img" aria-label="Chapters placed on a space scale and a time scale">
+    ${TIME.map((t, i) => `<rect x="${L + i * cw}" y="${T}" width="${cw}" height="${H - T - B}" class="col ${i % 2 ? 'alt' : ''}"/>
+      <text x="${xOf(i)}" y="${H - B + 22}" class="axis">${t}</text><text x="${xOf(i)}" y="${H - B + 38}" class="axis-note">${TIME_NOTE[i]}</text>`).join('')}
+    ${SPACE.map((s, i) => `<line x1="${L}" x2="${W - R}" y1="${yOf(i)}" y2="${yOf(i)}" class="row"/><text x="${L - 10}" y="${yOf(i) + 4}" class="axis" text-anchor="end">${s}</text>`).join('')}
+    <text x="${L + (W - L - R) / 2}" y="${H - 8}" class="axis-title">Time scale</text>
+    <text x="16" y="${T + (H - T - B) / 2}" class="axis-title" transform="rotate(-90 16 ${T + (H - T - B) / 2})">Space scale</text>
+    ${marks.map((m) => `<rect class="span ${m.c.status}" data-n="${m.c.n}" x="${m.box[0]}" y="${m.box[1]}" width="${m.box[2]}" height="${m.box[3]}" rx="10"/>`).join('')}
+    ${marks.map((m) => `<a href="${m.c.status === 'built' ? '#/ch/1' : `#chapter-${m.c.n}`}" class="mark ${m.c.status}" data-n="${m.c.n}"><circle cx="${m.x}" cy="${m.y}" r="12"/><text x="${m.x}" y="${m.y + 4}">${m.c.n}</text><title>${m.c.n}. ${m.c.title}</title></a>`).join('')}
+  </svg>`;
+
+  root.innerHTML = `
+    <section class="hero">
+      <div class="hero-text">
+        <h1>Anatomy of a Grid</h1>
+        <p class="hero-lede">How electricity gets from a power station to your kettle, how the European system stays in balance every second, and how models such as PyPSA turn all of it into equations.</p>
+        <p>Each chapter has three layers: <strong>Simple</strong>, <strong>Engineer</strong> and <strong>Model</strong>. Every number is sourced.</p>
+        <a class="btn primary big" href="#/ch/1">Start with chapter 1: Follow a kilowatt-hour</a>
+      </div>
+      <div class="hero-chart">
+        ${chart}
+        <p class="caption">Each chapter sits where it acts on the two scales. Chapter 1 covers the hourly picture from the house to the country.</p>
+      </div>
+    </section>
+    <section class="chapters">
+      <h2>The learning path</h2>
+      <div class="cards">
+        ${chapters.map((c) => `
+          <article class="card ${c.status}" id="chapter-${c.n}" data-n="${c.n}">
+            <div class="card-n">${c.n}</div>
+            <h3>${c.status === 'built' ? `<a href="#/ch/1">${c.title}</a>` : c.title}</h3>
+            <p class="q">${c.question}</p>
+            <ul>${c.objectives.map((o) => `<li>${o}</li>`).join('')}</ul>
+            <div class="card-foot">${c.status === 'built' ? '<a class="btn primary" href="#/ch/1">Open</a>' : '<span class="soon">Planned</span>'}</div>
+          </article>`).join('')}
+      </div>
+    </section>`;
+
+  // link hover between chart and cards
+  const hl = (n: string | null) => root.querySelectorAll<SVGElement | HTMLElement>('[data-n]').forEach((e) => e.classList.toggle('hl', e.dataset.n === n));
+  root.querySelectorAll<HTMLElement>('[data-n]').forEach((e) => {
+    e.addEventListener('mouseenter', () => hl(e.dataset.n!));
+    e.addEventListener('mouseleave', () => hl(null));
+  });
+}

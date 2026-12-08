@@ -1,0 +1,220 @@
+# Glossary. en: English term, de: German term, short: one-line definition (shown on hover),
+# body: optional longer explanation, see: related terms.
+
+- id: voltage
+  en: Voltage
+  de: Spannung
+  short: The push that drives charge through a circuit; the energy per unit of charge, measured in volts (V).
+  see: [current, power]
+
+- id: current
+  en: Current
+  de: Strom, Stromstärke
+  short: The rate at which electric charge flows, measured in amperes (A).
+  see: [voltage, power]
+
+- id: power
+  en: Power
+  de: Leistung
+  short: The rate at which energy is delivered or used, measured in watts (W); for direct current, voltage times current.
+  see: [energy, voltage, current]
+
+- id: energy
+  en: Energy
+  de: Energie, elektrische Arbeit
+  short: Power accumulated over time; what the meter counts and what you pay for.
+  body: |
+    In German billing the term *Arbeit* (work) is used for energy and *Leistung* for power. A *Leistungspreis* is therefore a price per kW of peak demand, an *Arbeitspreis* a price per kWh.
+  see: [kwh, power]
+
+- id: kwh
+  en: Kilowatt-hour
+  de: Kilowattstunde
+  short: The energy delivered by a power of one kilowatt over one hour; the unit on your electricity bill.
+  see: [energy]
+
+- id: ac
+  en: Alternating current (AC)
+  de: Wechselstrom
+  short: Current that reverses direction periodically, in Europe at 50 Hz [@en50160]; it can be transformed between voltage levels.
+  see: [dc, frequency, three-phase, transformer]
+
+- id: dc
+  en: Direct current (DC)
+  de: Gleichstrom
+  short: Current that flows in one direction only; used in batteries, solar panels and HVDC links.
+  see: [ac]
+
+- id: three-phase
+  en: Three-phase
+  de: Drehstrom, Dreiphasenwechselstrom
+  short: A system of three alternating voltages shifted by a third of a cycle; it transmits power steadily with few conductors.
+  see: [ac, voltage]
+
+- id: frequency
+  en: Frequency
+  de: Frequenz, Netzfrequenz
+  short: How many times per second an alternating voltage completes a cycle; nominally 50 Hz in Europe [@en50160].
+  see: [ac, synchronous-generator]
+
+- id: synchronous-generator
+  en: Synchronous generator
+  de: Synchrongenerator
+  short: A generator whose rotor turns in exact step with the grid frequency; the classic machine of power stations.
+  see: [frequency, inverter]
+
+- id: inverter
+  en: Inverter
+  de: Wechselrichter
+  short: Power electronics that converts direct current into alternating current, used by solar panels, batteries and most wind turbines.
+  see: [dc, ac]
+
+- id: transformer
+  en: Transformer
+  de: Transformator, Umspanner
+  short: A device that changes AC voltage up or down by electromagnetic induction between coils on a shared iron core.
+  see: [tap-changer, bushing, substation]
+
+- id: tap-changer
+  en: On-load tap changer
+  de: Stufenschalter
+  short: A switch that changes a transformer's turns ratio in small steps while it carries load, to keep voltage steady.
+  see: [transformer]
+
+- id: bushing
+  en: Bushing
+  de: Durchführung
+  short: An insulator that carries a conductor through an earthed wall, such as the lid of a transformer tank.
+  see: [transformer]
+
+- id: substation
+  en: Substation
+  de: Umspannwerk, Schaltanlage
+  short: A fenced installation where lines meet, can be switched, and are connected through transformers between voltage levels.
+  see: [busbar, circuit-breaker, disconnector, transformer]
+
+- id: busbar
+  en: Busbar
+  de: Sammelschiene
+  short: A rigid conductor in a substation to which all incoming and outgoing circuits connect; the physical original of a model's bus.
+  see: [substation, bus]
+
+- id: circuit-breaker
+  en: Circuit breaker
+  de: Leistungsschalter
+  short: A switch that can interrupt currents up to and including short-circuit currents.
+  see: [disconnector, substation]
+
+- id: disconnector
+  en: Disconnector
+  de: Trennschalter
+  short: A switch that opens only when no current flows and provides a visible isolating gap for safe work.
+  see: [circuit-breaker]
+
+- id: conductor
+  en: Conductor
+  de: Leiter, Leiterseil
+  short: The wire that carries current; on overhead lines usually aluminium strands around a steel core.
+  see: [cable]
+
+- id: cable
+  en: Cable
+  de: Kabel
+  short: Conductors with their own solid insulation and sheath, which can be laid underground.
+  see: [conductor]
+
+- id: ehv
+  en: Extra-high voltage
+  de: Höchstspannung
+  short: In Germany the 220 kV and 380 kV transmission level, run by the TSOs.
+  see: [hv, tso]
+
+- id: hv
+  en: High voltage
+  de: Hochspannung
+  short: In Germany mainly the 110 kV level of regional distribution.
+  see: [ehv, mv]
+
+- id: mv
+  en: Medium voltage
+  de: Mittelspannung
+  short: Voltage levels between low and high voltage; in Germany usually 10 kV or 20 kV [@oeding2016].
+  see: [hv, lv]
+
+- id: lv
+  en: Low voltage
+  de: Niederspannung
+  short: The 230/400 V level [@iec60038] that supplies homes and small businesses.
+  see: [mv]
+
+- id: secondary-substation
+  en: Local substation
+  de: Ortsnetzstation
+  short: The small station with a medium- to low-voltage transformer that supplies a street or neighbourhood.
+  see: [transformer, lv]
+
+- id: house-connection
+  en: House connection box
+  de: Hausanschlusskasten
+  short: The sealed box with the main fuses where the operator's service cable ends and the building's installation begins.
+  see: [meter]
+
+- id: meter
+  en: Electricity meter
+  de: Stromzähler
+  short: A device that counts the energy supplied to a connection point.
+  see: [smart-meter, kwh]
+
+- id: smart-meter
+  en: Smart meter system
+  de: Intelligentes Messsystem
+  short: A digital meter plus a communication gateway that records and transmits consumption in short intervals.
+  see: [meter]
+
+- id: consumer-unit
+  en: Consumer unit
+  de: Stromkreisverteiler, Sicherungskasten
+  short: The panel in a building that divides the supply into protected circuits.
+  see: [mcb, rcd]
+
+- id: mcb
+  en: Miniature circuit breaker
+  de: Leitungsschutzschalter
+  short: A breaker that protects one circuit's wiring against overload and short circuit.
+  see: [consumer-unit, rcd]
+
+- id: rcd
+  en: Residual current device (RCD)
+  de: Fehlerstromschutzschalter (FI-Schalter)
+  short: A switch that trips when current leaks to earth, for instance through a person, to prevent electric shock.
+  see: [consumer-unit, mcb]
+
+- id: tso
+  en: Transmission system operator (TSO)
+  de: Übertragungsnetzbetreiber (ÜNB)
+  short: The company that runs the extra-high voltage grid of a control area and keeps the system balanced; Germany has four.
+  see: [dso, ehv]
+
+- id: dso
+  en: Distribution system operator (DSO)
+  de: Verteilnetzbetreiber (VNB)
+  short: The company that runs the high-, medium- and low-voltage networks of a region, often a Stadtwerk.
+  see: [tso]
+
+- id: bus
+  en: Bus (in a model)
+  de: Knoten
+  short: A point in a network model where components connect and power must balance; an abstraction of a substation's busbars.
+  see: [busbar, pypsa-eur]
+
+- id: pypsa-eur
+  en: PyPSA-Eur
+  de: PyPSA-Eur
+  short: An open model of the European energy system at transmission level, built on the PyPSA toolbox.
+  see: [bus, voronoi]
+
+- id: voronoi
+  en: Voronoi cell
+  de: Voronoi-Zelle
+  short: The area of all points closer to one site than to any other; PyPSA-Eur uses them to assign demand and generation to buses.
+  see: [pypsa-eur, bus]

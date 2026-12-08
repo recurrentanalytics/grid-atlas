@@ -1,0 +1,236 @@
+# Literature library.
+#
+# status:
+#   checked   the cited statement was confirmed against the source text itself
+#   excerpt   confirmed against a quoted excerpt of the source (search result), not the full document
+#   to-check  cited from the author's knowledge of a standard reference; page and wording still to verify
+# supports: what this source is cited for in the atlas (shown on the Sources page).
+# reading: true marks further reading that is listed even where it is not cited yet.
+
+- id: pypsaeur-docs
+  type: code
+  authors: Contributors to PyPSA-Eur
+  year: 2026
+  title: "PyPSA-Eur documentation: index, Base network, Limitations"
+  publisher: GitHub, PyPSA/pypsa-eur, files doc/index.md, doc/data-base-network.md, doc/limitations.md
+  edition: v2026.11.1 (commit b9f1ef4)
+  url: https://github.com/PyPSA/pypsa-eur/tree/master/doc
+  accessed: 2026-12-08
+  status: checked
+  supports: "AC lines at and above 220 kV plus all HVDC lines; base network 220 kV to 750 kV from OpenStreetMap; substations within 500 m merged into one bus; load assigned to buses with Voronoi cells; no open data on busbars, switches, transformers; demand split within countries in proportion to population and GDP, with one load profile shape per country."
+
+- id: pypsaeur-config
+  type: code
+  authors: Contributors to PyPSA-Eur
+  year: 2026
+  title: "PyPSA-Eur default configuration and configuration schema"
+  publisher: GitHub, PyPSA/pypsa-eur, files config/config.default.yaml and scripts/lib/validation/config/lines.py
+  edition: v2026.11.1 (commit b9f1ef4)
+  url: https://github.com/PyPSA/pypsa-eur/blob/master/config/config.default.yaml
+  accessed: 2026-12-08
+  status: checked
+  supports: "Default voltages 220, 300, 330, 380, 400, 500 and 750 kV; standard line types (380 kV: Al/St 240/40 4-bundle); s_max_pu = 0.7 to approximate N-1 security; hourly snapshots of 2013 by default; connection lengths 1.25 times the straight-line distance."
+
+- id: xiong2024osm
+  type: dataset
+  authors: Xiong, B.; Fioriti, D.; Neumann, F.; Riepin, I.; Brown, T.
+  year: 2024
+  title: Prebuilt Electricity Network for PyPSA-Eur based on OpenStreetMap Data (0.6)
+  publisher: Zenodo
+  doi: 10.5281/zenodo.14144752
+  url: https://doi.org/10.5281/zenodo.14144752
+  status: checked
+  supports: "The OSM-derived base network of PyPSA-Eur (220 kV to 750 kV), licensed ODbL. Confirmed via the PyPSA-Eur documentation that cites it."
+
+- id: horsch2018
+  type: paper
+  authors: Hörsch, J.; Hofmann, F.; Schlachtberger, D.; Brown, T.
+  year: 2018
+  title: "PyPSA-Eur: An open optimisation model of the European transmission system"
+  publisher: Energy Strategy Reviews 22, 207-215
+  doi: 10.1016/j.esr.2018.08.012
+  url: https://doi.org/10.1016/j.esr.2018.08.012
+  status: to-check
+  reading: true
+  supports: "Original description of PyPSA-Eur, its network data and its simplifications."
+
+- id: brown2018pypsa
+  type: paper
+  authors: Brown, T.; Hörsch, J.; Schlachtberger, D.
+  year: 2018
+  title: "PyPSA: Python for Power System Analysis"
+  publisher: Journal of Open Research Software 6(1), 4
+  doi: 10.5334/jors.188
+  url: https://doi.org/10.5334/jors.188
+  status: to-check
+  supports: "PyPSA's component model: Bus, Line, Link, Transformer, Generator, Load, StorageUnit."
+
+- id: bnetza-mb2024
+  type: report
+  authors: Bundesnetzagentur; Bundeskartellamt
+  year: 2024
+  title: Monitoringbericht 2024 (Monitoring report 2024, English edition)
+  publisher: Bundesnetzagentur, Bonn
+  url: https://data.bundesnetzagentur.de/Bundesnetzagentur/SharedDocs/Downloads/EN/Areas/ElectricityGas/CollectionCompanySpecificData/Monitoring/MonitoringReport2024.pdf
+  status: excerpt
+  supports: "Circuit length at TSO level about 37,700 km in 2023; DSO circuit length at all network levels about 1.9 million km at 31 December 2023."
+
+- id: bnetza-mb2025
+  type: report
+  authors: Bundesnetzagentur; Bundeskartellamt
+  year: 2025
+  title: Monitoringbericht 2025
+  publisher: Bundesnetzagentur, Bonn
+  url: https://data.bundesnetzagentur.de/Bundesnetzagentur/SharedDocs/Mediathek/Monitoringberichte/MonitoringberichtEnergie2025.pdf
+  status: excerpt
+  supports: "Number of electricity network operators in Germany for 2024: 4 TSOs and 851 DSOs."
+
+- id: bnetza-smartmeter
+  type: web
+  authors: Bundesnetzagentur
+  year: 2026
+  title: "Messeinrichtungen / Intelligente Messsysteme (consumer information on metering)"
+  publisher: Bundesnetzagentur
+  url: https://www.bundesnetzagentur.de/SmartMeter
+  status: excerpt
+  supports: "Smart meter system (intelligentes Messsystem) mandatory above 6,000 kWh annual consumption and for controllable devices under section 14a EnWG; optional below."
+
+- id: msbg
+  type: standard
+  authors: Bundesrepublik Deutschland
+  year: 2016
+  title: Messstellenbetriebsgesetz (MsbG), in particular section 29
+  publisher: gesetze-im-internet.de
+  url: https://www.gesetze-im-internet.de/messbg/__29.html
+  status: excerpt
+  supports: "Legal basis of the German smart meter roll-out, in force since September 2016."
+
+- id: iec60038
+  type: standard
+  authors: IEC
+  year: 2009
+  title: "IEC 60038:2009 IEC standard voltages (amended 2021)"
+  publisher: International Electrotechnical Commission, Geneva
+  url: https://webstore.iec.ch/en/publication/153
+  status: excerpt
+  supports: "Nominal low voltage 230/400 V, the result of harmonising the older 220/380 V and 240/415 V systems."
+
+- id: en50160
+  type: standard
+  authors: CENELEC
+  year: 2022
+  title: "EN 50160 Voltage characteristics of electricity supplied by public electricity networks"
+  publisher: CENELEC, Brussels
+  status: excerpt
+  supports: "Supply voltage within plus or minus 10 % of nominal under normal operating conditions; in interconnected systems 99.5 % of 10 s frequency values per year within 49.5 to 50.5 Hz."
+
+- id: iec60445
+  type: standard
+  authors: IEC
+  year: 2021
+  title: "IEC 60445 Basic and safety principles for man-machine interface, marking and identification: identification of equipment terminals, conductor terminations and conductors"
+  publisher: International Electrotechnical Commission, Geneva
+  status: to-check
+  supports: "Conductor colours: L1 brown, L2 black, L3 grey, neutral blue, protective earth green-and-yellow."
+
+- id: vde0100-410
+  type: standard
+  authors: DKE
+  year: 2018
+  title: "DIN VDE 0100-410 (VDE 0100-410) Low-voltage electrical installations: protection against electric shock"
+  publisher: VDE Verlag, Berlin
+  status: to-check
+  supports: "Additional protection by residual current devices with a rated residual operating current not exceeding 30 mA for socket outlets."
+
+- id: feynman2
+  type: book
+  authors: Feynman, R. P.; Leighton, R. B.; Sands, M.
+  year: 1964
+  title: "The Feynman Lectures on Physics, Vol. II, chapter 27: Field energy and field momentum"
+  publisher: Addison-Wesley (New Millennium edition online at feynmanlectures.caltech.edu)
+  url: https://www.feynmanlectures.caltech.edu/II_27.html
+  status: to-check
+  supports: "Energy flows through the electromagnetic field around a conductor (Poynting vector), not inside the moving charges."
+
+- id: kittel2005
+  type: book
+  authors: Kittel, C.
+  year: 2005
+  title: Introduction to Solid State Physics, 8th edition, table of free electron parameters
+  publisher: Wiley, Hoboken
+  status: to-check
+  supports: "Conduction electron density of copper, about 8.5 x 10^28 per cubic metre."
+
+- id: glover2017
+  type: book
+  authors: Glover, J. D.; Overbye, T. J.; Sarma, M. S.
+  year: 2017
+  title: Power System Analysis and Design, 6th edition
+  publisher: Cengage Learning, Boston
+  status: to-check
+  supports: "Ideal transformer relations; three-phase power; conductor resistance and I squared R losses."
+
+- id: kundur1994
+  type: book
+  authors: Kundur, P.
+  year: 1994
+  title: Power System Stability and Control
+  publisher: McGraw-Hill, New York
+  status: to-check
+  supports: "Synchronous machine speed and pole number; generator terminal voltages and generator step-up transformers."
+
+- id: oeding2016
+  type: book
+  authors: Oeding, D.; Oswald, B. R.
+  year: 2016
+  title: Elektrische Kraftwerke und Netze, 8th edition
+  publisher: Springer Vieweg, Berlin
+  status: to-check
+  supports: "German voltage levels and network structure: 380/220 kV transmission, 110 kV high voltage, 10 to 30 kV medium voltage, 0.4 kV low voltage."
+
+- id: kulkarni2013
+  type: book
+  authors: Kulkarni, S. V.; Khaparde, S. A.
+  year: 2013
+  title: "Transformer Engineering: Design, Technology, and Diagnostics, 2nd edition"
+  publisher: CRC Press, Boca Raton
+  status: to-check
+  supports: "Construction of power transformers: laminated core, windings, oil, bushings, conservator, Buchholz relay, tap changers, cooling."
+
+- id: iec60076-2
+  type: standard
+  authors: IEC
+  year: 2011
+  title: "IEC 60076-2 Power transformers, Part 2: Temperature rise for liquid-immersed transformers"
+  publisher: International Electrotechnical Commission, Geneva
+  status: to-check
+  supports: "Cooling method codes such as ONAN (oil natural, air natural) and ONAF (oil natural, air forced)."
+
+- id: rptu-msnetz
+  type: report
+  authors: RPTU Kaiserslautern-Landau
+  year: 2020
+  title: Synthetische MS-Netzmodelle für wissenschaftliche Untersuchungen
+  publisher: RPTU, KLUEDO repository
+  url: https://kluedo.ub.rptu.de/files/5599/_Synthetische+MS-Netzmodelle+f%C3%BCr+wissenschaftliche+Untersuchungen.pdf
+  status: excerpt
+  supports: "Local substation transformers (Ortsnetztransformatoren) rated between 75 kVA and 2000 kVA."
+
+- id: hughes1983
+  type: book
+  authors: Hughes, T. P.
+  year: 1983
+  title: "Networks of Power: Electrification in Western Society, 1880-1930"
+  publisher: Johns Hopkins University Press, Baltimore
+  status: to-check
+  supports: "History of the early grids: Edison's DC stations, the battle of the systems, the Lauffen to Frankfurt three-phase transmission of 1891."
+
+- id: vonmeier2006
+  type: book
+  authors: von Meier, A.
+  year: 2006
+  title: "Electric Power Systems: A Conceptual Introduction"
+  publisher: Wiley-IEEE Press, Hoboken
+  status: to-check
+  reading: true
+  supports: "The best conceptual first book on power systems; recommended companion for chapters 1 to 3."

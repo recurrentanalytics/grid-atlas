@@ -1,0 +1,58 @@
+// Chapter 1 check: prediction questions with explanations. Answers are kept in localStorage.
+import { content } from '../content';
+
+const KEY = 'grid-atlas.quiz.ch01';
+
+export function renderQuiz(host: HTMLElement) {
+  const items = content.quiz;
+  const saved: Record<number, number> = JSON.parse(localStorage.getItem(KEY) || '{}');
+  host.innerHTML = `<div class="quiz">
+    <div class="quiz-head">
+      <h2>Check your understanding</h2>
+      <p>These questions ask you to predict, not to recall. Pick an answer to see the reasoning.</p>
+      <div class="score" id="score"></div>
+    </div>
+    ${items.map((q, i) => `
+      <div class="q-card" data-i="${i}">
+        <div class="q-n">${i + 1}</div>
+        <div class="q-main">
+          <div class="q-text">${q.q}</div>
+          <div class="q-options">${q.options.map((o, j) => `<button class="q-opt" data-j="${j}">${o}</button>`).join('')}</div>
+          <div class="q-explain prose" hidden>${q.explain}</div>
+        </div>
+      </div>`).join('')}
+    <div class="quiz-foot"><button class="btn" id="reset-quiz">Reset answers</button> <a class="btn" href="#/ch/1">Back to the journey</a></div>
+  </div>`;
+
+  function paint() {
+    let right = 0;
+    host.querySelectorAll<HTMLElement>('.q-card').forEach((card) => {
+      const i = +card.dataset.i!;
+      const a = saved[i];
+      card.querySelectorAll<HTMLButtonElement>('.q-opt').forEach((b) => {
+        const j = +b.dataset.j!;
+        b.classList.toggle('right', a !== undefined && j === items[i].answer);
+        b.classList.toggle('wrong', a === j && j !== items[i].answer);
+        b.disabled = a !== undefined;
+      });
+      (card.querySelector('.q-explain') as HTMLElement).hidden = a === undefined;
+      card.classList.toggle('done', a !== undefined);
+      if (a === items[i].answer) right++;
+    });
+    const n = Object.keys(saved).length;
+    (host.querySelector('#score') as HTMLElement).textContent = n ? `${right} of ${n} answered correctly, ${items.length - n} to go` : `${items.length} questions`;
+  }
+  host.querySelectorAll<HTMLButtonElement>('.q-opt').forEach((b) => b.addEventListener('click', () => {
+    const i = +(b.closest('.q-card') as HTMLElement).dataset.i!;
+    saved[i] = +b.dataset.j!;
+    localStorage.setItem(KEY, JSON.stringify(saved));
+    paint();
+  }));
+  (host.querySelector('#reset-quiz') as HTMLButtonElement).addEventListener('click', () => {
+    for (const k of Object.keys(saved)) delete saved[+k];
+    localStorage.removeItem(KEY);
+    paint();
+  });
+  paint();
+  return () => {};
+}

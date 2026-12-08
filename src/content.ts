@@ -1,0 +1,96 @@
+// Typed access to the compiled content (src/generated/content.json, written by scripts/build-content.mjs).
+import raw from './generated/content.json';
+
+export type Layer = 'simple' | 'engineer' | 'model';
+export type Level = 'gen' | 'ehv' | 'hv' | 'mv' | 'lv';
+export type Owner = 'generator' | 'tso' | 'dso' | 'msb' | 'customer';
+
+export interface Stop {
+  id: string; n: number; name: string; de: string; level: Level; owner: Owner;
+  inModel: 'yes' | 'partly' | 'no' | boolean; lede: string; layers: Record<Layer, string>;
+}
+export interface Part { id: string; name: string; de: string; simple: string; engineer: string }
+export interface QuizItem { q: string; options: string[]; answer: number; explain: string }
+export interface Term { id: string; en: string; de: string; short: string; body?: string; see?: string[] }
+export interface Source {
+  id: string; n: number; type: string; authors?: string; year: number; title: string; publisher?: string;
+  edition?: string; url?: string; doi?: string; accessed?: string; status: 'checked' | 'excerpt' | 'to-check';
+  supports: string; used: boolean; citedIn: string[]; reading?: boolean;
+}
+export interface Chapter {
+  n: number; id: string; title: string; question: string; status: 'built' | 'planned';
+  space: [number, number]; time: [number, number]; objectives: string[];
+}
+
+interface Content {
+  chapters: Chapter[];
+  ch01: { title: string; subtitle: string; intro: string; why: string; modelSummary: string; stops: Stop[] };
+  transformer: { title: string; subtitle: string; intro: string; parts: Part[] };
+  quiz: QuizItem[];
+  glossary: Term[];
+  sources: Source[];
+  meta: { built: string; toCheck: number };
+}
+
+export const content = raw as unknown as Content;
+
+// YAML reads a bare `yes` as true; normalise.
+for (const s of content.ch01.stops) if (s.inModel === true) s.inModel = 'yes';
+
+export const LEVELS: Record<Level, { label: string; de: string; color: string }> = {
+  gen: { label: 'Generator voltage', de: 'Generatorspannung', color: '#b48cf2' },
+  ehv: { label: 'Extra-high voltage, 380 kV', de: 'Höchstspannung', color: '#ff6b4a' },
+  hv: { label: 'High voltage, 110 kV', de: 'Hochspannung', color: '#f5b131' },
+  mv: { label: 'Medium voltage, 20 kV', de: 'Mittelspannung', color: '#2fc4b2' },
+  lv: { label: 'Low voltage, 230/400 V', de: 'Niederspannung', color: '#5b9dff' },
+};
+
+export const OWNERS: Record<Owner, { label: string; de: string }> = {
+  generator: { label: 'Power station operator', de: 'Kraftwerksbetreiber' },
+  tso: { label: 'Transmission system operator', de: 'Übertragungsnetzbetreiber' },
+  dso: { label: 'Distribution system operator', de: 'Verteilnetzbetreiber' },
+  msb: { label: 'Metering point operator', de: 'Messstellenbetreiber' },
+  customer: { label: 'Building owner', de: 'Anschlussnehmer' },
+};
+
+export const MODEL_STATE = {
+  yes: { label: 'In PyPSA-Eur', cls: 'in' },
+  partly: { label: 'Partly in PyPSA-Eur', cls: 'partly' },
+  no: { label: 'Not in PyPSA-Eur', cls: 'out' },
+} as const;
+
+export const STATUS_INFO: Record<Source['status'], { label: string; text: string }> = {
+  checked: { label: 'Checked', text: 'The cited statement was confirmed against the source text itself.' },
+  excerpt: { label: 'Excerpt', text: 'Confirmed against a quoted excerpt of the source, not yet against the full document.' },
+  'to-check': { label: 'To check', text: 'A standard reference cited from knowledge; page and wording still to be verified.' },
+};
+
+export const glossaryById = new Map(content.glossary.map((t) => [t.id, t]));
+export const sourceById = new Map(content.sources.map((s) => [s.id, s]));
+
+/** Turn a build-time location key such as "ch01/stop ehv-line.engineer" into a readable label. */
+export function describeLocation(where: string): { label: string; href: string } {
+  const stop = where.match(/^ch01\/stop ([\w-]+)\.(\w+)$/);
+  if (stop) {
+    const s = content.ch01.stops.find((x) => x.id === stop[1]);
+    const layer = stop[2] === 'model' ? 'Model' : stop[2] === 'engineer' ? 'Engineer' : stop[2] === 'simple' ? 'Simple' : '';
+    return { label: `Ch. 1, stop ${s?.n}: ${s?.name}${layer ? ` (${layer})` : ''}`, href: `#/ch/1/stop/${stop[1]}` };
+  }
+  const part = where.match(/^transformer\/([\w-]+)/);
+  if (part) {
+    const p = content.transformer.parts.find((x) => x.id === part[1]);
+    return { label: `Ch. 1, transformer: ${p?.name}`, href: `#/ch/1/transformer/${part[1]}` };
+  }
+  if (where.startsWith('transformer')) return { label: 'Ch. 1, transformer introduction', href: '#/ch/1/transformer' };
+  const q = where.match(/^quiz\[(\d+)\]/);
+  if (q) return { label: `Ch. 1, check question ${+q[1] + 1}`, href: '#/ch/1/check' };
+  const g = where.match(/^glossary\/([\w-]+)/);
+  if (g) return { label: `Glossary: ${glossaryById.get(g[1])?.en}`, href: `#/glossary/${g[1]}` };
+  if (where.startsWith('ch01')) return { label: 'Ch. 1, introduction', href: '#/ch/1' };
+  return { label: where, href: '#/' };
+}
+
+export function formatSource(s: Source): string {
+  const bits = [s.authors, `(${s.year})`, `<em>${s.title}</em>`, s.edition, s.publisher].filter(Boolean);
+  return bits.join('. ').replace(/\.\./g, '.');
+}

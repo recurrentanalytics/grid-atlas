@@ -1,0 +1,118 @@
+title: Inside a power transformer
+subtitle: An oil-immersed three-phase transformer of the kind found in a 380/110 kV substation, taken apart
+
+intro: |
+  A [[transformer]] has no moving parts in its main function. Two coils share one iron core. An alternating current in the first coil drives an alternating magnetic flux around the core, and that changing flux induces a voltage in the second coil [@glover2017]. The ratio of the two voltages equals the ratio of the numbers of turns [@glover2017].
+
+  This is also why transformers need [[ac|alternating current]]. A steady direct current produces a steady flux, and a steady flux induces nothing [@glover2017].
+
+  **Use it.** Drag to rotate, scroll or pinch to zoom, and pull the *Explode* slider to take the transformer apart. Click any part to read about it. *X-ray* makes the tank and oil transparent. The geometry is schematic, not to scale.
+
+parts:
+  - id: tank
+    name: Tank
+    de: Kessel
+    simple: |
+      The steel tank holds the core, the windings and the oil. It is earthed, so everything at high voltage inside has to be kept well away from its walls.
+    engineer: |
+      The tank is built to withstand the oil's weight and pressure and is sealed against moisture, because water in the oil weakens its insulating strength [@kulkarni2013]. Magnetic shields on the inner walls reduce losses from stray flux [@kulkarni2013].
+
+  - id: core
+    name: Laminated iron core
+    de: Eisenkern (Blechpaket)
+    simple: |
+      The core is a frame of thin steel sheets stacked together, with three vertical limbs, one for each [[three-phase|phase]]. It gives the magnetic flux an easy path that links the two windings.
+    engineer: |
+      The core is stacked from thin sheets of grain-oriented electrical steel, insulated from each other [@kulkarni2013]. Thin, insulated sheets suppress the eddy currents that a solid block would carry and keep the no-load losses low [@kulkarni2013]. These losses occur whenever the transformer is energised, even without load, which is why they matter over a service life of decades.
+
+  - id: lv-winding
+    name: Low-voltage winding
+    de: Unterspannungswicklung
+    simple: |
+      The inner coil on each limb is the low-voltage winding: fewer turns of thicker conductor, because it carries the larger current.
+    engineer: |
+      The low-voltage winding is usually placed next to the core, because it needs the least insulation distance to the earthed core [@kulkarni2013]. Its conductors carry the higher current, so their cross-section is larger [@glover2017].
+
+  - id: hv-winding
+    name: High-voltage winding
+    de: Oberspannungswicklung
+    simple: |
+      The outer coil on each limb is the high-voltage winding. It has many more turns of thinner conductor. The ratio of turns sets the ratio of voltages.
+    engineer: |
+      The ideal transformer relations are [@glover2017]
+
+      $$\frac{V_\text{HV}}{V_\text{LV}} = \frac{N_\text{HV}}{N_\text{LV}}, \qquad V_\text{HV} I_\text{HV} \approx V_\text{LV} I_\text{LV}$$
+
+      For a 380/110 kV unit the turns ratio is about 3.5 [@derived]. The windings are separated by layers of pressboard and oil ducts that insulate them and let the oil carry the heat away [@kulkarni2013].
+
+  - id: oil
+    name: Insulating oil
+    de: Isolieröl
+    simple: |
+      The tank is filled with oil. It insulates the high-voltage parts from each other and from the tank, and it carries heat from the windings to the radiators.
+    engineer: |
+      Mineral oil is the traditional fluid; synthetic and natural esters are used where fire safety or biodegradability matter [@kulkarni2013]. The oil circulates by itself as it warms and rises (natural convection) or is driven by pumps [@iec60076-2]. Gases dissolved in the oil are analysed regularly to monitor the condition of the transformer [@kulkarni2013].
+
+  - id: hv-bushings
+    name: High-voltage bushings
+    de: Oberspannungsdurchführungen
+    simple: |
+      The three tall insulators on top are the high-voltage [[bushing|bushings]]. Each one carries a conductor from the winding inside through the earthed tank lid to the overhead connection.
+    engineer: |
+      A bushing must hold the full phase voltage between its central conductor and the earthed flange [@kulkarni2013]. The sheds on the outside lengthen the surface path, so that rain and dirt do not create a conducting track along it [@kulkarni2013]. Higher voltage needs longer bushings, which is why the high-voltage ones are taller.
+
+  - id: lv-bushings
+    name: Low-voltage bushings
+    de: Unterspannungsdurchführungen
+    simple: |
+      The shorter bushings carry the low-voltage side out of the tank. They are shorter because the voltage is lower, and thicker inside because the current is higher.
+    engineer: |
+      Bushing length follows the voltage and conductor size follows the current [@kulkarni2013]. A neutral bushing is often added for the star point of the winding, which is earthed directly or through an impedance [@kulkarni2013].
+
+  - id: conservator
+    name: Conservator
+    de: Ausdehnungsgefäß
+    simple: |
+      The horizontal drum above the tank is the conservator. Oil expands when it warms, and the conservator gives it room, so the main tank always stays completely full.
+    engineer: |
+      The conservator keeps the main tank full at every temperature and limits the oil surface exposed to air [@kulkarni2013]. Many designs separate oil and air with a rubber bag inside the conservator [@kulkarni2013].
+
+  - id: buchholz
+    name: Buchholz relay
+    de: Buchholz-Relais
+    simple: |
+      A small device in the pipe between tank and conservator. If something goes wrong inside the transformer, gas forms in the oil and collects here, and the relay raises an alarm or switches the transformer off.
+    engineer: |
+      Slow gas accumulation operates an alarm float; a sudden surge of oil towards the conservator operates a trip contact [@kulkarni2013]. It is one of the transformer's own protective devices. Protection as a system comes in chapter 5.
+
+  - id: breather
+    name: Dehydrating breather
+    de: Luftentfeuchter
+    simple: |
+      When the oil contracts, the conservator draws in air. The breather dries that air first, usually with silica gel that changes colour when it is saturated.
+    engineer: |
+      Moisture lowers the dielectric strength of oil and ages the paper insulation of the windings, so incoming air is dried [@kulkarni2013].
+
+  - id: tap-changer
+    name: On-load tap changer
+    de: Stufenschalter
+    simple: |
+      A switch that changes the number of active turns in the high-voltage winding while the transformer is in service. It is how the substation keeps the voltage on the low-voltage side steady when the load changes. The box on the side of the tank is its motor drive.
+    engineer: |
+      The [[tap-changer]] switches between taps of a regulating winding [@kulkarni2013]. During the switching moment a transition impedance bridges two taps, so the load current is never interrupted [@kulkarni2013]. It is the transformer's only mechanical part that moves in regular operation, and it is controlled by a voltage regulator.
+
+  - id: radiators
+    name: Radiators
+    de: Radiatoren
+    simple: |
+      The banks of thin, ribbed panels along the sides are radiators. Hot oil from the top of the tank flows down through them, gives its heat to the air, and returns cooler at the bottom.
+    engineer: |
+      Cooling is described by a four-letter code: the internal coolant and how it moves, then the external coolant and how it moves [@iec60076-2]. ONAN means oil natural, air natural; ONAF means the air is forced by fans [@iec60076-2]. The transformer's rating depends on the cooling stage in use.
+
+  - id: fans
+    name: Cooling fans
+    de: Lüfter
+    simple: |
+      Fans under or beside the radiators switch on when the transformer is heavily loaded or the day is hot, so it can carry more power without overheating.
+    engineer: |
+      Switching from ONAN to ONAF raises the permissible load [@iec60076-2]. The limiting quantity is the hot-spot temperature in the winding, because insulation ages faster the hotter it runs [@kulkarni2013].
