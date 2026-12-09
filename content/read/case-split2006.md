@@ -53,6 +53,8 @@ The first is a failure of the rule in chapter 8. Before switching off a major li
 
 The second is a failure of the institutions in chapter 7. The line affected flows in neighbouring control areas, so its outage was not one operator's business alone. Each operator saw its own area; nobody had the whole picture in time to act on it [@ucte2006].
 
+Where exactly did the flow go? Not where anyone told it to. When the Ems crossing was switched off, its power spread over every remaining path between the same regions, each taking a share set by its reactance, as the [deep dive on loop flows](#/deep/loopflows) works out by hand. Some of those paths ran through the areas of other operators, who had not planned for the extra load. That is why one company's routine switching was everyone's problem.
+
 ::explore ch08:trip | The mechanism in miniature, from chapter 8: one line trips and its flow moves onto the next, beyond its limit.
 
 :::steps From one switching to three islands
@@ -81,6 +83,23 @@ The north-eastern island had the opposite problem: too much generation, much of 
 Many small generators, including wind turbines, used to be set to disconnect quickly when the frequency left a narrow band, to protect the local grid. In a small disturbance that is harmless. In a large one, thousands of them disconnecting at the same threshold remove gigawatts at the worst moment. Modern grid codes therefore require generators to ride through frequency deviations instead of disconnecting, so that they help hold the system instead of deserting it.
 :::
 
+:::steps How big was the hole?
+1. Primary reserves in Continental Europe are dimensioned for a reference incident of 3,000 MW, the sudden loss of that much generation anywhere in the synchronous area [@sogl2017] [@entsoe-fcr-note].
+2. The western island was short by about 8.9 GW at the moment of the split [@bialek2007]. That is about three times the reference incident [@derived].
+3. The falling frequency then tripped about 10.7 GW more [@bialek2007]. Together, about 19.6 GW were missing, more than six times the reference incident [@derived].
+4. And the reserves dimensioned for that reference incident belonged to the whole continent; the western island held only its own share of them.
+5. So reserves could never have caught this. The defence that did was designed for exactly this case: automatic load shedding, which trades some customers for the survival of the rest.
+:::
+
+The [deep dive on staying in step](#/deep/synchronism) explains the split itself in physical terms: the lines between regions are what hold their generators together, and once the last of them opened, each island was free to find its own frequency.
+
+:::confusion Four wrong lessons
+- **"A ship caused the blackout."** The ship caused a switching action that was routine and had been done safely before [@ucte2006]. The cause was doing it without checking N-1 at the new time, and without coordination [@ucte2006].
+- **"Wind power caused it."** Wind power determined which island had too much and which too little, because it sat in the north [@ucte2006]. It did not start the cascade. Its behaviour during the event, disconnecting at fixed thresholds, did make the deficit larger.
+- **"More lines would have prevented it."** The grid had enough lines that evening to be secure. What was missing was the check that it still was, after one of them was taken out.
+- **"Load shedding was a failure."** It was the system working as designed. Without it, the western island's frequency would have kept falling until power stations protected themselves and the whole island went dark.
+:::
+
 ## What changed afterwards
 
 The investigation made recommendations on N-1 assessment and on coordination between operators [@ucte2006]. The European rules that grew out of this and later events require operators to assess security together, across borders, on common grid models (chapter 8) [@sogl2017].
@@ -91,6 +110,8 @@ The lesson for anyone running the grid: a system can look calm right up to the m
 - **Chapter 3** explains why the frequency fell in the West and rose in the North-East.
 - **Chapter 7** explains the control areas and why coordination between operators matters.
 - **Chapter 8** explains the N-1 rule, contingency analysis and how cascades unfold.
+- **[Staying in step](#/deep/synchronism)** explains why the grid tore into islands and how islands are rejoined.
+- **[Power takes every path](#/deep/loopflows)** explains where the flow of the switched-off line went.
 :::
 
 ## What a model would have seen

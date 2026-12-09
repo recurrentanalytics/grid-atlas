@@ -63,12 +63,29 @@ Wet snow at temperatures around freezing is one of the worst cases. It sticks to
 
 The material made it worse. Many of the old towers were built from Thomas steel, a steel made by an early process and used for pylons until the 1970s [@bz-thomasstahl]. Over decades it can become brittle. The analysis afterwards found that this embrittlement contributed substantially to the outage: once one diagonal broke, further members broke and the tower toppled under one-sided tension and torsion from the ice [@bz-thomasstahl]. The same analysis found no culpable misconduct by the operator [@bz-thomasstahl].
 
+:::steps How heavy is a sleeve of wet snow?
+1. Take the conductor type Al/St 240/40: 240 mm² of aluminium around 40 mm² of steel, 21.8 mm across [@kiessling2003] [@pypsaeur-dlr].
+2. With textbook densities of 2,700 kg/m³ for aluminium and 7,850 kg/m³ for steel [@assume], the bare conductor weighs about 0.96 kg per metre [@derived].
+3. Now let wet snow build a sleeve 5 cm thick all around it [@assume], with a density of 500 kg/m³ [@assume]. The sleeve's cross-section is about 113 cm², and it weighs about 5.6 kg per metre [@derived].
+4. The conductor now weighs almost seven times what it did, about 6.6 kg per metre [@derived].
+5. Over a span of 300 m [@assume], the snow alone adds about 1.7 tonnes per conductor [@derived]. A tower with two circuits of three conductors each carries that six times over, about 10 tonnes on each side [@derived].
+6. The diameter has grown from 21.8 mm to about 12 cm, almost six times [@derived]. The wind load per metre grows in the same proportion.
+:::
+
+The numbers are illustrative, not measurements from the Münsterland. They show why wet snow is in a class of its own: it multiplies the vertical load and the area exposed to wind together, and it does so on every span of a region at the same time.
+
 ::explore ch06:tower | The parts of a tower, from chapter 6: crossarms, members, foundations and the conductors they carry.
 
 :::engineer Why ice is worse than wind alone
 The wind load on a conductor grows with its diameter. Ice can multiply the diameter several times over, so the wind load grows with it, and the weight grows with the cross-section, faster still. A line that is comfortable in a gale with bare conductors can be overloaded by a moderate wind with heavy ice. Design standards therefore specify an ice load that depends on region and altitude, and an event that exceeds the specified load for a region tests every tower in it at once.
 
 Galloping, a slow, large oscillation of iced conductors in wind, adds dynamic loads and can make phases touch, tripping the line before anything breaks.
+:::
+
+:::confusion Three wrong lessons
+- **"It was a freak storm, so there is nothing to learn."** The weather was severe, but heavy wet snow on a strong wind is a known load case that standards specify [@kiessling2003]. What turned it into a collapse was the combination with old, brittle steel [@bz-thomasstahl].
+- **"The answer is to bury every line."** Cables are immune to snow but cost far more, are harder to repair and bring their own reactive power problems (chapter 6, and the [deep dive on reactive power](#/deep/reactive)). Targeted replacement of the weakest towers is the cheaper lesson.
+- **"Fragility depends on wind speed."** Here it depended on wind, ice, temperature near freezing, and the age and material of each tower together. A hazard curve that knows only wind speed would have rated these towers as safe.
 :::
 
 ## Why it took so long to restore

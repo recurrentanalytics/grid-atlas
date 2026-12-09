@@ -75,6 +75,26 @@ At its worst, ERCOT had about 52,277 MW of generation unavailable, about 48.6 % 
 6. Every failure makes the deficit larger, and the region cannot import enough to fill it.
 :::
 
+## Independence, by hand
+
+How unlikely is losing half a fleet if outages are independent? A small calculation shows why adequacy models could not see Uri coming.
+
+:::steps Losing half the fleet by chance
+1. Take a fleet of 400 equal units [@assume], each unavailable 5 % of the time, independently of the others [@assume].
+2. On average 20 units are out, 5 % of the fleet [@derived].
+3. The spread around that average, one standard deviation of the binomial distribution, is about 4.4 units, about 1.1 % of the fleet [@derived].
+4. Losing 48.6 % of capacity, as ERCOT did [@spglobal-ercot2021], means about 194 units out [@derived]. That is about 40 standard deviations above the average [@derived].
+5. Under independence, an event that far out has a probability so small it has no practical meaning. A model built on that assumption says it cannot happen.
+:::
+
+It happened because the outages were not independent: one cold wave was the common cause behind most of them. Correlation, not the outage rate, is what turns a rare event into a likely one. This is the core lesson for anyone building hazard into a grid model.
+
+:::confusion Three wrong lessons
+- **"Frozen wind turbines caused it."** Wind did fail, but natural gas units made up 58 % of the units affected, and frozen gas supply starved many more [@ferc-nerc2021]. Every type of plant failed in some way.
+- **"No plant could have survived that cold."** 81 % of the freeze-related outages happened at temperatures above the units' own design temperature [@ferc-nerc2021]. The failure was winterisation, not physics.
+- **"Texas should simply have imported."** Its grid is a synchronous island with only small DC links to its neighbours, and those neighbours were cold too. A region that cannot import must be adequate on its own, as the [geography of the grid](#/geography) shows for Iberia.
+:::
+
 ## What changed afterwards
 
 The federal investigation made 28 recommendations, centred on winterisation of generators and gas infrastructure, and on coordination between the electricity and gas sectors [@ferc-nerc2021]. Mandatory cold-weather standards for generators followed.

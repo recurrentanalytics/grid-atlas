@@ -57,6 +57,27 @@ That is a [[scarcity-price|scarcity price]]. It is not a sign of failure. It is 
 6. A small amount of offered capacity, about 3.4 GW, was left unused at that price [@bnetza-peaks2025].
 :::
 
+## Two calculations by hand
+
+The first asks what the peak hour paid a gas turbine that runs only in such hours. The second asks why batteries could not have flattened the episode.
+
+:::steps What the peak hour paid a gas turbine
+1. An open-cycle gas turbine turns gas into electricity with an efficiency of about 0.405 [@techdata2025].
+2. With gas at 42.90 €/MWh of heat [@techdata2025], fuel costs about 106 € per MWh of electricity, plus about 6 € of other variable costs [@techdata2025] [@derived].
+3. The gas emits 0.198 t of CO₂ per MWh of heat [@techdata2025], about 0.49 t per MWh of electricity [@derived]. At an allowance price of 70 €/t [@assume], that adds about 34 €/MWh [@ets-price] [@derived].
+4. Its marginal cost is therefore about 146 €/MWh [@derived].
+5. In the hour at 936 €/MWh [@bnetza-peaks2025], it earned about 790 € per MWh above its running costs [@derived]. Every MW of turbine earned about 790 € in that single hour [@derived].
+:::
+
+Those few hours are where such a plant earns its fixed costs: the capital, the staff, the maintenance of a machine that stands idle most of the year. This is the logic of chapter 9 and of the [deep dive on shadow prices](#/deep/shadowprices): in a model that builds capacity, the price in the scarcest hours includes the cost of building one more MW.
+
+:::steps Why batteries could not fill the gap
+1. Suppose a battery fleet of 20 GWh [@assume] and a gap between demand and wind, solar and firm plants of 10 GW [@assume].
+2. The fleet covers that gap for two hours [@derived].
+3. A gap of the same size over three days needs 720 GWh [@derived], 36 times the fleet [@derived].
+4. And the batteries cannot refill in between: there is no surplus wind or sun to charge from. Short-term storage shifts energy within a day; a Dunkelflaute needs energy across days, which is why chapter 10 separates the two.
+:::
+
 ## Was it scarcity or abuse?
 
 High prices always raise the suspicion that someone held capacity back to drive them up. The regulator and the competition authority examined 1,464 delivery hours around the two episodes [@bnetza-peaks2025]. Of those hours, 35 exceeded 300 €/MWh, and 34 of these fell within the two Dunkelflaute spells [@bnetza-peaks2025]. They found no evidence of anti-competitive behaviour: the available coal and lignite plants were fully used in the expensive hours, and the prices reflected genuine scarcity [@bnetza-peaks2025].
@@ -72,6 +93,7 @@ Very few customers saw these prices directly. Most households pay a fixed price 
 - **Chapter 9** explains how the merit order produces a scarcity price.
 - **Chapter 10** explains residual load and why batteries alone cannot bridge several days.
 - **Chapter 12** explains adequacy, firm capacity and the debate about capacity mechanisms.
+- **[What a constraint is worth](#/deep/shadowprices)** explains why a model's price in the scarcest hours includes the cost of capacity.
 :::
 
 ::explore ch10:dunkel | From chapter 10: a winter week with three still days. The battery is empty after the first evening.

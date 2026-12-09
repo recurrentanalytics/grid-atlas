@@ -61,6 +61,20 @@ On 28 April, not enough of that absorption was active [@entsoe-iberia2026]. The 
 
 When plants tripped in the south, they removed both power and voltage support. Lines became even more lightly loaded and the voltage rose further. Plants are protected against overvoltage: when the voltage at their terminals exceeds a limit, they disconnect. Each disconnection pushed the voltage higher still, which disconnected more plants. That is a cascade, and the existing defence plan was not designed to stop one driven by overvoltage [@entsoe-iberia2026].
 
+## Why a trip raises the voltage: the arithmetic
+
+The step from "plants trip" to "the voltage rises" sounds backwards: surely losing generation should pull voltages down? On a heavily meshed grid at midday it does the opposite, and the [deep dive on reactive power](#/deep/reactive) works out why on a single line.
+
+:::steps One line, before and after the trips
+1. Take 100 km of 380 kV line with PyPSA-Eur's standard conductor [@assume]. Its capacitance produces about 63 Mvar whatever it carries [@pypsa-linetypes] [@derived].
+2. Its reactance consumes reactive power in proportion to the square of the current. Carrying 2,000 A, it consumes about 295 Mvar, so it absorbs more than it makes [@derived].
+3. Now plants trip and the flow on the line falls to 300 A [@assume]. Consumption drops to about 7 Mvar, and the line turns into a net source of about 56 Mvar [@derived].
+4. Every line whose flow drops makes the same switch. Across a whole network, the surplus adds up, and with nothing absorbing it, the voltage rises everywhere at once.
+5. Higher voltage makes the capacitance produce even more, because its output grows with the square of the voltage [@glover2017]. The loop closes.
+:::
+
+The numbers are for one illustrative line, not the Spanish grid. The point is the shape: reactive power consumption collapses with the square of the current, while production stays. A grid that loses flow suddenly gains reactive power suddenly.
+
 As generation vanished, the frequency fell too, and automatic load shedding acted, but against a cascade of this speed it could not save the system.
 
 ::explore ch02:capacitive | From chapter 2: a capacitive load raises the voltage. A lightly loaded high-voltage grid at midday behaves like one.
@@ -79,6 +93,12 @@ As generation vanished, the frequency fell too, and automatic load shedding acte
 Many of the plants that disconnected were solar, because solar was most of what was running. But ENTSO-E's conclusion was that renewables did not initiate the blackout; the weakness was voltage control [@entsoe-iberia2026]. Inverters can absorb reactive power and hold voltage. Many were not operating in a mode that did so, and one of the report's recommendations is that solar plants should help control voltage in future [@entsoe-iberia2026].
 :::
 
+:::confusion Three more wrong lessons
+- **"It was an inertia problem."** Much of the early public debate was about inertia, because spinning machines were few that day. The panel's central finding was about voltage control [@entsoe-iberia2026]. Frequency fell as a consequence of the cascade, not as its start.
+- **"Inverters cannot hold voltage."** They can, within their current rating, if their settings and the grid code ask them to [@entsoe-iberia2026]. The question is a rule and a setting, not a law of physics.
+- **"An interconnected grid should have caught it."** The ties to France are few, and in a cascade of this speed they opened rather than held. A weakly connected peninsula is close to an island in a crisis, which is what the map of the Pyrenees shows.
+:::
+
 ## Restoring two countries
 
 Chapter 8 describes black start: islands built from a few plants that can start without the grid. Spain and Portugal restarted from plants that could start on their own, and used the interconnections to neighbouring grids that were still running to energise parts of the system from outside [@entsoe-iberia2026]. Island by island, the grid was rebuilt, with care at each step to keep the voltage of lightly loaded lines under control: the same problem that had brought it down.
@@ -94,6 +114,7 @@ The expert panel's recommendations cover voltage control, protection settings an
 - **Chapter 3** explains the frequency fall and load shedding.
 - **Chapter 4** explains inverter-based generation and what it can be asked to do.
 - **Chapter 8** explains cascades, protection and black start.
+- **[Reactive power](#/deep/reactive)** builds the idea of reactive power from scratch, with the same line as above.
 :::
 
 ## What a model would have seen

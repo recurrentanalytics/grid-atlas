@@ -46,6 +46,19 @@ About a week later | About 78,700 households in Chiba are still without power [@
 After about 280 hours | Restoration is essentially complete [@enecho-typhoon2020].
 ::
 
+## Why a record gust is so much worse
+
+Wind load does not grow in proportion to wind speed. It grows with its square, because the force of moving air on a surface is set by the dynamic pressure, half the air density times the speed squared.
+
+:::steps The square law, by hand
+1. Take air at a density of 1.25 kg/m³ [@assume].
+2. At 40 m/s, a gust a structure might be designed for [@assume], the dynamic pressure is about 1,000 Pa [@derived].
+3. At 57.5 m/s, the gust measured in Chiba city [@enecho-typhoon2020], it is about 2,070 Pa [@derived].
+4. A gust about 44 % faster pushes about twice as hard [@derived].
+:::
+
+That is why a compact storm with an extreme core does damage out of proportion to its size: everything in the core is loaded at a level far above what the same structures meet in ordinary storms, and the step from "bent" to "broken" is crossed in many places at once.
+
 ## Two kinds of damage
 
 The two collapsed towers carried 66 kV lines in the Chiba area [@tepco-faxai2019]. Like the pylons of the Münsterland case, they failed when the wind load exceeded what the structures could carry, and when they fell they took their lines out of service.
@@ -62,10 +75,23 @@ But towers are few and well mapped. Once the transmission lines were bypassed or
 
 The last point explains the repeated postponements. Damage assessment in a distribution grid is incremental: you cannot see the next fault until the one before it is fixed. The operator's first estimate, based on what it could see, was too optimistic [@afp-faxai2019].
 
+:::steps Restoration arithmetic
+1. About 2,000 poles were broken [@tepco-faxai2019], and restoration took about 280 hours [@enecho-typhoon2020], almost twelve days [@derived].
+2. That is on average about 170 poles a day, without counting lines brought down by trees [@derived].
+3. If one crew rebuilds one pole site a day, including reaching it and clearing it [@assume], that needs about 170 crews at work every day of the restoration [@derived].
+4. Crews are a finite resource, shared with every other repair, and must be brought in from other regions. The duration of an outage like this is set as much by the number of crews as by the damage.
+:::
+
 ::explore ch13:street | A radial low-voltage grid from chapter 13: every house hangs on one path, so one fault darkens everything beyond it.
 
 :::engineer Why towers and poles differ
 Transmission towers are engineered structures, designed individually for wind, ice and conductor loads, with safety factors (chapter 6). Distribution poles are standardised and numerous, designed for typical loads, and much more exposed to falling trees. A tower fails rarely and dramatically; poles fail often and in large numbers. Their fragility curves, as a function of wind speed, are different, and a third mechanism, trees, adds damage that depends on the vegetation along the line, not only on the wind.
+:::
+
+:::confusion Three wrong lessons
+- **"The towers were the weak point."** They were the most visible failure. The duration came from the distribution grid [@enecho-typhoon2020].
+- **"Customers without power measure the damage."** At the start, the count measures how many radial lines were cut somewhere upstream. A single fault near a substation can darken thousands of customers; a thousand faults on small branches can darken few each. Two storms with the same count can need very different repairs.
+- **"A stronger grid would have restored faster."** Stronger poles help, but the restoration was limited by finding, reaching and clearing each site. Tree clearance, damage reporting and crew logistics matter as much as structural strength [@enecho-typhoon2020].
 :::
 
 ## What changed afterwards
