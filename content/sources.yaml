@@ -1061,7 +1061,7 @@
   url: https://pypi.org/project/pypsa/1.4.0/
   accessed: 2026-12-08
   status: checked
-  supports: "Names, types, units, defaults, descriptions and input/output status of every attribute of buses, carriers, generators, loads, lines, links, stores and global constraints, read from the installed package; e.g. buses marginal_price is the shadow price from the energy balance constraint, lines mu_upper the shadow price of the upper limit."
+  supports: "Names, types, units, defaults, descriptions and input/output status of every attribute of buses, carriers, generators, loads, lines, links, stores and global constraints, read from the installed package; e.g. buses marginal_price is the shadow price from the energy balance constraint, lines mu_upper the shadow price of the upper limit; transformers: bus0 (typically higher voltage) and bus1, series r and x and shunt g and b in per unit on s_nom, s_nom in MVA with s_max_pu, tap_ratio and tap_position for taps, phase_shift with optional phase_shift_min and phase_shift_max to optimise it, active."
 
 - id: pypsaeur-cluster-names
   type: code
@@ -1385,3 +1385,15 @@
   url: https://www.acer.europa.eu/sites/default/files/documents/Official_documents/Acts_of_the_Agency/Opinions/Opinions/ACER_Opinion_02-2024_minimum_cross-zonal_capacity_requirements.pdf
   status: excerpt
   supports: "Under Article 16(8) of Regulation (EU) 2019/943, applicable since 1 January 2020, TSOs must make at least 70 % of the capacity of critical network elements, considering contingencies, available for cross-zonal trade; the minimum is meant to limit the effect of loop flows and internal congestion on cross-zonal trade; loop flows are internal trades in one zone that create flows through another; action plans and derogations allow a gradual path, with the target due by the end of 2025; ACER monitoring finds most member states still far from it. Confirmed from search excerpts of ACER documents."
+
+- id: pypsa-pfcode
+  type: code
+  authors: Contributors to PyPSA
+  year: 2026
+  title: "PyPSA 1.4.0: network/power_flow.py, calculation of dependent values"
+  publisher: GitHub, PyPSA/PyPSA; Python Package Index
+  edition: "1.4.0"
+  url: https://pypi.org/project/pypsa/1.4.0/
+  accessed: 2026-12-09
+  status: checked
+  supports: "For transformers, the effective per-unit reactance and resistance used in the power flow are x_pu times tap_ratio and r_pu times tap_ratio (x_pu_eff, r_pu_eff); for lines, x_pu_eff equals x_pu."

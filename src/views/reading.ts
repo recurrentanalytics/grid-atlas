@@ -17,6 +17,23 @@ const DEPTHS: { id: Depth; label: string; title: string }[] = [
 ];
 const getDepth = (): Depth => { const d = store.get(DEPTH_KEY); return d === 'story' || d === 'engineer' ? d : 'model'; };
 
+/** The depth control's markup; shared by every page that shows a reading text. */
+export const depthControlHtml = () => `<div class="depth" role="group" aria-label="Reading depth">
+            <span class="depth-label">Depth</span>
+            ${DEPTHS.map((d) => `<button type="button" data-depth="${d.id}" title="${d.title}">${d.label}</button>`).join('')}
+          </div>`;
+
+/** Wire the depth buttons inside root to an article; the choice is remembered across pages. */
+export function wireDepth(root: HTMLElement, article: HTMLElement) {
+  const setDepth = (d: Depth) => {
+    store.set(DEPTH_KEY, d);
+    article.dataset.depth = d;
+    root.querySelectorAll<HTMLButtonElement>('.depth button').forEach((b) => b.classList.toggle('active', b.dataset.depth === d));
+  };
+  setDepth(getDepth());
+  root.querySelectorAll<HTMLButtonElement>('.depth button').forEach((b) => b.addEventListener('click', () => setDepth(b.dataset.depth as Depth)));
+}
+
 /** The reading order: the whole story, then chapters 0 to 13. */
 export const READ_ORDER = ['story', ...Array.from({ length: 14 }, (_, i) => `ch${String(i).padStart(2, '0')}`)];
 /** Case studies, in their own order. */
@@ -60,10 +77,7 @@ export function renderReading(root: HTMLElement, key: string, parts: string[]) {
     <div class="read-grid">
       <nav class="read-toc" aria-label="Contents of this text">
         <div class="read-toc-inner">
-          <div class="depth" role="group" aria-label="Reading depth">
-            <span class="depth-label">Depth</span>
-            ${DEPTHS.map((d) => `<button type="button" data-depth="${d.id}" title="${d.title}">${d.label}</button>`).join('')}
-          </div>
+          ${depthControlHtml()}
           <ol>${r.toc.map((t) => `<li><a href="${readHref(key, t.id)}" data-id="${t.id}">${t.title}</a></li>`).join('')}${r.further.length ? `<li><a href="${readHref(key, 'read-further')}" data-id="read-further">Read further</a></li>` : ''}</ol>
         </div>
       </nav>
@@ -79,13 +93,7 @@ export function renderReading(root: HTMLElement, key: string, parts: string[]) {
     </div>`;
 
   const article = root.querySelector('.read-article') as HTMLElement;
-  const setDepth = (d: Depth) => {
-    store.set(DEPTH_KEY, d);
-    article.dataset.depth = d;
-    root.querySelectorAll<HTMLButtonElement>('.depth button').forEach((b) => b.classList.toggle('active', b.dataset.depth === d));
-  };
-  setDepth(getDepth());
-  root.querySelectorAll<HTMLButtonElement>('.depth button').forEach((b) => b.addEventListener('click', () => setDepth(b.dataset.depth as Depth)));
+  wireDepth(root, article);
 
   let gone = false;
   let live: { fig: HTMLElement; stage: Pick<Stage, 'destroy'> } | null = null;

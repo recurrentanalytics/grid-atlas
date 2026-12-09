@@ -144,14 +144,13 @@ export function renderChapter1(root: HTMLElement, parts: string[]) {
       </div>`;
       return;
     }
-    const layer = getLayer() === 'simple' ? 'simple' : 'engineer';
+    const layer = getLayer();
     const i = tr.parts.indexOf(p);
     side.innerHTML = `<div class="panel-scroll">
         <a class="back" href="#/ch/1/transformer">All parts</a>
         <h2>${p.name}</h2><div class="de">${p.de}</div>
         <div class="layer-tabs">
-          <button data-layer="simple" class="${layer === 'simple' ? 'active' : ''}">Simple</button>
-          <button data-layer="engineer" class="${layer === 'engineer' ? 'active' : ''}">Engineer</button>
+          ${(['simple', 'engineer', 'model'] as Layer[]).map((l) => `<button data-layer="${l}" class="${l === layer ? 'active' : ''}">${LAYER_LABEL[l]}</button>`).join('')}
         </div>
         <div class="prose layer-body">${p[layer]}</div>
       </div>

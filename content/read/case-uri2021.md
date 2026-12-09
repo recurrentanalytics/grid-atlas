@@ -87,6 +87,14 @@ How unlikely is losing half a fleet if outages are independent? A small calculat
 5. Under independence, an event that far out has a probability so small it has no practical meaning. A model built on that assumption says it cannot happen.
 :::
 
+:::engineer Adding correlation to the calculation
+For *n* units, each out with probability *p*, the number out has standard deviation $\sqrt{n p (1-p)}$ if the outages are independent [@derived]. If every pair of units has the same correlation ρ, the variance grows by a factor of $1 + (n-1)\rho$ [@derived]:
+
+$$\sigma = \sqrt{n p (1-p)\,\bigl(1 + (n-1)\rho\bigr)}$$
+
+With the fleet above and a modest correlation of 0.1 [@assume], the factor is about 41 and the standard deviation grows from about 4.4 units to about 28 [@derived]. Losing 194 units is then about 6 standard deviations above the average, not 40 [@derived]. Still rare, but now an event a careful planner can put a probability on. A small, shared common cause changes the tail by orders of magnitude, and that is why correlation, not the outage rate, is the number to estimate.
+:::
+
 It happened because the outages were not independent: one cold wave was the common cause behind most of them. Correlation, not the outage rate, is what turns a rare event into a likely one. This is the core lesson for anyone building hazard into a grid model.
 
 :::confusion Three wrong lessons

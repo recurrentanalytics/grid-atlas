@@ -219,8 +219,8 @@ const outTransformer = {
   ...transformer,
   intro: compile('transformer.intro', transformer.intro),
   parts: transformer.parts.map((p) => {
-    for (const f of ['id', 'name', 'de', 'simple', 'engineer']) if (!p[f]) err(`transformer/${p.id}`, `missing ${f}`);
-    return { ...p, simple: compile(`transformer/${p.id}.simple`, p.simple), engineer: compile(`transformer/${p.id}.engineer`, p.engineer) };
+    for (const f of ['id', 'name', 'de', 'simple', 'engineer', 'model']) if (!p[f]) err(`transformer/${p.id}`, `missing ${f}`);
+    return { ...p, simple: compile(`transformer/${p.id}.simple`, p.simple), engineer: compile(`transformer/${p.id}.engineer`, p.engineer), model: compile(`transformer/${p.id}.model`, p.model) };
   }),
 };
 const outQuizzes = {};

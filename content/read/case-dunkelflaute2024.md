@@ -69,6 +69,14 @@ The first asks what the peak hour paid a gas turbine that runs only in such hour
 5. In the hour at 936 €/MWh [@bnetza-peaks2025], it earned about 790 € per MWh above its running costs [@derived]. Every MW of turbine earned about 790 € in that single hour [@derived].
 :::
 
+:::engineer The marginal cost of a gas turbine as a formula
+With fuel price $c_f$ per MWh of heat, efficiency $\eta$, other variable cost $c_v$, emission factor $e$ in tonnes of CO₂ per MWh of heat and allowance price $c_{\text{CO}_2}$, the marginal cost per MWh of electricity is
+
+$$c = \frac{c_f + e\, c_{\text{CO}_2}}{\eta} + c_v$$
+
+The efficiency divides both the fuel and the carbon term, which is why an old, inefficient turbine reacts more strongly to a rise in gas or carbon prices than a modern combined-cycle plant with an efficiency of 0.57 [@techdata2025]. At the same prices as above, the combined-cycle plant's marginal cost is about 105 €/MWh instead of about 146 €/MWh [@derived].
+:::
+
 Those few hours are where such a plant earns its fixed costs: the capital, the staff, the maintenance of a machine that stands idle most of the year. This is the logic of chapter 9 and of the [deep dive on shadow prices](#/deep/shadowprices): in a model that builds capacity, the price in the scarcest hours includes the cost of building one more MW.
 
 :::steps Why batteries could not fill the gap

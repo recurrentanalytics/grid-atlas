@@ -9,7 +9,7 @@ export interface Stop {
   id: string; n: number; name: string; de: string; level: Level; owner: Owner;
   inModel: 'yes' | 'partly' | 'no' | boolean; lede: string; layers: Record<Layer, string>;
 }
-export interface Part { id: string; name: string; de: string; simple: string; engineer: string }
+export interface Part { id: string; name: string; de: string; simple: string; engineer: string; model: string }
 export interface QuizItem { q: string; options: string[]; answer: number; explain: string }
 export interface Term { id: string; en: string; de: string; short: string; body?: string; see?: string[] }
 export interface Source {

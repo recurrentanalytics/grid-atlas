@@ -73,6 +73,14 @@ The step from "plants trip" to "the voltage rises" sounds backwards: surely losi
 5. Higher voltage makes the capacitance produce even more, because its output grows with the square of the voltage [@glover2017]. The loop closes.
 :::
 
+:::engineer Why the loop runs away
+Write the line's net reactive output as production by its susceptance minus consumption in its reactance [@glover2017]:
+
+$$Q_\text{net} = V^2 B - 3 I^2 X$$
+
+The first term grows with the square of the voltage, so its sensitivity is $\partial Q / \partial V = 2 V B$: the higher the voltage, the faster each further kilovolt adds reactive power [@derived]. The second term shrinks as flows fall. A trip moves both terms the wrong way at once. Stability needs something whose absorption also grows as the voltage rises: a shunt reactor, whose absorption grows with $V^2$ just as the lines' production does and so can cancel it, or a generator or inverter in voltage control, which absorbs more the higher the voltage goes [@kundur1994]. When too few of those are active, nothing bends the curve back.
+:::
+
 The numbers are for one illustrative line, not the Spanish grid. The point is the shape: reactive power consumption collapses with the square of the current, while production stays. A grid that loses flow suddenly gains reactive power suddenly.
 
 As generation vanished, the frequency fell too, and automatic load shedding acted, but against a cascade of this speed it could not save the system.

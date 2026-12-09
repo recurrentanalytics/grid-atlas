@@ -51,6 +51,14 @@ The clusters view shows this at four sizes. Red lines lie inside a cluster: in t
 4. Count the line length whose two ends fall into the same cluster.
 :::
 
+:::engineer What k-means minimises
+k-means splits a set of points into *k* groups so that the sum of squared distances from each point to the centre of its group is as small as possible:
+
+$$\min_{C_1,\dots,C_k} \sum_{j=1}^{k} \sum_{x \in C_j} \lVert x - \mu_j \rVert^2$$
+
+where $\mu_j$ is the mean position of group $C_j$. The usual algorithm alternates two steps until nothing changes: assign each point to its nearest centre, then move each centre to the mean of its points. It finds a good split, not always the best one, so implementations restart it from several random starting points. PyPSA-Eur applies it to substation positions within each country [@pypsaeur-cluster]. Note what the objective ignores: line ratings, impedances and where congestion happens. Two substations joined by a weak, often congested line can land in one cluster simply because they are close together, which is exactly how a real bottleneck disappears into a copper plate.
+:::
+
 The result is the number to remember. With 50 clusters, about 91 % of the line length in scope lies inside a cluster [@derived]. With 100 clusters it is about 80 %, with 200 about 68 %, and even with 400 clusters about 53 % [@derived]. A clustered model sees only the remaining fraction of the grid. Everything else, every bottleneck inside a cluster, is invisible to it.
 
 :::confusion More clusters is not simply more accurate

@@ -5,6 +5,7 @@
 // Route: #/map[/<mode>[/<clusters>]]  with mode voltage | areas | clusters | nep
 import gridUrl from '../data/gridmap.json?url';
 import { content, loadReadHtml } from '../content';
+import { depthControlHtml, wireDepth } from './reading';
 
 export type Mode = 'voltage' | 'areas' | 'clusters' | 'nep';
 const MODES: { id: Mode; label: string }[] = [
@@ -94,8 +95,12 @@ export function renderGridMap(root: HTMLElement, parts: string[]) {
     <div class="ch-head"><div class="ch-title"><span class="ch-num">Map · the real grid</span><h1>${read?.title ?? 'The grid on a map'}</h1>${read?.subtitle ? `<p class="ch-sub">${read.subtitle}</p>` : ''}</div>
       <div class="map-head-links">${content.reads['geography'] ? '<a class="btn" href="#/geography">Read: the geography of the grid</a>' : ''}</div></div>
     <div class="map-mount"></div>
-    ${read ? '<article class="read-article prose map-article" data-depth="model"></article>' : ''}`;
-  if (read) loadReadHtml('map').then((h) => { const a = root.querySelector('.map-article'); if (a) a.innerHTML = h; }).catch(() => {});
+    ${read ? `<div class="map-read"><div class="map-depth">${depthControlHtml()}</div><article class="read-article prose map-article"></article></div>` : ''}`;
+  if (read) {
+    const a = root.querySelector('.map-article') as HTMLElement;
+    wireDepth(root.querySelector('.map-read') as HTMLElement, a);
+    loadReadHtml('map').then((h) => { a.innerHTML = h; }).catch(() => {});
+  }
   const mode = MODES.find((m) => m.id === parts[0])?.id ?? 'voltage';
   return mountGridMap(root.querySelector('.map-mount') as HTMLElement, {
     mode, n: NS.includes(+parts[1]) ? +parts[1] : 100,
