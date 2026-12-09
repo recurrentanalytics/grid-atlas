@@ -172,7 +172,7 @@
   title: Power System Analysis and Design, 6th edition
   publisher: Cengage Learning, Boston
   status: to-check
-  supports: "Ideal transformer relations; three-phase power; conductor resistance and I squared R losses; resistivity of copper and temperature dependence of resistance; sinusoidal steady state, RMS values, phasors, reactance and impedance; active, reactive and apparent power and instantaneous power; voltage drop approximation; surge impedance loading; balanced three-phase systems, neutral current and symmetrical components; per-unit system; AC and DC power flow."
+  supports: "Ideal transformer relations; three-phase power; conductor resistance and I squared R losses; resistivity of copper and temperature dependence of resistance; sinusoidal steady state, RMS values, phasors, reactance and impedance; active, reactive and apparent power and instantaneous power; voltage drop approximation; surge impedance loading; balanced three-phase systems, neutral current and symmetrical components; per-unit system; AC and DC power flow.; power transfer over a lossless line P = V1 V2 sin(delta) / X, largest at an angle of 90 degrees; line loadability of long lines limited by voltage and stability rather than by thermal rating; reactive power consumed by series reactance I squared X and produced by shunt capacitance V squared B; surge impedance Zc = sqrt(L/C)."
 
 - id: kundur1994
   type: book
@@ -371,7 +371,7 @@
   url: https://github.com/PyPSA/PyPSA/blob/master/pypsa/data/standard_types/line_types.csv
   accessed: 2026-12-08
   status: checked
-  supports: "Type Al/St 240/40 4-bundle 380.0: resistance 0.03 ohm/km, reactance 0.246 ohm/km, thermal current limit i_nom 2.58 kA, taken from Oeding and Oswald.; i_nom of Al/St 240/40 2-bundle 220.0: 1.29 kA; 3-bundle 300.0: 1.935 kA; Al/St 560/50 4-bundle 750.0: 4.16 kA."
+  supports: "Type Al/St 240/40 4-bundle 380.0: resistance 0.03 ohm/km, reactance 0.246 ohm/km, thermal current limit i_nom 2.58 kA, taken from Oeding and Oswald.; capacitance c_per_length of the 380 kV type 13.8 nF/km at 50 Hz; i_nom of Al/St 240/40 2-bundle 220.0: 1.29 kA; 3-bundle 300.0: 1.935 kA; Al/St 560/50 4-bundle 750.0: 4.16 kA."
 
 - id: pypsa-optvars
   type: code
@@ -1366,3 +1366,22 @@
   status: excerpt
   supports: "Day-ahead price peaked at 936 EUR/MWh for the hour 17:00 to 18:00 on 12 December 2024; of 1,464 delivery hours examined, 35 exceeded 300 EUR/MWh, 34 of them on 5 to 7 November and 11 and 12 December 2024; the 2024 average was about 79 EUR/MWh; available lignite and hard coal plants were fully used in the expensive hours; about 3.4 GW of market capacity remained in the most expensive hour; no evidence of anti-competitive behaviour. Seen in search excerpts and SMARD."
 
+- id: entsoe-pst
+  type: web
+  authors: ENTSO-E
+  year: 2024
+  title: "Technopedia: Phase Shifting Transformer (PST)"
+  publisher: ENTSO-E
+  url: https://entsoe.eu/Technopedia/techsheets/phase-shifting-transformers
+  status: excerpt
+  supports: "A phase shifting transformer adds an angle between its two sides and so controls the active power flow on its line. Strongly increased wind capacity in northern Germany stressed the Polish and Czech transmission systems through loop flows; installations listed include four PSTs at Mikulowa (PL) and PSTs at Vierraden (DE). Confirmed from search excerpts."
+
+- id: acer-70pct
+  type: report
+  authors: ACER
+  year: 2024
+  title: "Opinion 02/2024 on minimum cross-zonal capacity requirements, and Recommendation 01/2019 on the 70 % minimum margin"
+  publisher: European Union Agency for the Cooperation of Energy Regulators
+  url: https://www.acer.europa.eu/sites/default/files/documents/Official_documents/Acts_of_the_Agency/Opinions/Opinions/ACER_Opinion_02-2024_minimum_cross-zonal_capacity_requirements.pdf
+  status: excerpt
+  supports: "Under Article 16(8) of Regulation (EU) 2019/943, applicable since 1 January 2020, TSOs must make at least 70 % of the capacity of critical network elements, considering contingencies, available for cross-zonal trade; the minimum is meant to limit the effect of loop flows and internal congestion on cross-zonal trade; loop flows are internal trades in one zone that create flows through another; action plans and derogations allow a gradual path, with the target due by the end of 2025; ACER monitoring finds most member states still far from it. Confirmed from search excerpts of ACER documents."

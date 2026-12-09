@@ -20,9 +20,12 @@ const getDepth = (): Depth => { const d = store.get(DEPTH_KEY); return d === 'st
 /** The reading order: the whole story, then chapters 0 to 13. */
 export const READ_ORDER = ['story', ...Array.from({ length: 14 }, (_, i) => `ch${String(i).padStart(2, '0')}`)];
 /** Case studies, in their own order. */
-export const CASE_ORDER = () => Object.keys(content.reads).filter((k) => k.startsWith('case-')).sort((a, b) => content.reads[a].meta!.order - content.reads[b].meta!.order);
+const seriesOrder = (prefix: string) => Object.keys(content.reads).filter((k) => k.startsWith(prefix)).sort((a, b) => content.reads[a].meta!.order - content.reads[b].meta!.order);
+export const CASE_ORDER = () => seriesOrder('case-');
+/** Deep dives: one hard idea per text, in their own order. */
+export const DEEP_ORDER = () => seriesOrder('deep-');
 export const readHref = (key: string, anchor?: string) => {
-  const base = key === 'story' ? '#/story' : key === 'geography' ? '#/geography' : key.startsWith('case-') ? `#/case/${key.slice(5)}` : key === 'ch00' ? '#/ch/0' : `#/ch/${+key.slice(2)}/read`;
+  const base = key === 'story' ? '#/story' : key === 'geography' ? '#/geography' : key.startsWith('case-') ? `#/case/${key.slice(5)}` : key.startsWith('deep-') ? `#/deep/${key.slice(5)}` : key === 'ch00' ? '#/ch/0' : `#/ch/${+key.slice(2)}/read`;
   return anchor ? `${base}/${anchor}` : base;
 };
 export const readTitle = (key: string) => content.reads[key]?.title ?? '';
@@ -40,12 +43,13 @@ export function renderReading(root: HTMLElement, key: string, parts: string[]) {
   if (!r) { root.innerHTML = '<p class="loading">This reading text is not written yet.</p>'; return {}; }
   const isCase = key.startsWith('case-');
   const isGeo = key === 'geography';
+  const isDeep = key.startsWith('deep-');
   const n = /^ch\d\d$/.test(key) ? +key.slice(2) : null;
-  const order = isCase ? CASE_ORDER() : READ_ORDER;
+  const order = isCase ? CASE_ORDER() : isDeep ? DEEP_ORDER() : READ_ORDER;
   const idx = order.indexOf(key);
   const prev = idx < 0 ? undefined : order[idx - 1], next = idx < 0 ? undefined : order[idx + 1];
-  const kicker = key === 'story' ? 'Overview' : isGeo ? 'Map companion' : isCase ? `Case study · ${r.meta!.when}` : `Chapter ${n}`;
-  const caseHead = isCase ? `<div class="case-meta"><span>${r.meta!.where}</span><span class="case-kind">${r.meta!.kind}</span><span class="case-chs">Chapters involved: ${r.meta!.chapters.map((c) => `<a href="${readHref(`ch${String(c).padStart(2, '0')}`)}">${c}</a>`).join(' ')}</span></div>` : '';
+  const kicker = key === 'story' ? 'Overview' : isGeo ? 'Map companion' : isDeep ? `Deep dive ${order.indexOf(key) + 1} · ${r.meta!.kind}` : isCase ? `Case study · ${r.meta!.when}` : `Chapter ${n}`;
+  const caseHead = isDeep ? `<div class="case-meta"><span class="case-chs">Builds on chapters: ${r.meta!.chapters.map((c) => `<a href="${readHref(`ch${String(c).padStart(2, '0')}`)}">${c}</a>`).join(' ')}</span></div>` : isCase ? `<div class="case-meta"><span>${r.meta!.where}</span><span class="case-kind">${r.meta!.kind}</span><span class="case-chs">Chapters involved: ${r.meta!.chapters.map((c) => `<a href="${readHref(`ch${String(c).padStart(2, '0')}`)}">${c}</a>`).join(' ')}</span></div>` : '';
   store.set(LAST_KEY, key);
 
   root.innerHTML = `
@@ -69,7 +73,7 @@ export function renderReading(root: HTMLElement, key: string, parts: string[]) {
         ${r.further.length ? `<h2 id="r-read-further" tabindex="-1">Read further</h2><ul class="further">${r.further.map((f) => { const s = sourceById.get(f.src)!; return `<li><div class="further-ref"><a href="#/sources/${s.id}">[${s.n}]</a> ${formatSource(s)}${s.url ? ` <a class="ext" href="${s.url}" target="_blank" rel="noopener">link</a>` : ''}</div><div class="further-note">${f.note}</div></li>`; }).join('')}</ul>` : ''}
         <nav class="read-next" aria-label="Reading order">
           ${prev ? `<a class="btn" href="${readHref(prev)}">&#8592; ${readTitle(prev)}</a>` : '<span></span>'}
-          ${next ? `<a class="btn primary" href="${readHref(next)}">${readTitle(next)} &#8594;</a>` : isCase ? '<a class="btn" href="#/cases">All case studies</a>' : isGeo ? '<a class="btn" href="#/map">Open the full map</a>' : '<a class="btn" href="#/">Back to the atlas</a>'}
+          ${next ? `<a class="btn primary" href="${readHref(next)}">${readTitle(next)} &#8594;</a>` : isCase ? '<a class="btn" href="#/cases">All case studies</a>' : isGeo ? '<a class="btn" href="#/map">Open the full map</a>' : isDeep ? '<a class="btn" href="#/deep">All deep dives</a>' : '<a class="btn" href="#/">Back to the atlas</a>'}
         </nav>
       </article>
     </div>`;

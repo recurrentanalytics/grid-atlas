@@ -368,7 +368,7 @@ for (const file of fs.existsSync(READ_DIR) ? fs.readdirSync(READ_DIR).filter((f)
     title: front.title, subtitle: front.subtitle || '',
     needs: (front.needs || []).map((x, i) => compile(`${where}.needs[${i}]`, x, { inline: true })),
     html: html.join('\n'), toc, minutes: Math.max(1, Math.round(words / 200)), further,
-    ...(key.startsWith('case-') ? { meta: { when: front.when || '', where: front.where || '', kind: front.kind || '', order: front.order ?? 99, chapters: front.chapters || [], hook: compile(`${where}.hook`, front.hook || '', { inline: true }) } } : {}),
+    ...(key.startsWith('case-') || key.startsWith('deep-') ? { meta: { when: front.when || '', where: front.where || '', kind: front.kind || '', order: front.order ?? 99, chapters: front.chapters || [], hook: compile(`${where}.hook`, front.hook || '', { inline: true }) } } : {}),
   };
 }
 

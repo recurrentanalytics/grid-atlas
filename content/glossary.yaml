@@ -683,6 +683,18 @@
   short: A state in which the market's dispatch would load a line beyond its limit.
   see: [redispatch, n-1]
 
+- id: loop-flow
+  en: Loop flow
+  de: Ringfluss
+  short: Power that a trade or dispatch inside one zone sends through a neighbouring zone, because power follows every parallel path in proportion to its admittance.
+  see: [kirchhoff-laws, phase-shifter, bidding-zone]
+
+- id: phase-shifter
+  en: Phase shifting transformer
+  de: Phasenschiebertransformator (Querregler)
+  short: A transformer that adds an angle between its two sides, pushing power onto or off its line; one of the few ways to steer where power flows in an AC mesh.
+  see: [loop-flow, phase-angle]
+
 - id: redispatch
   en: Redispatch
   de: Redispatch

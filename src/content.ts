@@ -120,15 +120,16 @@ export function describeLocation(where: string): { label: string; href: string }
   if (q) return { label: `Ch. ${+q[1]}, check question ${+q[2] + 1}`, href: `#/ch/${+q[1]}/check` };
   const intro = where.match(/^ch(0[2-9]|1\d)\./);
   if (intro) return { label: `Ch. ${+intro[1]}, introduction`, href: `#/ch/${+intro[1]}` };
-  const rd = where.match(/^read\/(ch(\d\d)|story|map|geography|case-[\w-]+)(?:#([\w-]+))?/);
+  const rd = where.match(/^read\/(ch(\d\d)|story|map|geography|case-[\w-]+|deep-[\w-]+)(?:#([\w-]+))?/);
   if (rd) {
     const r = content.reads[rd[1]];
     const sec = rd[3] && rd[3] !== 'start' && rd[3] !== 'further' ? r?.toc.find((t) => t.id === rd[3]) : null;
     const isCase = rd[1].startsWith('case-');
     const isMap = rd[1] === 'map';
+    const isDeep = rd[1].startsWith('deep-');
     const isGeo = rd[1] === 'geography';
-    const base = isMap ? '#/map' : isGeo ? '#/geography' : rd[1] === 'story' ? '#/story' : isCase ? `#/case/${rd[1].slice(5)}` : `#/ch/${+rd[2]}/read`;
-    const name = isMap ? 'Map' : isGeo ? 'Geography of the grid' : rd[1] === 'story' ? 'The whole story' : isCase ? `Case: ${r?.title}` : `Ch. ${+rd[2]}, reading`;
+    const base = isMap ? '#/map' : isGeo ? '#/geography' : rd[1] === 'story' ? '#/story' : isCase ? `#/case/${rd[1].slice(5)}` : isDeep ? `#/deep/${rd[1].slice(5)}` : `#/ch/${+rd[2]}/read`;
+    const name = isMap ? 'Map' : isGeo ? 'Geography of the grid' : rd[1] === 'story' ? 'The whole story' : isCase ? `Case: ${r?.title}` : isDeep ? `Deep dive: ${r?.title}` : `Ch. ${+rd[2]}, reading`;
     return { label: `${name}${sec ? `: ${sec.title.replace(/<[^>]+>/g, '')}` : rd[3] === 'further' ? ': read further' : ''}`, href: sec && !isMap ? `${base}/${sec.id}` : base };
   }
   const g = where.match(/^glossary\/([\w-]+)/);
