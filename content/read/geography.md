@@ -58,6 +58,14 @@ The grid development plan answers with direct current. Of the German projects Py
 
 ::map germany-cut | The cut across Germany: today's circuits crossing it (yellow) and the planned HVDC links (purple).
 
+:::steps From a sum of ratings to a transfer, by hand
+1. The circuits crossing the parallel add up to about 64,000 MVA of thermal rating [@derived].
+2. Leave room for the loss of any one element: PyPSA-Eur's blanket margin of 70 % gives about 45,000 MVA [@pypsaeur-config] [@derived].
+3. Power does not share itself evenly over the circuits. In the triangle of the [deep dive on loop flows](#/deep/loopflows), uneven sharing cost a quarter of the capacity on paper [@derived]. If the same happened here [@assume], about 34,000 MW would remain [@derived].
+4. The planned direct current links add 20 GW [@pypsaeur-nep] [@derived], and because their flow is set rather than shared, they can run close to full [@brown2018pypsa]. One of them can still fail, so a secure plan must survive the loss of a 2 GW link as well [@pypsaeur-nep].
+5. The steps are rough and the third one is an assumption, not a measurement. The point is the order of magnitude: the corridor carries far less than its thermal sum, and the direct current links add a large share of what it can really move.
+:::
+
 :::model A cut in a model
 In a clustered PyPSA-Eur network, the circuits crossing this parallel are merged into a handful of connections between clusters, each with the summed rating. Congestion on the north to south axis shows up in the model as a price difference between northern and southern buses. With one price zone for Germany in reality, the same congestion appears instead as redispatch cost (chapter 8).
 :::
@@ -89,6 +97,8 @@ In a PyPSA network, a line with two circuits is usually one row in the line tabl
 :::connects Connects to
 - **[The Münsterland case](#/case/muensterland)** tells the ice storm step by step.
 - **[The Iberian case](#/case/iberia2025)** shows what a thin border means on the day it matters.
-- **[Chapter 6](#/ch/6/read)** explains N-1 and what limits a line.
+- **[Chapter 6](#/ch/6/read)** explains what limits a line, and **[chapter 8](#/ch/8/read)** the N-1 rule.
 - **[Chapter 11](#/ch/11/read)** reads the line table that a cut or a failed route changes.
+- **[Power takes every path](#/deep/loopflows)** explains why a corridor of many circuits carries less than their sum.
+- **[The night Europe split in three](#/case/split2006)** began with one route taken out in the north of Germany.
 :::

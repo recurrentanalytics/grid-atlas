@@ -43,6 +43,16 @@ That gives the bond between machines. Suppose a rotor slips back a little. Its a
 
 The grid acts as a spring between the rotors. A heavy rotor on a spring overshoots and swings back, and real generators do exactly this after a disturbance: they swing against each other, the oscillation dying away as damping removes its energy. Large groups of machines in different regions can swing against each other too. These are the inter-area oscillations that operators watch on the continental grid.
 
+:::engineer How fast does the spring swing?
+For one machine against a strong grid, the swing equation in per unit reads [@kundur1994]
+
+$$\frac{2H}{\omega_s}\,\frac{\mathrm{d}^2\delta}{\mathrm{d}t^2} = P_m - P_\text{max}\sin\delta$$
+
+For small swings around an operating angle $\delta_0$, the right-hand side behaves like a spring with stiffness $K = P_\text{max}\cos\delta_0$, the synchronising coefficient, and the rotor oscillates with natural angular frequency $\omega_n = \sqrt{\omega_s K / 2H}$ [@kundur1994].
+
+Take *H* = 5 s and *K* = 1.5 per unit [@assume], with $\omega_s$ = 2π × 50 ≈ 314 rad/s [@derived]. Then $\omega_n$ ≈ 6.9 rad/s, a swing of about 1.1 Hz, one cycle in a little under a second [@derived]. A heavier rotor (larger *H*) swings more slowly; a stiffer connection (larger *K*) faster. Whole regions, with far more inertia behind a weaker link, swing against each other more slowly still, which is what makes inter-area oscillations slow and hard to damp.
+:::
+
 :::confusion Four wrong pictures
 - **"Synchronous means every rotor turns at the same speed in revolutions per minute."** Not quite. A two-pole machine at 50 Hz turns at 3,000 rpm and a hydro machine with many poles far slower; they share the same electrical frequency, not the same mechanical speed [@kundur1994].
 - **"Power flows from high voltage to low voltage."** On transmission lines, active power follows the angle, not the voltage magnitude. Differences in magnitude move reactive power, as the first deep dive showed [@kundur1994].

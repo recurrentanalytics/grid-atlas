@@ -108,6 +108,31 @@ Every chapter of the atlas ends with a box like this one, and together they form
 None of this makes the model wrong. It makes it a tool for one question, the cheapest system that meets demand, and it means that every other question needs another tool, or care.
 :::
 
+## Part five: four ideas underneath everything
+
+Read the four parts again and four ideas keep returning. They are the hardest parts of the subject, and each has a long text of its own.
+
+**Power flows by angle, and voltage is held by reactive power.** On a transmission line, active power moves from where the voltage wave is ahead to where it lags, and the size of the voltage is set by reactive power, made and absorbed close to where it is needed. That split explains why frequency is the same across a continent while voltage is a local problem. The deep dives on [staying in step](#/deep/synchronism) and on [reactive power](#/deep/reactive) build each half.
+
+**Power takes every path.** No one can send electricity down a chosen line. It spreads over every parallel path in proportion to how easy each is, so a network can carry less than the sum of its lines, and a trade in one country loads lines in another. [Power takes every path](#/deep/loopflows) works this out by hand.
+
+**Every rule has a price.** An optimisation that finds the cheapest system also finds, for every rule it obeys, how much that rule costs at the margin. Those numbers are the prices of a market, the value of a line, the cost of a carbon cap. [What a constraint is worth](#/deep/shadowprices) shows where they come from.
+
+**Failures are correlated.** A grid is designed to survive the loss of any one thing. It fails when many things fail for the same reason: one storm, one cold wave, one still week, one cascade. That is the thread through the six [case studies](#/cases), and the reason why a hazard model and a grid model belong together.
+
+## Part six: when it fails
+
+The case studies are the story told backwards: each starts with a failure and follows it to the chapters that explain it.
+
+- **A switching action in northern Germany** split the continental grid into three islands in 2006, because a line was taken out without checking what the rest could carry [@ucte2006]. [The case](#/case/split2006) is chapter 3, chapter 7 and chapter 8 at work.
+- **A cascade of overvoltage** took down Spain and Portugal in 2025, on a mild, sunny day, because not enough of the system was holding the voltage [@entsoe-iberia2026]. [The case](#/case/iberia2025) is chapter 2 and the deep dive on reactive power at work.
+- **Wet snow on old steel** brought down more than 80 pylons in the Münsterland in 2005 [@tagesspiegel2005]. [The case](#/case/muensterland) is chapter 6 and the bottom of chapter 1's path.
+- **A compact typhoon** broke about 2,000 distribution poles in Chiba in 2019, and that, not the two fallen towers, kept people dark for weeks [@tepco-faxai2019]. [The case](#/case/faxai2019) is chapter 13's radial grid under a storm.
+- **A cold wave** took out almost half of Texas's generating capacity at once in 2021 [@spglobal-ercot2021], an event that models with independent outages call impossible. [The case](#/case/uri2021) is chapter 12's adequacy, broken by correlation.
+- **A still, dark week** pushed German prices to 936 €/MWh in December 2024 [@bnetza-peaks2025], and nothing broke at all. [The case](#/case/dunkelflaute2024) is chapter 9 and chapter 10 doing what they were designed to do.
+
+And the [map](#/map) with its [geography](#/geography) puts all of this onto the real European grid: where the corridors are, where a peninsula hangs on a few lines, and where a single route carries a whole coast.
+
 ## How to read the atlas
 
 There are several good paths through the chapters.
@@ -116,6 +141,8 @@ There are several good paths through the chapters.
 
 **The modeller's path.** If your goal is to read and build PyPSA-Eur models well, read chapter 0, chapter 2 and chapter 9, then chapter 11; then go back to chapter 6, chapter 8 and chapter 10 for what the model approximates.
 
-**The climate-risk path.** If your goal is to understand how hazards turn into outages, read chapter 1, chapter 5 and chapter 6 for the assets, then chapter 3 and chapter 8 for what happens after damage, and chapter 12 for how the system's normal margins are measured.
+**The climate-risk path.** If your goal is to understand how hazards turn into outages, read chapter 1, chapter 5 and chapter 6 for the assets, then chapter 3 and chapter 8 for what happens after damage, and chapter 12 for how the system's normal margins are measured. Then read the case studies, and the geography of the grid for where the weak points are.
+
+**The understanding path.** If a chapter left you with the feeling that you can use an idea but not explain it, read the deep dive on it. Each one comes at a single idea from several sides: a puzzle, an analogy and where it breaks, a calculation by hand, the usual wrong pictures, a real event, and what a model sees.
 
 In every chapter, the **Read** tab is the long text with explorers embedded where they help, and the **Explorer** tab is the full interactive tool. Use the depth control to hide the deeper boxes on a first reading and switch them on on a second. Every number has a source, and every term in the glossary has its German name, so you can follow the German literature when you need to.

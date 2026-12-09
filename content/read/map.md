@@ -26,7 +26,7 @@ Every chapter so far used small examples: three buses, one line, one feeder. The
 
 In the voltage view, orange lines run at 380 to 400 kV, green at 220 to 330 kV, and grey lines below 220 kV; the few pink lines in the east run at 500 kV or more [@gridkit-pypsaeur]. In this data, about 148,000 km of line run at 380 kV and above, and about 157,000 km at 220 to 330 kV [@derived]. Lines below 220 kV appear only where the ENTSO-E map shows them; the 110 kV networks that carry most regional power are missing almost entirely [@gridkit-pypsaeur]. PyPSA-Eur models lines from 220 kV up, plus all direct current links [@pypsaeur-docs].
 
-Look at Germany and France. The 380 kV network forms a mesh: rings and parallel paths, so that a single lost line does not cut anyone off. That is the N-1 principle of chapter 6 made visible. The purple lines are HVDC links. Most cross the sea, because a cable under water cannot carry alternating current over long distances.
+Look at Germany and France. The 380 kV network forms a mesh: rings and parallel paths, so that a single lost line does not cut anyone off. That is the N-1 principle of chapter 8 made visible. The purple lines are HVDC links. Most cross the sea, because a cable under water cannot carry alternating current over long distances.
 
 :::connects Connects to
 [Chapter 6](#/ch/6/read/what-limits-the-current) explains why a 380 kV line carries about three and a half times the current times voltage of a 220 kV line, with its four-conductor bundle against two. [Chapter 10](#/ch/10/read/why-build-hvdc) explains why the new long north to south lines in Germany are HVDC.
@@ -61,10 +61,24 @@ A finer clustering keeps more lines, but it also needs more data that does not e
 Congestion that happens inside a cluster disappears from the prices: every node in a cluster gets the same price, so the model underestimates redispatch and the value of lines inside regions. If you study a hazard such as a storm that cuts specific lines, cluster finely around the area you care about, or keep the lines you will fail as their own branches. The rating PyPSA-Eur gives each line follows from its voltage and the number of circuits: for a 380 kV circuit, about 1,700 MVA from the standard line type [@pypsa-linetypes] [@derived], of which only 70 % may be used, to leave room for N-1 [@pypsaeur-config].
 :::
 
+:::steps What a copper plate hides, by hand
+1. Take the triangle of the [deep dive on loop flows](#/deep/loopflows): three buses, three equal lines of 150 MW each [@assume]. The real network can move 225 MW from one corner to another, because power splits two thirds to one third [@derived].
+2. Merge two of its buses into one cluster [@assume]. The line between them vanishes; the other two lines now run in parallel between the cluster and the third bus.
+3. In the clustered model, the two parallel lines carry up to 300 MW together [@derived].
+4. The clustered model therefore believes the network can move a third more than it really can [@derived]. The limit that bound in reality sat on a line that is now inside a cluster.
+5. A finer clustering keeps more of these lines, but whatever lies inside a cluster is gone, and with it every limit that would have bound there.
+:::
+
 ## Planned lines
 
 The last view shows German projects from the grid development plan, as PyPSA-Eur includes them [@pypsaeur-nep]. They are drawn as straight lines between their end points, not along a route. The long purple ones are the HVDC corridors from the north to the south, the yellow dashed ones are AC reinforcements. Chapter 12 explains how a project gets onto this list and how long it takes to build.
 
 :::history Where this data came from
 ENTSO-E publishes its grid map for viewing, not as a data set. GridKit, a tool written for the PyPSA project, extracted the lines and stations from the map and joined them into a connected network [@gridkit-pypsaeur]. For years this extract was the standard base network of PyPSA-Eur. Newer versions build their network from OpenStreetMap instead [@xiong2024osm], which follows the real routes more closely. This map uses the older extract because it is small, complete for Europe, and has a clean voltage and circuit count for every line.
+:::
+
+:::connects Where to go from here
+- **[The geography of the grid](#/geography)** reads this map with questions: how dense the grid is in each country, how thin the borders are, how many circuits cross Germany from north to south, and where single routes carry whole regions. Its guided tours open this map at the right place.
+- **[Power takes every path](#/deep/loopflows)** explains why the lines on this map share every transfer between them.
+- **[The case studies](#/cases)** put real events onto places on this map: the Ems crossing in northern Germany, the Pyrenees, the Münsterland's regional lines that the map does not show.
 :::

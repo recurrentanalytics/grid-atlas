@@ -70,6 +70,13 @@ The deal between C and B, which has nothing to do with A, has taken 45 MW of A's
 The fractions above, two thirds and one third, are power transfer distribution factors: the share of a transfer from one bus to another that appears on a given line. In the linear power flow they depend only on the network's reactances and topology, not on how much is sent, so they can be computed once and used for every trade [@glover2017]. A line's flow is then a sum over all injections, each times its factor. Every European flow-based market calculation and every redispatch study rests on tables of these numbers.
 :::
 
+:::confusion Four wrong pictures
+- **"Power takes the shortest path."** It takes every path. The shortest, in the sense of the lowest reactance, takes the largest share, but never all of it.
+- **"The contract decides where the power goes."** Contracts decide who pays whom. Injections and withdrawals decide the flows, through the network's reactances, whoever has signed with whom.
+- **"A new line always adds capacity."** Usually it does. But a new line changes how every transfer splits, and it can draw more flow towards a line that was already the first to fill. In meshed networks, adding a branch can in rare cases lower the transfer capacity, which is why planners check every new line against the whole network rather than on its own.
+- **"A DC link is just a bigger line."** It is a different kind of thing: its flow is set by its controls, not shared by physics. That is why it can relieve a congested AC corridor directly, and why chapter 10 treats it separately.
+:::
+
 ## Steering power: the phase shifter
 
 Is there no valve at all? There is one kind. A [[phase-shifter|phase shifting transformer]] adds an angle between its two sides [@entsoe-pst]. Since flow follows angle, the extra angle pushes power along its line or holds it back, as if the line were longer or shorter. It does not create capacity; it makes a circulating flow around the loop, which is added to the natural flows.

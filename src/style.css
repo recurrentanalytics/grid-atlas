@@ -803,7 +803,7 @@ svg.xs { display: block; flex: none; user-select: none; }
 .further li { margin: 0 0 14px; padding-left: 14px; border-left: 2px solid var(--line); }
 .further-ref { font-size: 0.9rem; }
 .further-ref a { text-decoration: underline; text-underline-offset: 2px; }
-.read-article :is(p, li) > a[href^="#/ch"], .read-article :is(p, li) > a[href^="#/story"], .read-article :is(p, li) > a[href^="#/map"], .read-article :is(p, li) > strong > a[href^="#/map"], .read-article :is(p, li) > a[href^="#/geography"], .read-article :is(p, li) > a[href^="#/case"], .read-article :is(p, li) > strong > a[href^="#/case"], .read-article :is(p, li) > strong > a[href^="#/geography"] { text-decoration: underline; text-underline-offset: 2px; }
+.read-article :is(p, li, td) a[href^="#/"]:not([href^="#/glossary"]):not([href^="#/sources"]) { text-decoration: underline; text-underline-offset: 2px; }
 .further-note { font-size: 0.95rem; color: #c4d0de; margin-top: 2px; }
 .read-next { display: flex; justify-content: space-between; gap: 12px; margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--line); flex-wrap: wrap; }
 
