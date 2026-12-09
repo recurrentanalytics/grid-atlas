@@ -27,7 +27,7 @@ function route() {
   const reading = isCh && (n === 0 || parts[2] === 'read');
   // a chapter's reading text is its own view; the explorer, journey and check tabs share another
   const key = reading ? `read${n}` : isCh ? `ch${n}` : parts[0] || 'home';
-  const nav = isCh ? `ch${n}` : key === 'case' ? 'cases' : ['glossary', 'sources', 'about', 'story', 'cases', 'map', 'concepts'].includes(key) ? key : 'home';
+  const nav = isCh ? `ch${n}` : key === 'case' ? 'cases' : key === 'geography' ? 'map' : ['glossary', 'sources', 'about', 'story', 'cases', 'map', 'concepts', 'geography'].includes(key) ? key : 'home';
   document.querySelectorAll<HTMLAnchorElement>('#mainnav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === nav));
 
   const sub = reading ? parts.slice(n === 0 ? 2 : 3) : isCh ? parts.slice(2) : key === 'case' ? parts.slice(2) : parts.slice(1);
@@ -43,6 +43,7 @@ function route() {
   else if (key === 'story') handle = renderReading(view, 'story', sub);
   else if (key === 'case') handle = renderReading(view, `case-${parts[1]}`, sub);
   else if (key === 'cases') renderCases(view);
+  else if (key === 'geography') handle = renderReading(view, 'geography', sub);
   else if (key === 'concepts') handle = renderConcepts(view, parts[1]);
   else if (key === 'map') {
     let inner: ViewHandle | null = null, gone = false;

@@ -1,0 +1,43 @@
+# Map tours: the map opened on one view, with a set of lines highlighted.
+# view: [longitude, latitude, width of the view in km]
+# focus: border:<A-B,...> | cut:<latitude> (circuits in Germany crossing it) | bridges[:<min stations cut off>] | double
+- id: europe
+  mode: voltage
+  view: [10, 50, 3600]
+- id: areas
+  mode: areas
+  view: [12, 54, 3800]
+- id: clusters
+  mode: clusters
+  n: 100
+  view: [10, 50, 3600]
+- id: pyrenees
+  mode: voltage
+  view: [-2, 41.5, 1250]
+  focus: border:ES-FR,ES-PT
+  label: lines across the Pyrenees and between Spain and Portugal
+- id: alps
+  mode: voltage
+  view: [10, 46.3, 900]
+  focus: border:FR-IT,CH-IT,AT-IT,IT-SI
+  label: lines across the Alps into Italy
+- id: germany-cut
+  mode: nep
+  view: [10.3, 51, 950]
+  focus: cut:51
+  label: circuits crossing 51 degrees north in Germany
+- id: weak-points
+  mode: voltage
+  view: [8, 50, 2000]
+  focus: bridges
+  label: lines that are the only connection to something
+- id: belgian-coast
+  mode: voltage
+  view: [3.4, 51.15, 160]
+  focus: bridges
+  label: lines that are the only connection to something
+- id: shared-towers
+  mode: voltage
+  view: [8, 51, 900]
+  focus: double
+  label: routes with two or more circuits

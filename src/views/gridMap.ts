@@ -6,7 +6,7 @@
 import gridUrl from '../data/gridmap.json?url';
 import { content, loadReadHtml } from '../content';
 
-type Mode = 'voltage' | 'areas' | 'clusters' | 'nep';
+export type Mode = 'voltage' | 'areas' | 'clusters' | 'nep';
 const MODES: { id: Mode; label: string }[] = [
   { id: 'voltage', label: 'Voltage' },
   { id: 'areas', label: 'Synchronous areas' },
@@ -18,14 +18,14 @@ const NS = [50, 100, 200, 400];
 interface Raw {
   meta: { q: number; areas: string[]; countries: string[]; km: Record<string, number>; nLines: number; nSub: number };
   buses: [number, number, number, number, number, number, string][];
-  lines: [number, number, number, number, number, number, number[]][];
+  lines: [number, number, number, number, number, number, number[], number][];
   links: [number, number, number, number, string, number[]][];
   clusters: Record<string, { centres: [number, number, string, number][]; busmap: number[]; insideKm: number; scopeKm: number }>;
   nep: { id: string; kind: 'AC' | 'DC'; a: string; b: string; year: number | null; status: string; v: number | null; p: number[] }[];
   land: number[][];
   iNom: Record<string, number>;
 }
-interface Line { b0: number; b1: number; v: number; n: number; km: number; ug: boolean; uc: boolean; xy: Float32Array; box: [number, number, number, number] }
+interface Line { b0: number; b1: number; v: number; n: number; km: number; ug: boolean; uc: boolean; cut: number; xy: Float32Array; box: [number, number, number, number] }
 interface Data {
   raw: Raw; land: Float32Array[]; lines: Line[]; links: Line[];
   bx: Float32Array; by: Float32Array;
@@ -52,8 +52,8 @@ function load(): Promise<Data> {
       for (let i = 0; i < xy.length; i += 2) { x0 = Math.min(x0, xy[i]); x1 = Math.max(x1, xy[i]); y0 = Math.min(y0, xy[i + 1]); y1 = Math.max(y1, xy[i + 1]); }
       return [x0, y0, x1, y1];
     };
-    const lines = raw.lines.map(([b0, b1, v, n, km, f, g]) => { const xy = dec(g); return { b0, b1, v, n, km, ug: !!(f & 1), uc: !!(f & 2), xy, box: box(xy) }; });
-    const links = raw.links.map(([b0, b1, km, uc, , g]) => { const xy = dec(g); return { b0, b1, v: 0, n: 1, km, ug: false, uc: !!uc, xy, box: box(xy) }; });
+    const lines = raw.lines.map(([b0, b1, v, n, km, f, g, cut]) => { const xy = dec(g); return { b0, b1, v, n, km, ug: !!(f & 1), uc: !!(f & 2), cut: cut ?? 0, xy, box: box(xy) }; });
+    const links = raw.links.map(([b0, b1, km, uc, , g]) => { const xy = dec(g); return { b0, b1, v: 0, n: 1, km, ug: false, uc: !!uc, cut: 0, xy, box: box(xy) }; });
     return {
       raw, land: raw.land.map(dec), lines, links,
       bx: Float32Array.from(raw.buses, (b) => b[0] / q), by: Float32Array.from(raw.buses, (b) => b[1] / q),
@@ -69,30 +69,64 @@ function rating(raw: Raw, v: number, n: number) {
 }
 const fmt = (x: number, d = 0) => x.toLocaleString('en-GB', { maximumFractionDigits: d, minimumFractionDigits: d });
 
+export interface Tour { id: string; mode: Mode; n?: number; view: [number, number, number]; focus?: string; label?: string }
+const tours = () => (content.mapTours ?? []) as Tour[];
+export const tourById = (id: string) => tours().find((t) => t.id === id);
+
+/** Forward Lambert azimuthal equal-area projection, centred on 10E 52N, as in scripts/build-gridmap.py. */
+function project(lon: number, lat: number): [number, number] {
+  const R = 6371, l0 = (10 * Math.PI) / 180, p0 = (52 * Math.PI) / 180, l = (lon * Math.PI) / 180, p = (lat * Math.PI) / 180;
+  const k = Math.sqrt(2 / (1 + Math.sin(p0) * Math.sin(p) + Math.cos(p0) * Math.cos(p) * Math.cos(l - l0)));
+  return [R * k * Math.cos(p) * Math.sin(l - l0), R * k * (Math.cos(p0) * Math.sin(p) - Math.sin(p0) * Math.cos(p) * Math.cos(l - l0))];
+}
+/** Latitude of a projected point (inverse of the projection above). */
+function latitude(x: number, y: number) {
+  const R = 6371, p0 = (52 * Math.PI) / 180, rho = Math.hypot(x, y);
+  if (rho < 1e-9) return 52;
+  const c = 2 * Math.asin(rho / (2 * R));
+  return (Math.asin(Math.cos(c) * Math.sin(p0) + (y * Math.sin(c) * Math.cos(p0)) / rho) * 180) / Math.PI;
+}
+
 export function renderGridMap(root: HTMLElement, parts: string[]) {
   root.className = 'map-page';
-  let mode: Mode = (MODES.find((m) => m.id === parts[0])?.id) ?? 'voltage';
-  let N = NS.includes(+parts[1]) ? +parts[1] : 100;
   const read = content.reads['map'];
   root.innerHTML = `
-    <div class="ch-head"><div class="ch-title"><span class="ch-num">Map · the real grid</span><h1>${read?.title ?? 'The grid on a map'}</h1>${read?.subtitle ? `<p class="ch-sub">${read.subtitle}</p>` : ''}</div></div>
-    <div class="map-grid">
+    <div class="ch-head"><div class="ch-title"><span class="ch-num">Map · the real grid</span><h1>${read?.title ?? 'The grid on a map'}</h1>${read?.subtitle ? `<p class="ch-sub">${read.subtitle}</p>` : ''}</div>
+      <div class="map-head-links">${content.reads['geography'] ? '<a class="btn" href="#/geography">Read: the geography of the grid</a>' : ''}</div></div>
+    <div class="map-mount"></div>
+    ${read ? '<article class="read-article prose map-article" data-depth="model"></article>' : ''}`;
+  if (read) loadReadHtml('map').then((h) => { const a = root.querySelector('.map-article'); if (a) a.innerHTML = h; }).catch(() => {});
+  const mode = MODES.find((m) => m.id === parts[0])?.id ?? 'voltage';
+  return mountGridMap(root.querySelector('.map-mount') as HTMLElement, {
+    mode, n: NS.includes(+parts[1]) ? +parts[1] : 100,
+    onMode: (m, n) => history.replaceState(null, '', `#/map/${m}${m === 'clusters' ? `/${n}` : ''}`),
+  });
+}
+
+export interface MapOpts { mode: Mode; n?: number; tour?: Tour; onMode?: (m: Mode, n: number) => void }
+
+/** Mount the map (controls, legend, info panel and canvas) into a host element. */
+export function mountGridMap(host: HTMLElement, opts: MapOpts) {
+  let mode: Mode = opts.mode;
+  let N = opts.tour?.n ?? opts.n ?? 100;
+  const tour = opts.tour;
+  host.innerHTML = `
+    <div class="map-grid${tour ? ' embedded' : ''}">
       <aside class="map-side">
         <div class="seg map-modes" role="group" aria-label="What to show">${MODES.map((m) => `<button type="button" data-mode="${m.id}">${m.label}</button>`).join('')}</div>
         <div class="map-ncl" hidden><span>Clusters</span><div class="seg">${NS.map((n) => `<button type="button" data-n="${n}">${n}</button>`).join('')}</div></div>
+        ${tour?.focus ? `<label class="map-focus"><input type="checkbox" checked> Highlight: ${tour.label ?? 'the lines this text is about'}</label>` : ''}
         <div class="map-legend" aria-live="polite"></div>
         <div class="map-info" aria-live="polite"><p class="muted">Click a line, a substation or a cluster to read it. Drag to pan, scroll or pinch to zoom.</p></div>
       </aside>
       <div class="map-stage">
         <canvas class="map-canvas" role="img" aria-label="Map of the European transmission grid"></canvas>
-        <div class="map-zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">&#8722;</button><button type="button" data-z="eu">Europe</button><button type="button" data-z="de">Germany</button></div>
+        <div class="map-zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">&#8722;</button>${tour ? '<button type="button" data-z="tour">Back</button>' : ''}<button type="button" data-z="eu">Europe</button><button type="button" data-z="de">Germany</button></div>
         <p class="map-loading">Loading the grid&#8230;</p>
         <p class="map-credit">Grid: GridKit extract of the ENTSO-E map, March 2022, via PyPSA-Eur (CC-BY-4.0). Coastlines: Natural Earth.</p>
       </div>
-    </div>
-    ${read ? '<article class="read-article prose map-article" data-depth="model"></article>' : ''}`;
-
-  if (read) loadReadHtml('map').then((h) => { const a = root.querySelector('.map-article'); if (a) a.innerHTML = h; }).catch(() => {});
+    </div>`;
+  const root = host;
   const canvas = root.querySelector('canvas') as HTMLCanvasElement;
   const ctx = canvas.getContext('2d')!;
   const stage = root.querySelector('.map-stage') as HTMLElement;
@@ -105,12 +139,40 @@ export function renderGridMap(root: HTMLElement, parts: string[]) {
   let W = 0, H = 0, dpr = 1;
   let sel: { kind: 'line' | 'link' | 'bus' | 'cluster' | 'nep'; i: number } | null = null;
   let agg: { a: number; b: number; s: number; n: number }[] = [];
+  // tour highlight: a set of lines and links drawn bright over a dimmed map, and optionally a parallel
+  let focusOn = !!tour?.focus;
+  const fLines = new Set<number>(), fLinks = new Set<number>();
+  let fCut: number | null = null, fCol = '#ffffff', fThin = false;
+  function computeFocus() {
+    if (!data || !tour?.focus) return;
+    const raw = data.raw, C = raw.meta.countries, cOf = (b: number) => C[raw.buses[b][4]];
+    const [kind, arg] = tour.focus.split(':');
+    if (kind === 'border') {
+      const pairs = new Set(arg.split(',').flatMap((p) => { const [a, b] = p.split('-'); return [`${a}-${b}`, `${b}-${a}`]; }));
+      data.lines.forEach((l, i) => { if (!l.uc && pairs.has(`${cOf(l.b0)}-${cOf(l.b1)}`)) fLines.add(i); });
+      data.links.forEach((l, i) => { if (pairs.has(`${cOf(l.b0)}-${cOf(l.b1)}`)) fLinks.add(i); });
+    } else if (kind === 'cut') {
+      fCut = +arg; fCol = '#f0c94a';
+      data.lines.forEach((l, i) => {
+        if (l.uc || l.v < 220 || cOf(l.b0) !== 'DE' || cOf(l.b1) !== 'DE') return;
+        const a = latitude(data!.bx[l.b0], data!.by[l.b0]) - fCut!, b = latitude(data!.bx[l.b1], data!.by[l.b1]) - fCut!;
+        if (a * b < 0) fLines.add(i);
+      });
+    } else if (kind === 'bridges') {
+      const min = +(arg || 1); fCol = '#ff5d5d';
+      data.lines.forEach((l, i) => { if (!l.uc && l.v >= 220 && l.cut >= min) fLines.add(i); });
+    } else if (kind === 'double') {
+      fCol = '#f0c94a'; fThin = true;
+      data.lines.forEach((l, i) => { if (!l.uc && l.v >= 220 && l.n >= 2) fLines.add(i); });
+    }
+  }
 
   const sx = (x: number) => (x - view.cx) * view.s + W / 2;
   const sy = (y: number) => H / 2 - (y - view.cy) * view.s;
   const toData = (px: number, py: number) => [(px - W / 2) / view.s + view.cx, (H / 2 - py) / view.s + view.cy];
 
-  function fit(which: 'eu' | 'de') {
+  function fit(which: 'eu' | 'de' | 'tour') {
+    if (which === 'tour' && tour) { const [x, y] = project(tour.view[0], tour.view[1]); view.cx = x; view.cy = y; view.s = Math.min(W, H) / tour.view[2]; return; }
     if (which === 'de') { view.cx = 10; view.cy = -95; view.s = Math.min(W / 820, H / 1060); }
     else { view.cx = 250; view.cy = -150; view.s = Math.min(W / 3900, H / 3700); }
   }
@@ -121,7 +183,7 @@ export function renderGridMap(root: HTMLElement, parts: string[]) {
     W = r.width; H = r.height;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     canvas.style.width = `${W}px`; canvas.style.height = `${H}px`;
-    if (first) fit('eu');
+    if (first) fit(tour ? 'tour' : 'eu');
     draw();
   }
 
@@ -235,6 +297,27 @@ export function renderGridMap(root: HTMLElement, parts: string[]) {
         ctx.beginPath(); ctx.arc(x, y, Math.max(2.5, Math.sqrt(count[i]) * 0.9 * Math.min(1.5, 0.5 + view.s)), 0, 7); ctx.fill(); ctx.stroke();
       }
     }
+    // tour highlight
+    if (focusOn && (fLines.size || fLinks.size || fCut != null)) {
+      ctx.fillStyle = 'rgba(10, 14, 19, 0.62)'; ctx.fillRect(0, 0, W, H);
+      ctx.lineCap = 'round';
+      for (const [set, arr, isLink] of [[fLines, data.lines, false], [fLinks, data.links, true]] as const) {
+        for (const i of set) {
+          const l = arr[i]; if (!visible(l.box)) continue;
+          ctx.strokeStyle = isLink ? DC_COL : fCol === '#ffffff' ? vCol(l.v) : fCol;
+          ctx.lineWidth = fThin ? Math.max(1.4, zw * 1.2) : Math.max(2.4, zw * 2.2) + (l.n >= 2 ? 1 : 0);
+          ctx.setLineDash(isLink && l.uc ? [5, 4] : []);
+          ctx.beginPath(); path(l.xy); ctx.stroke();
+        }
+      }
+      ctx.setLineDash([]); ctx.lineCap = 'butt';
+      if (fCut != null) {
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.setLineDash([8, 6]); ctx.beginPath();
+        for (let lon = 4; lon <= 17; lon += 0.25) { const [x, y] = project(lon, fCut); if (lon === 4) ctx.moveTo(sx(x), sy(y)); else ctx.lineTo(sx(x), sy(y)); }
+        ctx.stroke(); ctx.setLineDash([]);
+        const [lx, ly] = project(4.2, fCut); ctx.fillStyle = '#ffffff'; ctx.font = '600 12px system-ui, sans-serif'; ctx.fillText(`${fCut}\u00b0 N`, sx(lx), sy(ly) - 6);
+      }
+    }
     // planned lines
     if (mode === 'nep') {
       ctx.font = '600 11px system-ui, sans-serif';
@@ -310,16 +393,17 @@ export function renderGridMap(root: HTMLElement, parts: string[]) {
     root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => b.classList.toggle('active', b.dataset.mode === m));
     root.querySelectorAll<HTMLButtonElement>('[data-n]').forEach((b) => b.classList.toggle('active', +b.dataset.n! === N));
     nBox.hidden = m !== 'clusters';
-    if (m === 'nep' && push) fit('de');
+    if (m === 'nep' && push && !tour) fit('de');
     aggregate(); renderLegend(); showInfo(); draw();
-    if (push) history.replaceState(null, '', `#/map/${m}${m === 'clusters' ? `/${N}` : ''}`);
+    if (push) opts.onMode?.(m, N);
   }
+  root.querySelector<HTMLInputElement>('.map-focus input')?.addEventListener('change', (e) => { focusOn = (e.target as HTMLInputElement).checked; draw(); });
   root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode as Mode)));
   root.querySelectorAll<HTMLButtonElement>('[data-n]').forEach((b) => b.addEventListener('click', () => { N = +b.dataset.n!; setMode('clusters'); }));
   root.querySelectorAll<HTMLButtonElement>('[data-z]').forEach((b) => b.addEventListener('click', () => {
     const z = b.dataset.z!;
     if (z === 'in' || z === 'out') zoomAt(W / 2, H / 2, z === 'in' ? 1.6 : 1 / 1.6);
-    else { fit(z as 'eu' | 'de'); draw(); }
+    else { fit(z as 'eu' | 'de' | 'tour'); draw(); }
   }));
 
   // ------------------------------------------------------------ pan, zoom, pick
@@ -393,7 +477,8 @@ export function renderGridMap(root: HTMLElement, parts: string[]) {
     data = d;
     (root.querySelector('.map-loading') as HTMLElement).remove();
     setMode(mode, false);
-    if (mode === 'nep') fit('de');
+    if (mode === 'nep' && !tour) fit('de');
+    computeFocus();
     draw();
   }).catch(() => { (root.querySelector('.map-loading') as HTMLElement).textContent = 'The map data could not be loaded.'; });
 

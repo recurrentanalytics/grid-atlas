@@ -36,6 +36,8 @@ Around midday, solar generation was high and demand moderate. About 69 % of Spai
 
 Spain and Portugal are part of the Continental European synchronous area (chapter 7), but connected to France only through a few lines across the Pyrenees. In a crisis they can draw only limited help from the rest of the continent.
 
+::map pyrenees | The Pyrenees on the real grid: few circuits to France, many between Spain and Portugal.
+
 That morning and in the half hour before the collapse, operators had seen unusual voltage fluctuations and power oscillations in the system, and had taken measures to damp them [@entsoe-iberia2026].
 
 ## What happened

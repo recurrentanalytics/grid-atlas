@@ -31,7 +31,7 @@ Most hazard models of the grid assume a fragility curve: the probability that a 
 
 The Münsterland is a rural region with towns spread across farmland. Its supply came through a network typical of Germany: the 380 kV and 220 kV transmission grid, then 110 kV lines to the regional substations, then medium-voltage lines to villages and farms (chapter 1).
 
-The collapsed pylons were mostly on the 110 kV level and in the regional networks below it, run by the integrated utility RWE and its neighbours [@tagesspiegel2005]. In a rural region these networks are often close to radial: a town or a cluster of villages depends on one or two lines. Unlike the meshed transmission grid of chapter 8, there is little room to reroute power if those lines go.
+The collapsed pylons were mostly on the 110 kV level and in the regional networks below it, run by the integrated utility RWE and its neighbours [@tagesspiegel2005]. In a rural region these networks are often close to radial: a town or a cluster of villages depends on one or two lines. Unlike the meshed transmission grid of chapter 8, there is little room to reroute power if those lines go. The atlas map shows only the transmission grid, not these regional lines; [the geography of the grid](#/geography/two-circuits-one-row-of-towers) explains what that gap means for spotting weak points.
 
 Many of the towers were old. The operators acknowledged that a large part of the steel pylons in the region had been built before 1940 [@tagesspiegel2005].
 

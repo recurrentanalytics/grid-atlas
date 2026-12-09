@@ -803,7 +803,7 @@ svg.xs { display: block; flex: none; user-select: none; }
 .further li { margin: 0 0 14px; padding-left: 14px; border-left: 2px solid var(--line); }
 .further-ref { font-size: 0.9rem; }
 .further-ref a { text-decoration: underline; text-underline-offset: 2px; }
-.read-article :is(p, li) > a[href^="#/ch"], .read-article :is(p, li) > a[href^="#/story"], .read-article :is(p, li) > a[href^="#/map"], .read-article :is(p, li) > strong > a[href^="#/map"] { text-decoration: underline; text-underline-offset: 2px; }
+.read-article :is(p, li) > a[href^="#/ch"], .read-article :is(p, li) > a[href^="#/story"], .read-article :is(p, li) > a[href^="#/map"], .read-article :is(p, li) > strong > a[href^="#/map"], .read-article :is(p, li) > a[href^="#/geography"], .read-article :is(p, li) > a[href^="#/case"], .read-article :is(p, li) > strong > a[href^="#/case"], .read-article :is(p, li) > strong > a[href^="#/geography"] { text-decoration: underline; text-underline-offset: 2px; }
 .further-note { font-size: 0.95rem; color: #c4d0de; margin-top: 2px; }
 .read-next { display: flex; justify-content: space-between; gap: 12px; margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--line); flex-wrap: wrap; }
 
@@ -922,3 +922,12 @@ svg.xs { display: block; flex: none; user-select: none; }
 .cmap-key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 2px solid var(--c); margin-right: 8px; vertical-align: -1px; }
 .cmap-go { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
 @media (max-width: 1000px) { .cmap-wrap { grid-template-columns: 1fr; } .cmap-panel { position: static; } }
+/* map tours inside reading texts */
+.map-head-links { margin-left: auto; }
+.map-grid.embedded { grid-template-columns: 250px 1fr; border-bottom: 0; }
+.map-grid.embedded .map-stage { height: auto; min-height: 560px; }
+.map-grid.embedded .map-side { gap: 10px; padding: 12px; }
+.map-grid.embedded .map-modes button { padding: 6px 4px; font-size: 0.76rem; }
+.map-focus { display: flex; gap: 8px; align-items: flex-start; font-size: 0.84rem; color: var(--text); background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+.map-focus input { margin-top: 3px; accent-color: var(--accent); }
+@media (max-width: 860px) { .map-grid.embedded { grid-template-columns: 1fr; } .map-grid.embedded .map-stage { height: 420px; } }

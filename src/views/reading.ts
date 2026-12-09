@@ -22,7 +22,7 @@ export const READ_ORDER = ['story', ...Array.from({ length: 14 }, (_, i) => `ch$
 /** Case studies, in their own order. */
 export const CASE_ORDER = () => Object.keys(content.reads).filter((k) => k.startsWith('case-')).sort((a, b) => content.reads[a].meta!.order - content.reads[b].meta!.order);
 export const readHref = (key: string, anchor?: string) => {
-  const base = key === 'story' ? '#/story' : key.startsWith('case-') ? `#/case/${key.slice(5)}` : key === 'ch00' ? '#/ch/0' : `#/ch/${+key.slice(2)}/read`;
+  const base = key === 'story' ? '#/story' : key === 'geography' ? '#/geography' : key.startsWith('case-') ? `#/case/${key.slice(5)}` : key === 'ch00' ? '#/ch/0' : `#/ch/${+key.slice(2)}/read`;
   return anchor ? `${base}/${anchor}` : base;
 };
 export const readTitle = (key: string) => content.reads[key]?.title ?? '';
@@ -39,11 +39,12 @@ export function renderReading(root: HTMLElement, key: string, parts: string[]) {
   root.className = 'reading';
   if (!r) { root.innerHTML = '<p class="loading">This reading text is not written yet.</p>'; return {}; }
   const isCase = key.startsWith('case-');
-  const n = key === 'story' || isCase ? null : +key.slice(2);
+  const isGeo = key === 'geography';
+  const n = /^ch\d\d$/.test(key) ? +key.slice(2) : null;
   const order = isCase ? CASE_ORDER() : READ_ORDER;
   const idx = order.indexOf(key);
-  const prev = order[idx - 1], next = order[idx + 1];
-  const kicker = key === 'story' ? 'Overview' : isCase ? `Case study · ${r.meta!.when}` : `Chapter ${n}`;
+  const prev = idx < 0 ? undefined : order[idx - 1], next = idx < 0 ? undefined : order[idx + 1];
+  const kicker = key === 'story' ? 'Overview' : isGeo ? 'Map companion' : isCase ? `Case study · ${r.meta!.when}` : `Chapter ${n}`;
   const caseHead = isCase ? `<div class="case-meta"><span>${r.meta!.where}</span><span class="case-kind">${r.meta!.kind}</span><span class="case-chs">Chapters involved: ${r.meta!.chapters.map((c) => `<a href="${readHref(`ch${String(c).padStart(2, '0')}`)}">${c}</a>`).join(' ')}</span></div>` : '';
   store.set(LAST_KEY, key);
 
@@ -68,7 +69,7 @@ export function renderReading(root: HTMLElement, key: string, parts: string[]) {
         ${r.further.length ? `<h2 id="r-read-further" tabindex="-1">Read further</h2><ul class="further">${r.further.map((f) => { const s = sourceById.get(f.src)!; return `<li><div class="further-ref"><a href="#/sources/${s.id}">[${s.n}]</a> ${formatSource(s)}${s.url ? ` <a class="ext" href="${s.url}" target="_blank" rel="noopener">link</a>` : ''}</div><div class="further-note">${f.note}</div></li>`; }).join('')}</ul>` : ''}
         <nav class="read-next" aria-label="Reading order">
           ${prev ? `<a class="btn" href="${readHref(prev)}">&#8592; ${readTitle(prev)}</a>` : '<span></span>'}
-          ${next ? `<a class="btn primary" href="${readHref(next)}">${readTitle(next)} &#8594;</a>` : isCase ? '<a class="btn" href="#/cases">All case studies</a>' : '<a class="btn" href="#/">Back to the atlas</a>'}
+          ${next ? `<a class="btn primary" href="${readHref(next)}">${readTitle(next)} &#8594;</a>` : isCase ? '<a class="btn" href="#/cases">All case studies</a>' : isGeo ? '<a class="btn" href="#/map">Open the full map</a>' : '<a class="btn" href="#/">Back to the atlas</a>'}
         </nav>
       </article>
     </div>`;
@@ -83,13 +84,13 @@ export function renderReading(root: HTMLElement, key: string, parts: string[]) {
   root.querySelectorAll<HTMLButtonElement>('.depth button').forEach((b) => b.addEventListener('click', () => setDepth(b.dataset.depth as Depth)));
 
   let gone = false;
-  let live: { fig: HTMLElement; stage: Stage } | null = null;
+  let live: { fig: HTMLElement; stage: Pick<Stage, 'destroy'> } | null = null;
   const close = () => {
     if (!live) return;
     live.stage.destroy();
     live.fig.classList.remove('live');
     (live.fig.querySelector('.rfig-host') as HTMLElement).innerHTML = '';
-    (live.fig.querySelector('.rfig-open') as HTMLButtonElement).textContent = 'Open the explorer here';
+    (live.fig.querySelector('.rfig-open') as HTMLButtonElement).textContent = live.fig.classList.contains('rmap') ? 'Open the map here' : 'Open the explorer here';
     live = null;
   };
   const links = new Map([...root.querySelectorAll<HTMLAnchorElement>('.read-toc a')].map((a) => [a.dataset.id!, a]));
@@ -120,6 +121,20 @@ export function renderReading(root: HTMLElement, key: string, parts: string[]) {
         if (live?.fig === fig) { close(); return; }
         close();
         const host = fig.querySelector('.rfig-host') as HTMLElement;
+        if (fig.classList.contains('rmap')) {
+          // a map tour: the real-grid map, loaded on demand, opened on one view
+          const slot = { destroy: () => {} };
+          host.className = 'rfig-host';
+          fig.classList.add('live');
+          btn.textContent = 'Close the map';
+          live = { fig, stage: { destroy: () => slot.destroy() } };
+          import('./gridMap').then((m) => {
+            if (live?.fig !== fig) return;
+            const t = m.tourById(fig.dataset.tour!)!;
+            slot.destroy = m.mountGridMap(host, { mode: t.mode, tour: t }).destroy;
+          });
+          return;
+        }
         const sk = fig.dataset.stage || key;
         host.className = `rfig-host sec-chapter ch${+sk.slice(2)}`;
         host.innerHTML = '<section class="stage"></section>';

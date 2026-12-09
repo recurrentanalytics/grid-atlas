@@ -215,7 +215,7 @@ for kind in ("lines", "links"):
 print(f"{len(nep)} NEP projects")
 
 # ---------------------------------------------------------------- base map
-geo = json.load(open(GEO))
+geo = geo_all = json.load(open(GEO))
 land = []
 for f in geo["features"]:
     g = f["geometry"]
@@ -227,6 +227,142 @@ for f in geo["features"]:
         pts = simplify_ring([proj(lon, lat) for lon, lat in ring], 1.5)
         if len(pts) >= 4:
             land.append(enc(pts))
+
+# ---------------------------------------------------------------- geography of the grid (numbers for the Geography text)
+import networkx as nx
+from shapely.geometry import shape, box
+from shapely.ops import transform as shp_transform
+
+def rating(v, n):
+    t = 750 if v >= 750 else 380 if v >= 380 else 300 if v >= 300 else 220
+    return math.sqrt(3) * v * I_NOM[t] * n
+
+stations = [b["station"] or f"j{i}" for i, b in enumerate(buses)]
+G = nx.Graph()
+G.add_nodes_from(range(len(buses)))
+mult = defaultdict(int)
+for i, l in enumerate(lines):
+    if l["uc"] or l["b0"] == l["b1"]:
+        continue
+    k = (min(l["b0"], l["b1"]), max(l["b0"], l["b1"]))
+    mult[k] += 1
+    G.add_edge(*k)
+for r in rows("transformers.csv"):
+    if r["bus0"] in bidx and r["bus1"] in bidx:
+        k = (min(bidx[r["bus0"]], bidx[r["bus1"]]), max(bidx[r["bus0"]], bidx[r["bus1"]]))
+        mult[k] += 99; G.add_edge(*k)
+for l in links:
+    if not l["uc"] and l["b0"] != l["b1"]:
+        k = (min(l["b0"], l["b1"]), max(l["b0"], l["b1"]))
+        mult[k] += 99; G.add_edge(*k)
+# buses of one station are one place: join them so a station never counts as cut off from itself
+by_station = defaultdict(list)
+for i, st in enumerate(stations):
+    by_station[st].append(i)
+for members in by_station.values():
+    for j in members[1:]:
+        k = (min(members[0], j), max(members[0], j)); mult[k] += 99; G.add_edge(*k)
+main = max(nx.connected_components(G), key=len)
+bridge_cut = {}  # line index -> number of stations cut off
+H = G.subgraph(main).copy()
+real_station = lambda i: not buses[i]["joint"]
+for u, v in nx.bridges(H):
+    if mult[(min(u, v), max(u, v))] != 1:
+        continue
+    H.remove_edge(u, v)
+    side = min(nx.node_connected_component(H, u), nx.node_connected_component(H, v), key=len)
+    H.add_edge(u, v)
+    n_st = len({stations[i] for i in side if real_station(i)})
+    for li, l in enumerate(lines):
+        if not l["uc"] and {l["b0"], l["b1"]} == {u, v}:
+            bridge_cut[li] = (n_st, side)
+big = sorted(((n, li, side) for li, (n, side) in bridge_cut.items() if n >= 5), reverse=True)
+def lonlat_of(idx):
+    return raw_lonlat[idx]
+stats = dict(
+    note="Computed by scripts/build-gridmap.py from the GridKit extract (March 2022). In-service lines only.",
+    components=len(list(nx.connected_components(G))),
+    mainStations=len({stations[i] for i in main if real_station(i)}),
+    bridges=len(bridge_cut),
+    bridges220=sum(1 for li in bridge_cut if lines[li]["v"] >= 220),
+    bridgesSingleCircuit=sum(1 for li in bridge_cut if lines[li]["n"] == 1),
+    bridgesDouble=sum(1 for li in bridge_cut if lines[li]["n"] >= 2),
+    bridgesCut5=len(big),
+    biggest=[dict(stations=n, line=li, v=lines[li]["v"], circuits=lines[li]["n"], country=buses[lines[li]["b0"]]["c"],
+                  lonlat=[round(sum(lonlat_of(i)[0] for i in side) / len(side), 2), round(sum(lonlat_of(i)[1] for i in side) / len(side), 2)])
+             for n, li, side in big[:15]],
+)
+# cross-border AC capacity (thermal, PyPSA standard types) and DC links
+xb = defaultdict(lambda: dict(circuits=0, mva=0.0, lines=0, low=0))
+for l in lines:
+    if l["uc"]:
+        continue
+    a, c = buses[l["b0"]]["c"], buses[l["b1"]]["c"]
+    if a == c:
+        continue
+    e = xb["-".join(sorted((a, c)))]
+    if l["v"] >= 220:
+        e["circuits"] += l["n"]; e["mva"] += rating(l["v"], l["n"]); e["lines"] += 1
+    else:
+        e["low"] += 1
+xdc = defaultdict(int)
+for l in links:
+    a, c = buses[l["b0"]]["c"], buses[l["b1"]]["c"]
+    if a != c and not l["uc"]:
+        xdc["-".join(sorted((a, c)))] += 1
+stats["crossBorder"] = {k: dict(v, mva=round(v["mva"])) for k, v in sorted(xb.items())}
+stats["crossBorderDC"] = dict(xdc)
+# Germany north to south: circuits crossing the parallel 51 N with both ends in Germany
+CUT = 51.0
+ns = dict(circuits=0, mva=0.0, lines=0, byV=defaultdict(int))
+for l in lines:
+    if l["uc"] or buses[l["b0"]]["c"] != "DE" or buses[l["b1"]]["c"] != "DE" or l["v"] < 220:
+        continue
+    if (raw_lonlat[l["b0"]][1] - CUT) * (raw_lonlat[l["b1"]][1] - CUT) < 0:
+        ns["circuits"] += l["n"]; ns["mva"] += rating(l["v"], l["n"]); ns["lines"] += 1; ns["byV"][l["v"]] += l["n"]
+nep_cross = []
+for kind in ("lines", "links"):
+    with open(f"{EUR}/data/transmission_projects/nep/new_{kind}.csv", newline="", encoding="utf8") as f:
+        for r in csv.DictReader(f):
+            if (float(r["y0"]) - CUT) * (float(r["y1"]) - CUT) < 0:
+                nep_cross.append(dict(id=r.get("") or "", kind=kind, p_nom=float(r["p_nom"]) if r.get("p_nom") else None, year=r.get("build_year")))
+stats["northSouth"] = dict(lat=CUT, circuits=ns["circuits"], mva=round(ns["mva"]), lines=ns["lines"], byV=dict(ns["byV"]),
+                           nepCrossing=nep_cross, nepDCmw=sum(x["p_nom"] or 0 for x in nep_cross if x["kind"] == "links"))
+# line density by country: km of in-service AC lines >= 220 kV per 1000 km2 of land (ends in two countries: half each)
+NAME2ISO = {"Albania": "AL", "Austria": "AT", "Bosnia and Herz.": "BA", "Belgium": "BE", "Bulgaria": "BG", "Switzerland": "CH", "Czechia": "CZ",
+            "Germany": "DE", "Denmark": "DK", "Estonia": "EE", "Spain": "ES", "Finland": "FI", "France": "FR", "United Kingdom": "GB", "Greece": "GR",
+            "Croatia": "HR", "Hungary": "HU", "Ireland": "IE", "Italy": "IT", "Lithuania": "LT", "Luxembourg": "LU", "Latvia": "LV", "Montenegro": "ME",
+            "Macedonia": "MK", "North Macedonia": "MK", "Netherlands": "NL", "Norway": "NO", "Poland": "PL", "Portugal": "PT", "Romania": "RO",
+            "Serbia": "RS", "Sweden": "SE", "Slovenia": "SI", "Slovakia": "SK", "Kosovo": "XK"}
+clip = box(BBOX[0], BBOX[1], BBOX[2], BBOX[3])
+area = {}
+for f in geo_all["features"]:
+    iso = NAME2ISO.get(f["properties"].get("name"))
+    if iso:
+        g = shape(f["geometry"]).intersection(clip)
+        area[iso] = area.get(iso, 0) + shp_transform(lambda x, y, z=None: proj(x, y), g).area
+ckm = defaultdict(float)
+for l in lines:
+    if l["uc"] or l["v"] < 220:
+        continue
+    a, c = buses[l["b0"]]["c"], buses[l["b1"]]["c"]
+    ckm[a] += l["km"] / 2; ckm[c] += l["km"] / 2
+stats["density"] = {k: dict(km=round(ckm[k]), areaKm2=round(area[k]), per1000=round(1000 * ckm[k] / area[k], 1)) for k in sorted(area) if ckm[k] > 0}
+lens = defaultdict(list)
+for l in lines:
+    if not l["uc"]:
+        lens[">=380" if l["v"] >= 380 else "220-330" if l["v"] >= 220 else "<220"].append(l["km"])
+stats["lineLength"] = {k: dict(n=len(v), median=round(float(np.median(v)), 1), p90=round(float(np.percentile(v, 90)), 1)) for k, v in lens.items()}
+inP = lambda i: buses[i]["c"] in PYPSA_EUR
+scope = [(i, l) for i, l in enumerate(lines) if not l["uc"] and l["v"] >= 220 and inP(l["b0"]) and inP(l["b1"])]
+sb = [(i, l) for i, l in scope if i in bridge_cut]
+stats["scope"] = dict(
+    note="AC lines >= 220 kV in service with both ends in the 34 PyPSA-Eur countries",
+    lines=len(scope), multiCircuit=sum(1 for _, l in scope if l["n"] >= 2),
+    bridges=len(sb), bridgesMultiCircuit=sum(1 for _, l in sb if l["n"] >= 2),
+    bridgesCut={str(k): sum(1 for i, _ in sb if bridge_cut[i][0] >= k) for k in (1, 2, 5, 10)},
+)
+json.dump(stats, open(OUT.replace("gridmap.json", "gridstats.json"), "w"), indent=1, ensure_ascii=False, default=list)
 
 # ---------------------------------------------------------------- stats and output
 km = defaultdict(float)
@@ -240,7 +376,7 @@ out = dict(
               pypsaEur=PYPSA_EUR, km={k: round(v) for k, v in km.items()},
               nLines=sum(1 for l in lines if not l["uc"]), nSub=sum(1 for b in buses if not b["joint"])),
     buses=[[round(b["x"] * Q), round(b["y"] * Q), b["v"], (b["joint"] << 0) | (b["dc"] << 1) | (b["uc"] << 2), countries.index(b["c"]), b["area"], b["name"]] for b in buses],
-    lines=[[l["b0"], l["b1"], l["v"], l["n"], round(l["km"], 1), (l["ug"] << 0) | (l["uc"] << 1), enc(l["pts"])] for l in lines],
+    lines=[[l["b0"], l["b1"], l["v"], l["n"], round(l["km"], 1), (l["ug"] << 0) | (l["uc"] << 1), enc(l["pts"]), bridge_cut.get(i, (0,))[0]] for i, l in enumerate(lines)],
     links=[[l["b0"], l["b1"], round(l["km"], 1), int(l["uc"]), l["name"], enc(l["pts"])] for l in links],
     clusters={str(N): c for N, c in clusterings.items()},
     nep=nep, land=land, iNom=I_NOM,

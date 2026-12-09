@@ -259,6 +259,15 @@ for (const [key, scenarios] of Object.entries(SECTION_CHAPTERS)) {
   };
 }
 
+// ---------------------------------------------------------------- map tours (content/maptours.yaml)
+const mapTours = load('maptours.yaml');
+const tourIds = new Set(mapTours.map((t) => t.id));
+for (const t of mapTours) {
+  if (!['voltage', 'areas', 'clusters', 'nep'].includes(t.mode)) err('maptours', `${t.id}: bad mode ${t.mode}`);
+  if (!Array.isArray(t.view) || t.view.length !== 3) err('maptours', `${t.id}: view must be [lon, lat, km]`);
+  if (t.focus && !/^(border:[A-Z]{2}-[A-Z]{2}(,[A-Z]{2}-[A-Z]{2})*|cut:\d+(\.\d+)?|bridges(:\d+)?|double)$/.test(t.focus)) err('maptours', `${t.id}: bad focus ${t.focus}`);
+}
+
 // ---------------------------------------------------------------- reading texts (content/read/*.md)
 // Front matter (YAML between --- lines): title, subtitle, needs (list), further (list of { src, note }).
 // Blocks:  :::kind Title ... :::   with kind one of BOX below;  ::explore preset | caption   (an explorer figure).
@@ -325,6 +334,13 @@ for (const file of fs.existsSync(READ_DIR) ? fs.readdirSync(READ_DIR).filter((f)
       }
       if (i >= lines.length) err(where, 'unclosed timeline');
       html.push(`<ol class="timeline">${items.join('')}</ol>`);
+      continue;
+    }
+    const mp = line.match(/^::map\s+([\w-]+)\s*\|\s*(.+)$/);
+    if (mp) {
+      flush();
+      if (!tourIds.has(mp[1])) err(where, `unknown map tour ${mp[1]}`);
+      html.push(`<figure class="rfig rmap" data-tour="${mp[1]}"><div class="rfig-host"></div><figcaption><button class="btn rfig-open" type="button">Open the map here</button><span class="rfig-cap">${compile(`${where}#${section}`, mp[2], { inline: true })}</span></figcaption></figure>`);
       continue;
     }
     const ex = line.match(/^::explore\s+(?:(ch\d\d):)?([\w-]+)\s*\|\s*(.+)$/);
@@ -396,7 +412,7 @@ if (!checkOnly) {
     readsIndex[k] = rest;
     fs.writeFileSync(path.join(readDir, `${k}.json`), JSON.stringify(html));
   }
-  const out = { chapters: outChapters, ch01: outCh01, ...outSections, transformer: outTransformer, quizzes: outQuizzes, concepts: outConcepts, reads: readsIndex, glossary: outGlossary, sources: outSources, meta: { built: new Date().toISOString().slice(0, 10), toCheck } };
+  const out = { chapters: outChapters, ch01: outCh01, ...outSections, transformer: outTransformer, quizzes: outQuizzes, concepts: outConcepts, mapTours, reads: readsIndex, glossary: outGlossary, sources: outSources, meta: { built: new Date().toISOString().slice(0, 10), toCheck } };
   fs.mkdirSync(path.join(ROOT, 'src/generated'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'src/generated/content.json'), JSON.stringify(out));
 }
